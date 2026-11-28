@@ -16,5 +16,5 @@ Prana is a static PWA with no build step. See README.md for the file map. The ow
 - Content files set `window.PRANA.*` and load as classic scripts before `app.js`.
 - Storage keys are prefixed `prana-` in localStorage. Shop ticks are keyed by `category|item name`, so renaming an item resets its tick.
 - `sw.js` is network first with a 3.5s timeout, then cache. A new file must be added to `SHELL` in `sw.js` to work offline.
-- The store finder calls the public Overpass API (OpenStreetMap) only after the user taps the button. Keep the OSM attribution line.
+- The store finder calls public Overpass API servers (OpenStreetMap) only after the user taps the button: overpass-api.de first, then private.coffee, then the maps.mail.ru mirror, moving on after a failure or 5 seconds without an answer. Indian groceries are often missing from OSM, so the app adds a map-app search card when none are found. Keep the OSM attribution line.
 - Test on a phone-sized viewport (Playwright `devices['iPhone 13']`) in light and dark mode, and check that no page scrolls sideways.

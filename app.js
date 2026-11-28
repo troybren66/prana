@@ -251,29 +251,46 @@ function dist(a, b) {
 const CHAINS = [[/whole foods/i, 'Whole Foods'], [/trader joe/i, 'Trader Joe\'s'], [/sprouts/i, 'Sprouts'], [/natural grocers/i, 'Natural Grocers'], [/earth fare/i, 'Earth Fare'], [/fresh thyme/i, 'Fresh Thyme'], [/wegmans/i, 'Wegmans'], [/costco/i, 'Costco']];
 function classify(t) {
   const name = t.name || t.brand || '', n = name.toLowerCase(), shop = t.shop || '', cuisine = (t.cuisine || '').toLowerCase();
-  if (/(india|indian|patel|desi|bazaa?r|apna|masala|subzi|sabzi|mandi|namaste|spice)/.test(n) || /indian|south_asian/.test(cuisine) || shop === 'spices') return ['Indian grocery', 0];
-  if (t.amenity === 'marketplace' || /farmers'? ?market|green ?market/.test(n)) return ['Farmers market', 1];
   for (const [re, label] of CHAINS) if (re.test(name)) return [label, label === 'Costco' ? 3 : 2];
-  if (shop === 'health_food' || shop === 'organic' || /natural|co-?op|organic|health/.test(n)) return ['Natural foods', 2];
+  if (/\b(india|indian|patel|desi|bazaa?r|apna|masala|subzi|sabzi|mandi|namaste)\b/.test(n) || /indian|south_asian/.test(cuisine) || shop === 'spices') return ['Indian grocery', 0];
+  if (t.amenity === 'marketplace' || /\b(farmers'? ?market|green ?market)\b/.test(n)) return ['Farmers market', 1];
+  if (shop === 'health_food' || shop === 'organic' || /\b(natural|co-?op|organic|health)\b/.test(n)) return ['Natural foods', 2];
   if (shop === 'greengrocer' || shop === 'farm') return ['Produce', 2];
   if (shop === 'supermarket') return ['Supermarket', 4];
   return ['Grocery', 5];
 }
+/* Asks several public Overpass (OpenStreetMap) servers, a few seconds apart, and uses the first answer. */
 async function overpass(lat, lon) {
-  const r = 12000;
-  const q = `[out:json][timeout:25];(nwr(around:${r},${lat},${lon})["shop"~"^(supermarket|greengrocer|health_food|organic|farm|spices)$"];nwr(around:${r},${lat},${lon})["amenity"="marketplace"];);out center tags 250;`;
-  const urls = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-  let lastErr;
-  for (const u of urls) {
-    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 25000);
+  const r = 10000;
+  const q = `[out:json][timeout:20];(nwr(around:${r},${lat},${lon})["shop"~"^(supermarket|greengrocer|health_food|organic|farm|spices)$"];nwr(around:${r},${lat},${lon})["amenity"="marketplace"];);out center tags 200;`;
+  const urls = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+  const ctls = [];
+  const fetchOne = async u => {
+    const c = new AbortController(); ctls.push(c);
+    const to = setTimeout(() => c.abort(), 30000);
     try {
-      const res = await fetch(u, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}, signal: ctl.signal});
-      clearTimeout(to);
+      const res = await fetch(u, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}, signal: c.signal});
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      return (await res.json()).elements || [];
-    } catch (e) { clearTimeout(to); lastErr = e; }
-  }
-  throw lastErr;
+      const j = await res.json();
+      if (!Array.isArray(j.elements)) throw new Error('bad reply');
+      return j.elements;
+    } finally { clearTimeout(to); }
+  };
+  // Start with the first server; start the next one after 5 seconds without an answer, or right away if one fails.
+  return new Promise((ok, no) => {
+    let i = 0, fails = 0, done = false, timer;
+    const finish = () => { done = true; clearTimeout(timer); for (const c of ctls) try { c.abort(); } catch (e) {} };
+    const launch = () => {
+      if (done || i >= urls.length) return;
+      const u = urls[i++];
+      clearTimeout(timer); timer = setTimeout(launch, 5000);
+      fetchOne(u).then(els => { if (!done) { finish(); ok(els); } }, e => {
+        if (done) return;
+        if (++fails === urls.length) { finish(); no(e); } else if (i < urls.length) launch();
+      });
+    };
+    launch();
+  });
 }
 function getPos() {
   return new Promise((ok, no) => {
@@ -281,6 +298,7 @@ function getPos() {
     navigator.geolocation.getCurrentPosition(p => ok({lat: p.coords.latitude, lon: p.coords.longitude}), no, {enableHighAccuracy: false, timeout: 15000, maximumAge: 600000});
   });
 }
+const searchCard = (q, title, sub) => `<a href="${mapSearch(q)}" target="_blank" rel="noopener"><b>${esc(title)}</b><span>${esc(sub)}</span><i>Search ↗</i></a>`;
 async function findNearby() {
   const out = $('nearres'), btn = $('locbtn');
   btn.disabled = true; out.innerHTML = '<p class="small">Finding your location…</p>';
@@ -288,15 +306,16 @@ async function findNearby() {
   catch (e) {
     btn.disabled = false;
     out.innerHTML = `<p class="small">${e && e.code === 1 ? 'Location permission was turned down. You can still use the map searches below, or allow location for this site in your browser settings.' : 'Couldn\'t get your location. Try again, or use the map searches below.'}</p>`;
+    $('near').closest('details').open = true;
     return;
   }
   renderNearLinks();
-  out.innerHTML = '<p class="small">Looking for stores near you…</p>';
+  out.innerHTML = '<p class="small">Looking for stores near you. This can take up to 20 seconds…</p>';
   let els;
   try { els = await overpass(here.lat, here.lon); }
   catch (e) {
     btn.disabled = false;
-    out.innerHTML = '<p class="small">The store directory didn\'t answer just now. The map searches below already use your location. Try the button again in a minute.</p>';
+    out.innerHTML = `<p class="small">The store directory is busy right now. These searches use your location in your map app:</p><div class="near">${searchCard('Indian grocery store', 'Indian groceries near me', 'Best prices on dal, basmati, ghee and spices.')}${searchCard('farmers market', 'Farmers markets near me', 'Fresh produce and local honey.')}${searchCard('natural food store', 'Natural food stores near me', 'Organic pantry, dairy and bulk bins.')}</div>`;
     return;
   }
   const seen = new Set(), places = [];
@@ -318,9 +337,16 @@ async function findNearby() {
     top.push(p); if (top.length >= 16) break;
   }
   btn.disabled = false; btn.textContent = 'Search again';
-  if (!top.length) { out.innerHTML = '<p class="small">No grocery stores are mapped close to you yet. The map searches below will look wider.</p>'; return; }
   const dtxt = km => useMiles ? (km * 0.621371).toFixed(1) + ' mi' : km.toFixed(1) + ' km';
-  out.innerHTML = `<div class="near">${top.map(p => `<a href="${placeLink(p)}" target="_blank" rel="noopener"><b>${esc(p.name)}</b><span>${esc(p.kind)} · ${dtxt(p.d)}${p.street ? ' · ' + esc(p.street) : ''}</span><i>Map ↗</i></a>`).join('')}</div>
+  // Indian groceries and markets are often missing from open map data, so offer a map search when none are found.
+  const extra = [];
+  if (!places.some(p => p.rank === 0)) extra.push(searchCard('Indian grocery store', 'Indian groceries near me', 'Not in the open map data near you. Your map app usually finds them.'));
+  if (!places.some(p => p.rank === 1)) extra.push(searchCard('farmers market', 'Farmers markets near me', 'Not in the open map data near you. Check the season and hours.'));
+  const firstFound = top.findIndex(p => p.rank > 0);
+  const rows = top.map(p => `<a href="${placeLink(p)}" target="_blank" rel="noopener"><b>${esc(p.name)}</b><span>${esc(p.kind)} · ${dtxt(p.d)}${p.street ? ' · ' + esc(p.street) : ''}</span><i>Map ↗</i></a>`);
+  const head = rows.slice(0, firstFound < 0 ? rows.length : firstFound), tail = rows.slice(firstFound < 0 ? rows.length : firstFound);
+  if (!rows.length && !extra.length) { out.innerHTML = '<p class="small">No grocery stores are mapped close to you yet. Try the map searches below.</p>'; $('near').closest('details').open = true; return; }
+  out.innerHTML = `<div class="near">${head.join('')}${extra.join('')}${tail.join('')}</div>
     <p class="small">Indian groceries are best for dal, basmati, ghee and spices. Farmers markets for produce and honey. Store data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors; some stores may be missing.</p>`;
 }
 $('locbtn').addEventListener('click', findNearby);
@@ -372,7 +398,7 @@ function renderLearn() {
   } else {
     L.innerHTML = `<h3>About Prana</h3><p>Prana makes the move into a yogic lifestyle simple: what to buy, how to shape your day, and why each habit supports your energy (prana) and a clear mind. It starts with the most accessible habit, balanced sattvic food and a daily rhythm, and weaves in the purifications, breath and postures of the 8 limbs of Raja Yoga.</p><p>${esc(P.credit)}</p>
     <h3 style="margin-top:18px">Not medical advice</h3><p>Prana is a traditional lifestyle guide. Breath practices, cleansings, fasting and sauna aren't right for everyone. Read the "Take care" notes, and check with your doctor if you are pregnant, have a health condition, or take medication.</p>
-    <h3 style="margin-top:18px">Your privacy</h3><p>Your ticks, times and reflections stay on this phone. Prana has no account and no tracking. If you tap "Use my location", your approximate position is sent once to OpenStreetMap's public directory to find stores, and it is never stored.</p>
+    <h3 style="margin-top:18px">Your privacy</h3><p>Your ticks, times and reflections stay on this phone. Prana has no account and no tracking. If you tap "Use my location", your approximate position is sent once to a public OpenStreetMap directory server (Overpass API) to find stores, and it is never stored.</p>
     <h3 style="margin-top:18px">Sources</h3><ul class="small"><li>Patanjali, Yoga Sutras 2.29–2.41 (the eight limbs; cleanliness and its fruits)</li><li>Hatha Yoga Pradipika, chapter 2 (the six cleansings and pranayama)</li><li>Gheranda Samhita, chapter 1 (dhauti and the other cleansings)</li><li>Bhagavad Gita 17.8–10 (the three kinds of food)</li><li><a href="https://www.fda.gov/consumers/consumer-updates/rinsing-your-sinuses-neti-pots-safe" target="_blank" rel="noopener">U.S. FDA: Is rinsing your sinuses with neti pots safe?</a></li></ul>
     <p><button type="button" id="aboutwelcome">Show the welcome and install steps</button></p>`;
     $('aboutwelcome').addEventListener('click', () => openWelcome(false));
