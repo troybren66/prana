@@ -10,7 +10,7 @@ Prana grew out of the Yogi Food Mentor app. It is built as a plain static site: 
 |---|---|
 | **Today** | Morning-to-evening checklist built from the user's wake-up time: meals, a rotating "today's purification", a 3-minute breath, postures for digestion, a wind-down and a one-line reflection. Timers built in. |
 | **Shop** | Grocery list sorted by aisle, with national chains marked on each item, store and frequency filters, and tick boxes. **Find stores near me** lists real nearby Indian groceries, farmers markets and natural food stores (OpenStreetMap), with map-app searches as a fallback. |
-| **Meals** | 19 simple one-pot or one-bowl meals and a weekly menu. |
+| **Meals** | 48 sattvic recipes in two styles: 19 quick one-pot meals and 29 fuller home-cooking recipes (Indian and Ayurvedic classics plus simple Mediterranean, Italian and East Asian dishes). Users pick Quick, Home cooking or a Mix; the weekly menu follows, and any meal can be swapped. Gluten-free and vegan-friendly filters. |
 | **Practice** | About 40 practices: the home-safe shatkarmas (neti, kapalabhati, agnisar, trataka), daily saucha (tongue scraping, bathing, oil massage…), breath, postures, inner cleanliness (inputs, speech, emotions) and home habits. Each has steps, "Take care" notes and a timer where useful. Six advanced cleansings are described as "Teacher only". |
 | **Learn** | The energy of food (balanced, activating, heavy), "Can I eat this?" search, the 8 limbs, common traps, daily habits, short reads, and an About page. |
 
@@ -22,11 +22,13 @@ It works offline after the first visit, installs to the home screen, and keeps a
 index.html            app shell
 styles.css            all styling (light and dark)
 app.js                logic: rendering, timers, store finder, install help
-content/meals.js      meals and the weekly menu
+content/meals.js      quick meals and the quick weekly menu
+content/meals-home.js home-cooking recipes and their weekly menu
 content/shop.js       grocery list, stores, nearby searches
 content/practices.js  practice library and the daily purification rotation
 content/learn.js      food energy, food guide, 8 limbs, traps, habits, reads, credit line
 sw.js                 offline support (network first, cache fallback)
+tools/sattvic-audit.js  checks every recipe for non-sattvic ingredients
 manifest.webmanifest  install details
 icons/                app icons
 ```

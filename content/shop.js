@@ -1,6 +1,7 @@
 /* Grocery list, grouped by aisle so it works in any store.
    at: where it is easy to find. 'any' = most supermarkets (Kroger, Publix, Safeway, Target, Walmart, H-E-B…).
    f: 'w' weekly, 'm' monthly, 'once' one-time.
+   home: true = only needed for the Home cooking recipes (hidden for people who cook Quick and simple).
    Brands are suggestions. A clean-label equivalent is always fine. */
 window.PRANA = window.PRANA || {};
 
@@ -35,12 +36,23 @@ PRANA.shop = [
   {n:'Sweet potatoes',size:'3 medium',f:'w',at:['any','fm']},
   {n:'Seasonal sweet fruit: apples, pears, papaya, berries, mango',size:'7–10 pieces',f:'w',at:['any','fm']},
   {n:'Fresh cilantro and ginger root',size:'1 bunch + 1 knob',f:'w',at:['any','in']},
-  {n:'Fresh herbs: mint or basil',size:'1 bunch',f:'w',at:['fm','any']}
+  {n:'Fresh herbs: mint or basil',size:'1 bunch',f:'w',at:['fm','any']},
+  {n:'Carrots',size:'2 lb',f:'w',at:['any','fm','co'],home:true},
+  {n:'Zucchini',size:'3',f:'w',at:['any','fm'],home:true},
+  {n:'Green beans',size:'1 lb',f:'w',at:['any','fm'],home:true},
+  {n:'Cauliflower or broccoli',size:'1 head',f:'w',at:['any','fm'],home:true},
+  {n:'Butternut squash (or pre-cut cubes)',size:'1',f:'w',at:['any','tj','fm'],home:true},
+  {n:'Fennel bulb and celery',size:'1 each',f:'w',at:['any','wf'],home:true},
+  {n:'Kale or chard',size:'1 bunch',f:'w',at:['any','fm'],home:true},
+  {n:'Apples for stewing',size:'4',f:'w',at:['any','fm'],home:true},
+  {n:'Parsley',size:'2 bunches',f:'w',at:['any','fm'],home:true},
+  {n:'Fresh curry leaves (freeze the extra)',size:'1 pack',f:'m',at:['in'],home:true}
  ]},
  {cat:'Dairy',items:[
   {n:'Whole milk',rec:'Straus, Organic Valley, or store organic',size:'½ gallon',f:'w',at:['any','wf']},
   {n:'Plain whole-milk Greek yogurt',rec:'Straus, Maple Hill, Fage',size:'32 oz',f:'w',at:['any','tj','co']},
   {n:'Paneer',rec:'Gopi, Nanak, or any fresh paneer',size:'8 oz',f:'w',at:['in','wf','sp']},
+  {n:'Extra plain yogurt, for raita, lassi and buttermilk',size:'32 oz',f:'w',at:['any','in','co'],home:true},
   {n:'Ghee',rec:'4th & Heart, Ancient Organics, Kirkland, or Indian-grocery ghee',size:'1 jar',f:'m',at:['any','in','tj','co']}
  ]},
  {cat:'Grains & legumes',items:[
@@ -51,6 +63,16 @@ PRANA.shop = [
   {n:'Quinoa (frozen or dry)',size:'1 bag',f:'m',at:['any','tj','co']},
   {n:'Steamed lentils, ready to eat',rec:'Trader Joe\'s or Melissa\'s; or canned lentils, rinsed',size:'2 packages',f:'w',at:['tj','any']},
   {n:'Chickpeas, no salt added',rec:'Eden Organic or store brand',size:'3 cans',f:'m',at:['any']},
+  {n:'Semolina (sooji or rava), fine',size:'2 lb',f:'m',at:['in','on'],home:true},
+  {n:'Thick poha (flattened rice)',size:'2 lb',f:'m',at:['in','on'],home:true},
+  {n:'Besan (chickpea flour)',size:'2 lb',f:'m',at:['in','any','sp'],home:true},
+  {n:'Whole-wheat atta flour, for chapati',size:'5 lb',f:'m',at:['in'],home:true},
+  {n:'Toor dal',size:'2 lb',f:'m',at:['in','on'],home:true},
+  {n:'Whole green mung beans, for soup and sprouting',size:'2 lb',f:'m',at:['in','sp','on'],home:true},
+  {n:'Millet',size:'1 lb',f:'m',at:['sp','wf','in','on'],home:true},
+  {n:'Polenta (cornmeal)',size:'1 bag',f:'m',at:['any','tj'],home:true},
+  {n:'Whole-wheat pasta',size:'1 box',f:'m',at:['any','tj'],home:true},
+  {n:'Cannellini beans',size:'2 cans',f:'m',at:['any'],home:true},
   {n:'Sprouted-grain bread',rec:'Food For Life Ezekiel 4:9 (in the freezer aisle)',size:'1 loaf; keep frozen',f:'m',at:['any','wf','sp']}
  ]},
  {cat:'Frozen',items:[
@@ -63,14 +85,23 @@ PRANA.shop = [
   {n:'Hemp hearts or pumpkin seeds',size:'1 bag',f:'m',at:['any','co']},
   {n:'Almond butter',rec:'Justin\'s, 365, or Kirkland',size:'1 jar',f:'m',at:['any','co']},
   {n:'Tahini',rec:'Soom, Artisana, or store brand',size:'1 jar',f:'m',at:['any','in']},
-  {n:'Raw honey, local if you can',size:'1 jar',f:'m',at:['fm','any']}
+  {n:'Raw honey, local if you can',size:'1 jar',f:'m',at:['fm','any']},
+  {n:'Raw cashews',size:'1 bag',f:'m',at:['any','co','in'],home:true},
+  {n:'Unsweetened shredded coconut',size:'1 bag',f:'m',at:['any','in'],home:true},
+  {n:'Makhana (fox nuts)',size:'1 bag',f:'m',at:['in','on'],home:true},
+  {n:'Coconut milk',size:'2 cans',f:'m',at:['any','tj','co'],home:true}
  ]},
  {cat:'Spices & oils',items:[
   {n:'Cumin seed, ground coriander, turmeric, cardamom, cinnamon, fennel seed, ground ginger',rec:'Indian grocery is a fraction of the supermarket price',size:'1 each',f:'m',at:['in','any','sp']},
   {n:'Hing (asafoetida): the classic swap for onion and garlic',size:'1 small jar',f:'m',at:['in','on']},
   {n:'Kitchari spice mix (optional)',rec:'Banyan Botanicals',size:'1 bag',f:'m',at:['on']},
   {n:'Pink or sea salt',size:'1 jar',f:'m',at:['any']},
-  {n:'Extra-virgin olive oil',size:'1 bottle',f:'m',at:['any','co']}
+  {n:'Extra-virgin olive oil',size:'1 bottle',f:'m',at:['any','co']},
+  {n:'Black mustard seeds, ajwain, bay leaves',size:'1 each',f:'m',at:['in','on'],home:true},
+  {n:'Whole spices: cardamom pods, cinnamon sticks, cloves',size:'1 each',f:'m',at:['in','any'],home:true},
+  {n:'Nutmeg, dried oregano, rosemary',size:'1 each',f:'m',at:['any'],home:true},
+  {n:'Saffron (optional)',size:'1 small pack',f:'m',at:['in','tj','co'],home:true},
+  {n:'Coconut oil, for vegan cooking',size:'1 jar',f:'m',at:['any','tj','co'],home:true}
  ]},
  {cat:'Drinks',items:[
   {n:'Tulsi tea',rec:'Organic India: Original, Sweet Rose or Ginger',size:'2 boxes',f:'m',at:['any','wf','sp']},

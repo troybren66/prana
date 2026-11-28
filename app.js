@@ -9,7 +9,23 @@ const S = {
   get(k, d) { try { const v = localStorage.getItem('prana-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('prana-' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const M = Object.fromEntries(P.meals.map(m => [m.id, m]));
+const ALL = [...P.meals, ...(P.homeMeals || [])];
+const M = Object.fromEntries(ALL.map(m => [m.id, m]));
+const STYLES = [['quick', 'Quick and simple'], ['home', 'Home cooking'], ['mix', 'Mix of both']];
+let style = S.get('style', 'quick');
+const SLOTKEY = {b: 'Breakfast', l: 'Lunch', s: 'Snack & evening', d: 'Dinner', e: 'Snack & evening'};
+/* The day's menu: the plan for the chosen cooking style, plus any meals the user swapped. */
+function basePlan(day) {
+  const home = P.weekHome && (style === 'home' || (style === 'mix' && (day === 'Sat' || day === 'Sun')));
+  return (home ? P.weekHome : P.week)[day];
+}
+function planFor(day) {
+  const sw = (S.get('swaps', {})[day]) || {};
+  const plan = {...basePlan(day)};
+  for (const k in sw) if (M[sw[k]]) plan[k] = sw[k];
+  return plan;
+}
+function setStyle(v) { style = v; S.set('style', v); renderMeals(); renderShop(); renderToday(); }
 const PR = Object.fromEntries(P.practices.map(p => [p.id, p]));
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isAndroid = /Android/i.test(navigator.userAgent);
@@ -73,7 +89,7 @@ function windDown() { return ['sit', 'trataka', 'bhramari', 'sit', 'legsup', 'tr
 
 function buildDay() {
   const W = toMin($('wake').value) ?? 420, Pm = toMin($('prac').value);
-  const plan = P.week[todayName()];
+  const plan = planFor(todayName());
   const pur = todayPurif(), wd = windDown();
   const it = [
     {k:'wake',m:W,kind:'prac',t:'Wake: tongue, teeth, warm water',d:'Scrape your tongue, brush, then slowly drink a mug of warm water.',links:['tongue','water']},
@@ -160,9 +176,33 @@ function renderToday() {
 }
 function renderWeek() {
   $('week').innerHTML = P.days.map(d => `<button type="button" data-day="${d}" aria-pressed="${d === selDay}">${d}</button>`).join('');
-  const p = P.week[selDay];
-  $('menu').innerHTML = [['Breakfast', p.b], ['Lunch', p.l], ['Snack', p.s], ['Dinner', p.d], ['Evening', p.e]].map(([l, id]) => `<div><span>${l}</span>${mealBtn(id)}</div>`).join('') + (p.note ? `<p class="small">${esc(p.note)}</p>` : '');
+  const p = planFor(selDay), base = basePlan(selDay);
+  const swapped = Object.keys(S.get('swaps', {})[selDay] || {}).length;
+  $('menu').innerHTML = [['Breakfast', 'b'], ['Lunch', 'l'], ['Snack', 's'], ['Dinner', 'd'], ['Evening', 'e']].map(([l, k]) => `<div><span>${l}</span><span class="mrow">${mealBtn(p[k])}${p[k] !== base[k] ? ' <span class="badge">swapped</span>' : ''}<button type="button" class="swap" data-swap="${selDay}|${k}" aria-label="Swap ${l.toLowerCase()} on ${selDay}">Swap</button></span></div>`).join('') +
+    (base.note ? `<p class="small">${esc(base.note)}</p>` : '') +
+    `<p class="small">Following: <b>${esc(STYLES.find(x => x[0] === style)[1])}</b> · <button type="button" class="mlink" data-gostyle>change</button>${swapped ? ` · <button type="button" class="mlink" data-resetday="${selDay}">undo ${selDay}'s swaps</button>` : ''}</p>`;
 }
+function openSwap(day, k) {
+  const slotName = SLOTKEY[k], cur = planFor(day)[k], base = basePlan(day)[k];
+  const opt = m => `<button type="button" class="pick${m.id === cur ? ' on' : ''}" data-pick="${day}|${k}|${m.id}"><b>${esc(m.name)}</b><span>${m.min} min${m.serves ? ` · serves ${m.serves}` : ''}${m.id === base ? ' · the plan\'s pick' : ''}</span></button>`;
+  const group = (st, title) => { const list = ALL.filter(m => m.slot === slotName && m.style === st); return list.length ? `<h4>${title}</h4><div class="picks">${list.map(opt).join('')}</div>` : ''; };
+  const order = style === 'home' ? [['home', 'Home cooking'], ['quick', 'Quick and simple']] : [['quick', 'Quick and simple'], ['home', 'Home cooking']];
+  $('sbody').innerHTML = `<button type="button" class="close" data-close>Close</button><h2 style="font-size:26px">${esc(day)} ${k === 'e' ? 'evening' : slotName.toLowerCase()}</h2><p class="small">Pick any meal for this slot. Today and the week follow your choice.</p>${order.map(o => group(...o)).join('')}`;
+  $('sheet').showModal();
+}
+$('menu').addEventListener('click', e => {
+  const sw = e.target.closest('[data-swap]'); if (sw) { const [d, k] = sw.dataset.swap.split('|'); openSwap(d, k); return; }
+  const r = e.target.closest('[data-resetday]'); if (r) { const all = S.get('swaps', {}); delete all[r.dataset.resetday]; S.set('swaps', all); renderToday(); return; }
+  if (e.target.closest('[data-gostyle]')) { location.hash = 'meals'; }
+});
+$('sheet').addEventListener('click', e => {
+  const b = e.target.closest('[data-pick]'); if (!b) return;
+  const [d, k, id] = b.dataset.pick.split('|');
+  const all = S.get('swaps', {}); all[d] = all[d] || {};
+  if (id === basePlan(d)[k]) delete all[d][k]; else all[d][k] = id;
+  if (!Object.keys(all[d]).length) delete all[d];
+  S.set('swaps', all); $('sheet').close(); renderToday();
+});
 function markDone(k, val) {
   const key = 'done-' + dayKey(), dn = S.get(key, {});
   dn[k] = val === undefined ? !dn[k] : val; S.set(key, dn);
@@ -185,18 +225,33 @@ $('noprac').addEventListener('click', () => { $('prac').value = ''; S.set('prac'
 
 /* ---------------- MEALS ---------------- */
 const SLOTS = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Snack & evening'];
-let slot = 'All';
+const DIETS = [['gf', 'Gluten-free'], ['vg', 'Vegan-friendly']];
+let slot = 'All', diet = S.get('diet', []);
+function mealCard(m) {
+  return `<details class="x" id="m-${m.id}"><summary><h3>${esc(m.name)}</h3><div class="meta"><span class="badge ${m.style === 'home' ? 'home' : 'limb'}">${m.style === 'home' ? 'Home cooking' : 'Quick'}</span><span>${esc(m.slot)}</span><span><b>${m.min} min</b></span>${m.serves ? `<span>Serves <b>${m.serves}</b></span>` : ''}<span>Dishes: <b>${esc(m.dishes)}</b></span>${(m.diet || []).map(d => `<span class="badge">${d === 'gf' ? 'GF' : 'Vegan-friendly'}</span>`).join('')}</div><div class="por"><b>Portion:</b> ${esc(m.portion)}</div></summary><div class="xb"><h4>Buy</h4><ul>${m.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><h4>Make</h4><ol>${m.steps.map(i => `<li>${esc(i)}</li>`).join('')}</ol>${m.caution ? `<div class="caution"><b>Take care</b><ul>${m.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}<p class="tip"><b>Why:</b> ${esc(m.why)}</p>${m.serves > 1 ? '<p class="small">Cooking for one? Halve it, or refrigerate the rest and eat it within a day or two.</p>' : ''}</div></details>`;
+}
 function renderMeals() {
+  $('stylechips').innerHTML = STYLES.map(([k, l]) => `<button type="button" data-style="${k}" aria-pressed="${k === style}">${l}</button>`).join('');
   $('mchips').innerHTML = SLOTS.map(s => `<button type="button" data-slot="${s}" aria-pressed="${s === slot}">${s}</button>`).join('');
-  $('mlist').innerHTML = P.meals.filter(m => slot === 'All' || m.slot === slot).map(m => `<details class="x" id="m-${m.id}"><summary><h3>${esc(m.name)}</h3><div class="meta"><span>${esc(m.slot)}</span><span><b>${m.min} min</b></span><span>Dishes: <b>${esc(m.dishes)}</b></span></div><div class="por"><b>Portion:</b> ${esc(m.portion)}</div></summary><div class="xb"><h4>Buy</h4><ul>${m.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><h4>Make</h4><ol>${m.steps.map(i => `<li>${esc(i)}</li>`).join('')}</ol><p class="tip"><b>Why:</b> ${esc(m.why)}</p></div></details>`).join('');
+  $('dietchips').innerHTML = DIETS.map(([k, l]) => `<button type="button" data-diet="${k}" aria-pressed="${diet.includes(k)}">${l}</button>`).join('');
+  const fit = m => (slot === 'All' || m.slot === slot) && diet.every(d => (m.diet || []).includes(d));
+  const order = style === 'home' ? [['home', 'Home cooking'], ['quick', 'Quick and simple']] : [['quick', 'Quick and simple'], ['home', 'Home cooking']];
+  const html = order.map(([st, title]) => { const list = ALL.filter(m => m.style === st && fit(m)); return list.length ? `<h3 class="grp">${title} · ${list.length}</h3>${list.map(mealCard).join('')}` : ''; }).join('');
+  $('mlist').innerHTML = html || '<p class="small">No recipe matches those filters.</p>';
 }
 $('mchips').addEventListener('click', e => { const b = e.target.closest('[data-slot]'); if (!b) return; slot = b.dataset.slot; renderMeals(); });
+$('stylechips').addEventListener('click', e => { const b = e.target.closest('[data-style]'); if (!b) return; setStyle(b.dataset.style); });
+$('dietchips').addEventListener('click', e => {
+  const b = e.target.closest('[data-diet]'); if (!b) return; const k = b.dataset.diet;
+  diet = diet.includes(k) ? diet.filter(x => x !== k) : [...diet, k]; S.set('diet', diet); renderMeals();
+});
 
 /* ---------------- SHOP ---------------- */
 const SUPER = ['wf', 'tj', 'sp', 'co'];
 let store = S.get('store', 'all'), freq = S.get('freq', 'all');
 const itemKey = (c, i) => c.cat + '|' + i.n;
 function shopVisible(i) {
+  if (i.home && style === 'quick') return false;
   const okStore = store === 'all' || i.at.includes(store) || (SUPER.includes(store) && i.at.includes('any'));
   return okStore && (freq === 'all' || i.f === freq);
 }
@@ -418,7 +473,7 @@ document.addEventListener('click', e => {
   const m = e.target.closest('[data-open]');
   if (m) {
     if ($('sheet').open) $('sheet').close();
-    slot = 'All'; renderMeals(); location.hash = 'meals'; show('meals');
+    slot = 'All'; if (diet.length) { diet = []; S.set('diet', diet); } renderMeals(); location.hash = 'meals'; show('meals');
     const d = $('m-' + m.dataset.open); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({block: 'start'}), 30); }
     return;
   }
@@ -509,7 +564,8 @@ function openWelcome(first) {
   $('wbody').innerHTML = `${first ? '' : '<button type="button" class="close" data-close>Close</button>'}<h2 id="wtitle">Welcome to Prana</h2>
   <p>A gentle guide to sattvic food and a yogic daily rhythm. It tells you exactly what to buy, how to shape your day, and why each habit supports your energy and a clear mind.</p>
   <ul class="steps"><li><b>Today</b> plans your day from your wake-up time: meals, a purification, short breathwork and postures.</li><li><b>Shop</b> is a grocery list for any store, with tick boxes and nearby store suggestions.</li><li><b>Practice</b> holds the purifications, breath and postures, with timers.</li><li><b>Learn</b> explains the why in plain language.</li></ul>
-  ${first ? `<label for="wwake" style="margin:12px 0">What time do you usually wake up?<input type="time" id="wwake" value="${esc($('wake').value || '07:00')}"></label>` : ''}
+  ${first ? `<label for="wwake" style="margin:12px 0">What time do you usually wake up?<input type="time" id="wwake" value="${esc($('wake').value || '07:00')}"></label>
+  <fieldset class="styles"><legend>How do you like to cook?</legend>${[['quick', 'Quick and simple', 'Meals in 10 minutes or less, one pot or bowl.'], ['home', 'Home cooking', 'Fuller recipes from scratch, 20–45 minutes.'], ['mix', 'Mix of both', 'Quick on weekdays, home cooking on weekends.']].map(([k, l, d]) => `<label><input type="radio" name="wstyle" value="${k}"${k === style ? ' checked' : ''}><span><b>${l}</b><br>${d}</span></label>`).join('')}<span class="small">You can change this any time on the Meals tab.</span></fieldset>` : ''}
   ${installHTML()}
   <p class="small">Go slowly and add one habit at a time. Prana is a traditional lifestyle guide, not medical advice.</p>
   ${first ? '<p><button type="button" class="primary" id="wstart" style="width:100%">Start my day</button></p>' : ''}`;
@@ -517,6 +573,7 @@ function openWelcome(first) {
   $('installbtn')?.addEventListener('click', async () => { deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; openWelcome(first); });
   $('wstart')?.addEventListener('click', () => {
     const w = $('wwake').value; if (w) { $('wake').value = w; S.set('wake', w); }
+    const st = document.querySelector('input[name=wstyle]:checked'); if (st) setStyle(st.value);
     S.set('onboarded', true); $('welcome').close(); renderToday();
   });
 }
@@ -529,6 +586,6 @@ show(location.hash.slice(1) || 'today');
 setInterval(() => { if (!$('v-today').hidden && !document.activeElement?.matches('textarea,input')) renderToday(); }, 60000);
 if (!S.get('onboarded', false)) openWelcome(true);
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {}));
 }
 })();
