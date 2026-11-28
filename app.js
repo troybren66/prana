@@ -117,7 +117,7 @@ function buildDay() {
 
 function itemBody(x, P_) {
   let h = '';
-  if (x.meal) h += `${mealBtn(x.meal)}<div class="d">${esc(M[x.meal].portion)}${x.extra ? '. ' + esc(x.extra) : ''}</div>`;
+  if (x.meal) h += `${mealBtn(x.meal)}${x.meal !== basePlan(todayName())[x.k] ? ' <span class="badge">swapped</span>' : ''}<div class="d">${esc(M[x.meal].portion)}${x.extra ? '. ' + esc(x.extra) : ''}</div>`;
   else if (x.pid) {
     const p = PR[x.pid];
     h += `${pracBtn(x.pid, p.name === x.t ? 'How and why' : p.name)}${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}<div class="d">${esc(p.why.split('. ')[0].replace(/\.$/, ''))}.</div>`;
@@ -126,6 +126,7 @@ function itemBody(x, P_) {
   if (x.links) acts.push(...x.links.map(l => pracBtn(l, 'How: ' + PR[l].name.toLowerCase())));
   const tid = x.timer || x.pid;
   if (tid && PR[tid] && PR[tid].timer) acts.push(startBtn(tid, x.k));
+  if (x.meal) acts.push(`<button type="button" class="swap" data-swap="${todayName()}|${x.k}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap meal</button>`);
   if (x.another) acts.push(`<button type="button" class="mlink" id="another">Show another</button>`);
   if (acts.length) h += `<div class="acts">${acts.join('')}</div>`;
   if (x.reflect) {
@@ -190,9 +191,9 @@ function openSwap(day, k) {
   $('sbody').innerHTML = `<button type="button" class="close" data-close>Close</button><h2 style="font-size:26px">${esc(day)} ${k === 'e' ? 'evening' : slotName.toLowerCase()}</h2><p class="small">Pick any meal for this slot. Today and the week follow your choice.</p>${order.map(o => group(...o)).join('')}`;
   $('sheet').showModal();
 }
+document.addEventListener('click', e => { const sw = e.target.closest('[data-swap]'); if (sw) { const [d, k] = sw.dataset.swap.split('|'); openSwap(d, k); } });
 $('menu').addEventListener('click', e => {
-  const sw = e.target.closest('[data-swap]'); if (sw) { const [d, k] = sw.dataset.swap.split('|'); openSwap(d, k); return; }
-  const r = e.target.closest('[data-resetday]'); if (r) { const all = S.get('swaps', {}); delete all[r.dataset.resetday]; S.set('swaps', all); renderToday(); return; }
+  const r = e.target.closest('[data-resetday]'); if (r) { const all = S.get('swaps', {}); delete all[r.dataset.resetday]; S.set('swaps', all); renderToday(); renderShop(); return; }
   if (e.target.closest('[data-gostyle]')) { location.hash = 'meals'; }
 });
 $('sheet').addEventListener('click', e => {
@@ -201,7 +202,7 @@ $('sheet').addEventListener('click', e => {
   const all = S.get('swaps', {}); all[d] = all[d] || {};
   if (id === basePlan(d)[k]) delete all[d][k]; else all[d][k] = id;
   if (!Object.keys(all[d]).length) delete all[d];
-  S.set('swaps', all); $('sheet').close(); renderToday();
+  S.set('swaps', all); $('sheet').close(); renderToday(); renderShop();
 });
 function markDone(k, val) {
   const key = 'done-' + dayKey(), dn = S.get(key, {});
@@ -248,10 +249,25 @@ $('dietchips').addEventListener('click', e => {
 
 /* ---------------- SHOP ---------------- */
 const SUPER = ['wf', 'tj', 'sp', 'co'];
-let store = S.get('store', 'all'), freq = S.get('freq', 'all');
+let store = S.get('store', 'all'), freq = S.get('freq', 'all'), shopMode = S.get('shopmode', 'full');
+/* For "Build my list from this week's menu": which shop items the 7-day menu needs, and for which meals. */
+function menuNeeds() {
+  const need = {}, meals = new Set();
+  for (const day of P.days) {
+    const plan = planFor(day);
+    for (const k of ['b', 'l', 's', 'd', 'e']) {
+      const id = plan[k]; if (!M[id]) continue; meals.add(id);
+      const list = [...(P.needs[id] || [])];
+      if (diet.includes('vg') && list.includes('milk')) list.push('almondmilk');
+      for (const x of list) (need[x] = need[x] || new Set()).add(M[id].name);
+    }
+  }
+  return {need, meals: meals.size};
+}
 const itemKey = (c, i) => c.cat + '|' + i.n;
-function shopVisible(i) {
-  if (i.home && style === 'quick') return false;
+function shopVisible(i, need) {
+  if (need) { if (!i.id || !need[i.id]) return false; }
+  else if (i.home && style === 'quick') return false;
   const okStore = store === 'all' || i.at.includes(store) || (SUPER.includes(store) && i.at.includes('any'));
   return okStore && (freq === 'all' || i.f === freq);
 }
@@ -259,14 +275,19 @@ function renderShop() {
   $('storechips').innerHTML = [['all', 'All stores'], ...Object.entries(P.stores).filter(([k]) => k !== 'any').map(([k, v]) => [k, v.short])].map(([k, l]) => `<button type="button" data-store="${k}" aria-pressed="${k === store}">${esc(l)}</button>`).join('');
   $('freqchips').innerHTML = [['all', 'Everything'], ['w', 'Weekly'], ['m', 'Monthly'], ['once', 'One-time']].map(([k, l]) => `<button type="button" data-freq="${k}" aria-pressed="${k === freq}">${l}</button>`).join('');
   const got = S.get('shop', {});
+  const mn = shopMode === 'menu' ? menuNeeds() : null, need = mn && mn.need;
+  const swaps = Object.values(S.get('swaps', {})).reduce((a, d) => a + Object.keys(d).length, 0);
+  $('shopmode').innerHTML = mn
+    ? `<b>Your list for this week's menu</b><p class="small" style="margin:4px 0 8px">Built from ${mn.meals} different meals on your 7-day menu (${esc(STYLES.find(x => x[0] === style)[1])}${swaps ? `, ${swaps} swap${swaps > 1 ? 's' : ''}` : ''}). Swap a meal on Today and this list updates. Tick off anything you already have at home.</p><button type="button" data-shopmode="full">Show the full list instead</button>`
+    : `<b>Shop for exactly what you'll cook</b><p class="small" style="margin:4px 0 8px">Make a list with only the ingredients your meals this week need, including any you swapped.</p><button type="button" class="primary" data-shopmode="menu">Build my list from this week's menu</button>`;
   let total = 0, have = 0;
   const html = P.shop.map(c => {
-    const items = c.items.filter(shopVisible);
+    const items = c.items.filter(i => shopVisible(i, need));
     if (!items.length) return '';
     return `<div class="store"><h3>${esc(c.cat)}<small>${items.length} items</small></h3>` + items.map(i => {
       const k = itemKey(c, i); total++; if (got[k]) have++;
       const at = i.at.map(a => P.stores[a].short).join(' · ');
-      return `<label class="item ${got[k] ? 'got' : ''}"><input type="checkbox" data-k="${esc(k)}" ${got[k] ? 'checked' : ''}><span><span class="n">${esc(i.n)}</span><span class="tag">${i.f === 'w' ? 'weekly' : i.f === 'm' ? 'monthly' : 'one-time'}</span><br><span class="q">${esc(i.size)}${i.rec ? ' · ' + esc(i.rec) : ''}</span><br><span class="at">Find it at: ${esc(at)}</span></span></label>`;
+      return `<label class="item ${got[k] ? 'got' : ''}"><input type="checkbox" data-k="${esc(k)}" ${got[k] ? 'checked' : ''}><span><span class="n">${esc(i.n)}</span><span class="tag">${i.f === 'w' ? 'weekly' : i.f === 'm' ? 'monthly' : 'one-time'}</span><br><span class="q">${esc(i.size)}${i.rec ? ' · ' + esc(i.rec) : ''}</span><br><span class="at">Find it at: ${esc(at)}</span>${need ? (() => { const f = [...need[i.id]]; return `<br><span class="for">For: ${esc(f.slice(0, 3).join(', '))}${f.length > 3 ? ` and ${f.length - 3} more` : ''}</span>`; })() : ''}</span></label>`;
     }).join('') + '</div>';
   }).join('');
   $('shop').innerHTML = html || '<p class="small">Nothing on the list for this store. Try "All stores".</p>';
@@ -281,6 +302,7 @@ $('shop').addEventListener('change', e => {
 });
 $('storechips').addEventListener('click', e => { const b = e.target.closest('[data-store]'); if (!b) return; store = b.dataset.store; S.set('store', store); renderShop(); });
 $('freqchips').addEventListener('click', e => { const b = e.target.closest('[data-freq]'); if (!b) return; freq = b.dataset.freq; S.set('freq', freq); renderShop(); });
+$('shopmode').addEventListener('click', e => { const b = e.target.closest('[data-shopmode]'); if (!b) return; shopMode = b.dataset.shopmode; S.set('shopmode', shopMode); renderShop(); $('shopmode').scrollIntoView({block: 'start', behavior: 'smooth'}); });
 $('clearshop').addEventListener('click', () => { if (confirm('Clear all ticks on the shopping list?')) { S.set('shop', {}); renderShop(); } });
 
 /* ---------------- NEARBY STORES ---------------- */

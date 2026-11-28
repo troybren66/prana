@@ -27,7 +27,7 @@
 <main>
 <section class="view" id="v-today">
 <h2>Today</h2>
-<p class="lead">Your day from morning to evening. Tap a meal or practice for the how and why, and tick each one off as you go.</p>
+<p class="lead">Your day from morning to evening. Tap a meal or practice for the how and why, and tick each one off as you go. Don't want a meal? Tap <b>⇄ Swap meal</b> next to it.</p>
 <div class="card now" id="now" aria-live="polite"></div>
 <div class="set">
 <label for="wake">I wake up at<input type="time" id="wake" value="07:00"></label>
@@ -36,7 +36,7 @@
 </div>
 <div id="tl"></div>
 <h3 style="margin-top:26px">This week's menu</h3>
-<p class="small">The same plan every week. Monday is a light day.</p>
+<p class="small">The same plan every week, and Monday is a light day. Tap a day, then <b>Swap</b> to change any meal.</p>
 <div class="week" id="week"></div>
 <div class="menu card" id="menu"></div>
 </section>
@@ -51,6 +51,7 @@
 <div id="nearres" aria-live="polite"></div>
 <details style="margin-top:12px"><summary class="small">Or search your map app</summary><div class="near" id="near"></div></details>
 </details>
+<div class="card" id="shopmode"></div>
 <p class="small" style="margin:14px 0 0">Shopping at</p>
 <div class="chips" id="storechips"></div>
 <div class="chips" id="freqchips"></div>
