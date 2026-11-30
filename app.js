@@ -677,7 +677,7 @@ function installHTML() {
 }
 const WSTEPS = [
   {t: 'Welcome to Prana', h: `<p class="big">Prana is an app for anyone: a simple guide to living as the best version of yourself.</p>
-    <p>It brings you simple habits from yoga, explained in plain language, for steadier energy, a calmer mind and better sleep. You don't need any experience or flexibility. Just a few minutes here and there.</p>
+    <p>It brings you simple habits from yoga, explained in plain language, for steadier energy, a calmer mind and a better you. You don't need any experience or flexibility. Just a few minutes here and there.</p>
     <p><i>Prana</i> means life energy. That is what this app helps you build, one small habit at a time.</p>`},
   {t: 'Why it helps', h: `<p>Small, steady habits change how you feel more than big plans do. Prana focuses on a handful that make a real difference:</p>
     <ul class="steps"><li><b>Warm, simple meals</b> at regular times, with the biggest at midday</li><li><b>A few minutes of slow breathing</b> to calm your body</li><li><b>Moving a little</b> after you eat</li><li><b>Winding down early</b> for deeper sleep</li></ul>
