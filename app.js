@@ -679,7 +679,9 @@ const WSTEPS = [
   {t: 'Welcome to Prana', h: `<p class="big">Prana is an app for anyone: a simple guide to living as the best version of yourself.</p>
     <p>It brings you simple habits from yoga, explained in plain language, for steadier energy, a calmer mind and a better you. You don't need any experience or flexibility. Just a few minutes here and there.</p>
     <p><i>Prana</i> means life energy. That is what this app helps you build, one small habit at a time.</p>`},
-  {t: 'Why it helps', h: `<p>Small, steady habits change how you feel more than big plans do. Prana focuses on a handful that make a real difference:</p>
+  {t: 'Why it helps', h: `<p class="big">Knowing what to eat, where to shop, what to cook and how to fit healthy, balanced living into a busy life can feel overwhelming.</p>
+    <p>Prana takes the guesswork out. It tells you what to eat and how to cook it, builds your shopping list and finds stores near you, and shapes each day around you: your wake-up time, how you like to cook, and how you're feeling.</p>
+    <p>Small, steady habits change how you feel more than big plans do. Prana focuses on a handful that make a real difference:</p>
     <ul class="steps"><li><b>Warm, simple meals</b> at regular times, with the biggest at midday</li><li><b>A few minutes of slow breathing</b> to calm your body</li><li><b>Moving a little</b> after you eat</li><li><b>Winding down early</b> for deeper sleep</li></ul>
     <p>Every habit comes with a short "why", so it makes sense instead of feeling like a rule.</p>`},
   {t: 'How to use it', h: `<ul class="steps"><li><b>Today:</b> your day, from morning to night. Tick things off as you go.</li><li><b>Meals:</b> easy recipes. Swap any meal you don't fancy.</li><li><b>Shop:</b> a grocery list for any store, or just for this week's meals.</li><li><b>Practice:</b> breathing, stretches and cleansing habits, with timers.</li><li><b>Learn:</b> the why behind it all.</li></ul>
