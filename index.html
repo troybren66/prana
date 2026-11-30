@@ -30,7 +30,7 @@
 <div id="todayFull">
 <h2>Today</h2>
 <p class="lead">Your day from morning to evening. Tick each step off as you go. Anything in <span class="gold">gold</span> opens how to do it and why it helps. Don't want a meal? Tap <b>⇄ Swap meal</b> next to it.</p>
-<div class="card tip" id="howtip" hidden><b>Tip:</b> tap any gold name, like <button type="button" class="mlink" data-p="slowbreath">3-minute calming breath</button>, to see the steps and why it helps. Meals open their recipe.<br><button type="button" id="howtipok" style="margin-top:8px">Got it</button></div>
+<div class="card tip" id="howtip" hidden><b>Tip:</b> tap any gold name, like <button type="button" class="mlink" data-p="slowbreath">3-minute calming breath</button>, to see the steps, a picture and why it helps. Meals open their recipe. Breathing practices have a <b>▶ Follow along</b> button: just breathe with the circle.<br><button type="button" id="howtipok" style="margin-top:8px">Got it</button></div>
 <div class="card energy" id="energy"></div>
 <div class="card now" id="now" aria-live="polite"></div>
 <div class="set">
@@ -105,7 +105,7 @@
 <dialog id="sheet" aria-label="Practice"><div class="dlg" id="sbody"></div></dialog>
 <dialog id="timer" aria-label="Practice timer"><div class="tw">
 <div><h2 id="tname"></h2><div class="left" id="tleft"></div></div>
-<div class="stage"><div class="orb" id="orb"></div><div class="phase" id="tphase" aria-live="polite"></div></div>
+<div class="stage"><div class="orb" id="orb"></div><div class="phase" id="tphase" aria-live="polite"></div><p class="thint" id="thint"></p></div>
 <div class="ctl"><button type="button" id="tpause">Pause</button><button type="button" id="tstop">Done</button></div>
 </div></dialog>
 
@@ -115,6 +115,7 @@
 <script src="content/practices.js"></script>
 <script src="content/learn.js"></script>
 <script src="content/quotes.js"></script>
+<script src="content/figures.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

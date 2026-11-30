@@ -55,14 +55,18 @@ const timerLen = t => t.once ? t.phases.reduce((a, p) => a + p[1], 0) : t.minute
 /* ---------------- shared bits ---------------- */
 const mealBtn = id => `<button type="button" class="mlink" data-open="${id}">${esc(M[id].name)}</button>`;
 const pracBtn = (id, label) => `<button type="button" class="mlink" data-p="${id}">${esc(label || PR[id].name)}</button>`;
-const startBtn = (id, k) => PR[id] && PR[id].timer ? `<button type="button" class="tbtn" data-t="${id}"${k ? ` data-k="${k}"` : ''}>Start ${mmss(timerLen(PR[id].timer))}</button>` : '';
+/* Breathing timers have in/out phases; those get "Follow along", the rest "Start timer". */
+const isPaced = t => t.phases.some(ph => /^(breathe in|in through)/i.test(ph[0]));
+const minsTxt = t => { const m = Math.round(timerLen(t) / 60); return m <= 1 ? '1 min' : m + ' min'; };
+const startBtn = (id, k) => PR[id] && PR[id].timer ? `<button type="button" class="tbtn" data-t="${id}"${k ? ` data-k="${k}"` : ''}>▶ ${isPaced(PR[id].timer) ? 'Follow along' : 'Start timer'} · ${minsTxt(PR[id].timer)}</button>` : '';
+const figureHTML = id => { const f = P.figures && P.figures[id]; if (!f) return ''; const cap = (f.match(/aria-label="([^"]+)"/) || [])[1] || ''; return `<figure class="fig">${f}<figcaption>${esc(cap)}</figcaption></figure>`; };
 
 function practiceBody(p) {
-  return `<p>${esc(p.why)}</p>` +
+  return figureHTML(p.id) + `<p>${esc(p.why)}</p>` +
     (p.when && p.when !== '—' ? `<p class="small"><b>When:</b> ${esc(p.when)}</p>` : '') +
     `<h4>${p.cat === 'teacher' ? 'How to learn it' : 'How'}</h4><ol>${p.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` +
     (p.caution ? `<div class="caution"><b>Take care</b><ul>${p.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : '') +
-    (p.timer ? `<p style="margin-top:12px">${startBtn(p.id)}</p>` : '') +
+    (p.timer ? `<div class="follow">${startBtn(p.id)}<p>${isPaced(p.timer) ? 'Tap <b>▶ Follow along</b> and breathe with the circle: in as it grows, out as it shrinks. Your screen stays on, and a soft chime marks the end.' : 'Tap <b>▶ Start timer</b> and follow the words on screen. A soft chime marks each change and the end.'}</p></div>` : '') +
     (p.src ? `<p class="src">Source: ${esc(p.src)}</p>` : '');
 }
 function practiceMeta(p) {
@@ -232,7 +236,7 @@ function renderGentle() {
     <span>${n ? `${n} of ${it.length} done. That counts.` : 'Nothing done yet, and that\'s OK. Start with the smallest thing.'}</span></div>`;
   if (next) {
     h += `<div class="gnow"><small>Your next small step · around ${fmt(next.m)}</small>
-      <h3>${esc(next.t)}</h3>${what(next) ? `<p class="gwhat">${what(next)}</p>` : ''}<p>${desc(next)}</p>
+      <h3>${esc(next.t)}</h3>${figureHTML(next.pid || (next.links && next.links[1]) || (next.links && next.links[0]))}${what(next) ? `<p class="gwhat">${what(next)}</p>` : ''}<p>${desc(next)}</p>
       ${next.tiny ? `<p class="gtiny"><b>Even smaller:</b> ${esc(next.tiny)}</p>` : ''}
       ${next.reflect ? `<label for="note" class="small">One thing that went OK today (stays on this phone)</label><textarea id="note" rows="2" placeholder="However small…">${esc(S.get('note-' + dayKey(), ''))}</textarea>` : ''}
       <div class="row" style="margin-top:12px"><button type="button" class="primary" data-gdone="${next.k}">✓ Done</button>${timerBtn(next)}${howBtn(next)}<button type="button" class="mlink" data-gskip="${next.k}">Not today</button></div></div>`;
@@ -652,19 +656,22 @@ function setPhase(i) {
 function tick() {
   if (!T || T.paused) return;
   const now = performance.now(); T.elapsed += (now - T.last) / 1000; T.last = now;
+  if (T.elapsed < 0) { $('tphase').textContent = 'Get comfortable… ' + Math.ceil(-T.elapsed); $('tleft').textContent = mmss(T.total) + ' total'; return; }
+  if (!T.started) { T.started = true; T.elapsed = 0; setPhase(0); }
   if (T.elapsed >= T.total) return finishTimer();
   if (T.elapsed >= T.phaseEnd) setPhase(T.pi + 1);
   $('tleft').textContent = mmss(T.total - T.elapsed) + ' left';
 }
 async function startTimer(id, k) {
   const p = PR[id]; if (!p || !p.timer) return;
-  T = {id, k, phases: p.timer.phases, once: !!p.timer.once, total: timerLen(p.timer), elapsed: 0, last: performance.now(), paused: false};
+  T = {id, k, phases: p.timer.phases, once: !!p.timer.once, total: timerLen(p.timer), elapsed: -3, started: false, last: performance.now(), paused: false};
+  $('thint').textContent = isPaced(p.timer) ? 'Breathe in as the circle grows, and out as it shrinks.' : 'Follow the words. A soft chime marks each change.';
   $('tname').textContent = p.name; $('tpause').textContent = 'Pause'; $('tstop').textContent = 'Stop';
   $('timer').showModal();
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
   try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
   $('orb').style.transitionDuration = '0s'; $('orb').style.transform = 'scale(.55)';
-  requestAnimationFrame(() => requestAnimationFrame(() => { setPhase(0); tick(); }));
+  requestAnimationFrame(() => requestAnimationFrame(tick));
   T.iv = setInterval(tick, 200);
 }
 function finishTimer() {
@@ -685,7 +692,7 @@ $('tpause').addEventListener('click', () => {
   if (!T || T.done) return;
   T.paused = !T.paused; T.last = performance.now();
   $('tpause').textContent = T.paused ? 'Resume' : 'Pause';
-  $('tphase').textContent = T.paused ? 'Paused' : T.phases[T.pi % T.phases.length][0];
+  $('tphase').textContent = T.paused ? 'Paused' : T.started ? T.phases[T.pi % T.phases.length][0] : 'Get comfortable…';
 });
 $('tstop').addEventListener('click', stopTimer);
 $('timer').addEventListener('cancel', e => { e.preventDefault(); stopTimer(); });
@@ -713,7 +720,7 @@ const WSTEPS = [
     <p>Small, steady habits change how you feel more than big plans do. Prana focuses on a handful that make a real difference:</p>
     <ul class="steps"><li><b>Warm, simple meals</b> at regular times, with the biggest at midday</li><li><b>A few minutes of slow breathing</b> to calm your body</li><li><b>Moving a little</b> after you eat</li><li><b>Winding down early</b> for deeper sleep</li></ul>
     <p>Every habit comes with a short "why", so it makes sense instead of feeling like a rule.</p>`},
-  {t: 'How to use it', h: `<ul class="steps"><li><b>Today:</b> your day, from morning to night. Cross things off as you go.</li><li><b>Meals:</b> easy recipes. Swap any meal for another.</li><li><b>Shop:</b> a grocery list for any store, or just for this week's meals.</li><li><b>Practice:</b> purification habits, breathing and stretches, with timers.</li><li><b>Learn:</b> the why behind it all.</li></ul>
+  {t: 'How to use it', h: `<ul class="steps"><li><b>Today:</b> your day, from morning to night. Cross things off as you go.</li><li><b>Meals:</b> easy recipes. Swap any meal for another.</li><li><b>Shop:</b> a grocery list for any store, or just for this week's meals.</li><li><b>Practice:</b> purification habits, breathing and stretches, with pictures and follow-along timers.</li><li><b>Learn:</b> the why behind it all.</li></ul>
     <div class="install"><b>Tap anything in gold</b>Gold names open how to do it and why it helps. Meals open their recipe.</div>
     <div class="install"><b>Start small</b>Pick one or two things, not everything. Doing most of it, most days, is plenty, and a missed day is just a missed day.</div>`},
   {t: 'For low days', h: `<p>Some days you'll feel tired, flat or unmotivated. That's normal, and it's often when a little care helps most.</p>

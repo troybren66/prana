@@ -258,3 +258,18 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 .cheer span{font-size:14px;opacity:.85}
 .cheer .cx{position:absolute;top:6px;right:6px;min-height:36px;width:36px;padding:0;border:0;background:transparent;color:var(--onleaf);font-size:22px}
 @media (prefers-reduced-motion: reduce){.cheer{transition:none}}
+
+/* Pictures and follow-along */
+.fig{margin:4px 0 10px;background:var(--card);border-radius:14px;padding:8px 10px 6px;text-align:center;color:var(--ink)}
+.sheetfig .fig,.xb .fig{background:var(--bg);border:1px solid var(--line)}
+.fig svg{width:100%;max-width:300px;height:auto;display:block;margin:0 auto}
+.fig figcaption{font-size:13px;color:var(--mute);margin-top:2px}
+.gnow .fig{background:var(--bg)}
+.anim2 .f1,.anim2 .f2{animation:swap2 6s ease-in-out infinite}
+.anim2 .f2{animation-delay:-3s}
+@keyframes swap2{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.anim2 .f2{display:none}.anim2 .f1{animation:none}}
+.follow{background:var(--okbg);border-radius:12px;padding:10px 12px;margin-top:12px}
+.follow p{margin:6px 0 0;font-size:15px}
+.tbtn{min-height:40px;font-size:15px}
+#timer .thint{margin:0;font-size:15px;opacity:.85;max-width:28ch}

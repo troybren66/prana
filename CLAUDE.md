@@ -14,6 +14,7 @@ Prana is a static PWA with no build step. See README.md for the file map. The ow
 - **National, not local.** Stores are national chains plus generic types (Indian grocery, farmers market, any supermarket). Nothing specific to the owner's town.
 - **No personal details** about the owner or their teacher's students anywhere in the app.
 - **Encouraging quotes.** Ticking off a step shows a short quote card (`content/quotes.js`), matched by tag: food, purify, practice, gentle, general. Quotes from classical texts are in our own plain-English wording, attributed to the verse; never paste a published translation. Lines attributed to "Prana" are ours. No repeats until a tag's pool runs out.
+- **Pictures and follow-along.** Pose and practice drawings live in `content/figures.js` as inline SVG keyed by practice id (currentColor for the body, `var(--tur)` for accents, viewBox 200x140, floor at y≈130). Each needs an `aria-label`, which also becomes its caption. Breathing timers whose phases include "Breathe in" get a "▶ Follow along" button and a breathe-with-the-circle hint; other timers get "▶ Start timer". Every timer starts with a 3-second "Get comfortable" countdown.
 - **Our own words.** Teachings from Zach Sanders (Conscious Warrior Yoga) are paraphrased, never copied from his course materials or slides. The credit line lives in `PRANA.credit` in `content/learn.js`.
 - Plain, short sentences. One instruction per step.
 
