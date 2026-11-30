@@ -676,15 +676,15 @@ function installHTML() {
   return `<div class="install"><b>Best on your phone</b>Open this page on your phone and add it to your home screen. On a computer, look for the install icon in the address bar.</div>`;
 }
 const WSTEPS = [
-  {t: 'Welcome to Prana', h: `<p class="big">A gentle daily guide to feeling better: steadier energy, a calmer mind and better sleep.</p>
-    <p>Prana uses simple habits from yoga and Ayurveda (India's traditional system of health), explained in plain language. You don't need any experience, flexibility or spiritual beliefs. You just need a few minutes here and there.</p>
-    <p><i>Prana</i> is a Sanskrit word for life energy. That is what this app helps you build, one small habit at a time.</p>`},
+  {t: 'Welcome to Prana', h: `<p class="big">Prana is an app for anyone: a simple guide to living as the best version of yourself.</p>
+    <p>It brings you simple habits from yoga, explained in plain language, for steadier energy, a calmer mind and better sleep. You don't need any experience or flexibility. Just a few minutes here and there.</p>
+    <p><i>Prana</i> means life energy. That is what this app helps you build, one small habit at a time.</p>`},
   {t: 'Why it helps', h: `<p>Small, steady habits change how you feel more than big plans do. Prana focuses on a handful that make a real difference:</p>
     <ul class="steps"><li><b>Warm, simple meals</b> at regular times, with the biggest at midday</li><li><b>A few minutes of slow breathing</b> to calm your body</li><li><b>Moving a little</b> after you eat</li><li><b>Winding down early</b> for deeper sleep</li></ul>
     <p>Every habit comes with a short "why", so it makes sense instead of feeling like a rule.</p>`},
   {t: 'How to use it', h: `<ul class="steps"><li><b>Today:</b> your day, from morning to night. Tick things off as you go.</li><li><b>Meals:</b> easy recipes. Swap any meal you don't fancy.</li><li><b>Shop:</b> a grocery list for any store, or just for this week's meals.</li><li><b>Practice:</b> breathing, stretches and cleansing habits, with timers.</li><li><b>Learn:</b> the why behind it all.</li></ul>
     <div class="install"><b>Tap anything in gold</b>Gold names open how to do it and why it helps. Meals open their recipe.</div>
-    <div class="install"><b>Start small</b>Pick one or two things, not everything. Doing most of it, most days, is plenty, and a missed day is just a missed day. You'll see a few Sanskrit words; each one comes with plain English.</div>`},
+    <div class="install"><b>Start small</b>Pick one or two things, not everything. Doing most of it, most days, is plenty, and a missed day is just a missed day.</div>`},
   {t: 'For low days', h: `<p>Some days you'll feel tired, flat or unmotivated. That's normal, and it's often when a little care helps most.</p>
     <div class="install"><b>Tap "Low energy" at the top of Today</b>Prana switches to a calm, gentle day: a few tiny, doable steps, one at a time: warm water, one minute of breathing, a little daylight, easy meals and an early night. Anything you do counts.</div>
     <p class="small">Prana is a traditional lifestyle guide, not medical advice. If you're struggling for a while, please reach out to someone you trust or a doctor.</p>`}
