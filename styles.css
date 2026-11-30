@@ -273,3 +273,11 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 .follow p{margin:6px 0 0;font-size:15px}
 .tbtn{min-height:40px;font-size:15px}
 #timer .thint{margin:0;font-size:15px;opacity:.85;max-width:28ch}
+
+/* Illustrations */
+.fig.photo{padding:0;overflow:hidden;background:#fbf5ea;border:1px solid var(--line)}
+.fig.photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.fig.photo figcaption{padding:6px 10px 8px;background:var(--bg)}
+.pics{position:relative}
+.pics>div+div{position:absolute;inset:0}
+.pics .plabel{position:absolute;left:10px;top:8px;background:rgba(31,81,53,.9);color:#fff;font:700 13px Mukta,sans-serif;border-radius:999px;padding:2px 10px}

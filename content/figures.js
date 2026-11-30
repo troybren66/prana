@@ -66,4 +66,23 @@ window.PRANA = window.PRANA || {};
     `<path d="M62 80c-16 0-20 22-2 26" fill="none" stroke="var(--tur)" stroke-width="7" stroke-linecap="round"/><path d="M70 70c0-10 60-10 60 0" fill="none" stroke="currentColor" stroke-width="4"/>` +
     `<path d="M176 50c4 8 4 14 0 18M182 62c2 6 2 10 0 14" fill="none" stroke="#5aa7c9" stroke-width="4" stroke-linecap="round"/>${floor}</svg>`;
   PRANA.figures = F;
+
+  /* Illustrations in img/poses (made with an image tool, 960x540 WebP). Ids not listed here use the line drawing. */
+  const sit = {f: 'sit', cap: 'Sit comfortably with a tall spine, shoulders relaxed, hands resting on the knees.'};
+  PRANA.photos = {
+    sit, slowbreath: sit, onemin: sit, kapal: sit, reflect: sit, opposite: sit,
+    nadi: {f: 'nadi', cap: 'Right thumb closes the right nostril; the ring finger closes the left. Switch sides with each breath.'},
+    bhramari: {f: 'bhramari', cap: 'Index fingers rest gently on the ear flaps. Hum softly as you breathe out.'},
+    vajrasana: {f: 'vajrasana', cap: 'Kneel and sit back on your heels, spine tall, hands on your thighs.'},
+    twist: {f: 'twist', cap: 'Sit tall and turn gently to one side, one hand on the opposite knee and the other on the floor behind you. Then switch sides.'},
+    catcow: {cap: 'Move slowly between the two: cow as you breathe in, cat as you breathe out.', frames: [['cow', 'Cow: breathe in', 'Cow pose: belly drops, chest lifts'], ['cat', 'Cat: breathe out', 'Cat pose: back rounds up, chin tucks']]},
+    windrelief: {f: 'windrelief', cap: 'Lie on your back and hug one knee into your chest. Then switch legs.'},
+    legsup: {f: 'legsup', cap: 'Lie on your back with your hips near the wall and rest both legs up it.'},
+    rest: {f: 'rest', cap: 'Lie flat, arms a little away from your body, palms up. Let everything go.'}, sleep: null,
+    agnisar: {f: 'agnisar', cap: 'Knees bent, hands on thighs. Breathe all the way out, hold, and pump the belly in and out.'}, nauli: null,
+    trataka: {f: 'trataka', cap: 'Sit tall with a candle at eye level, about an arm\'s length away, and gaze softly at the flame.'},
+    walk: {f: 'walk', cap: 'An easy walk after eating, outside if you can.'}, earth: null,
+    neti: {f: 'neti', cap: 'Tilt your head over the sink and pour into the upper nostril, so the water flows out of the lower one.'}
+  };
+  PRANA.photos.sleep = PRANA.photos.rest; PRANA.photos.nauli = PRANA.photos.agnisar; PRANA.photos.earth = PRANA.photos.walk;
 })();

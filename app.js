@@ -59,7 +59,18 @@ const pracBtn = (id, label) => `<button type="button" class="mlink" data-p="${id
 const isPaced = t => t.phases.some(ph => /^(breathe in|in through)/i.test(ph[0]));
 const minsTxt = t => { const m = Math.round(timerLen(t) / 60); return m <= 1 ? '1 min' : m + ' min'; };
 const startBtn = (id, k) => PR[id] && PR[id].timer ? `<button type="button" class="tbtn" data-t="${id}"${k ? ` data-k="${k}"` : ''}>▶ ${isPaced(PR[id].timer) ? 'Follow along' : 'Start timer'} · ${minsTxt(PR[id].timer)}</button>` : '';
-const figureHTML = id => { const f = P.figures && P.figures[id]; if (!f) return ''; const cap = (f.match(/aria-label="([^"]+)"/) || [])[1] || ''; return `<figure class="fig">${f}<figcaption>${esc(cap)}</figcaption></figure>`; };
+/* Pictures: an illustration from img/poses when there is one (PRANA.photos), otherwise the line drawing. */
+const figureHTML = id => {
+  const ph = P.photos && P.photos[id];
+  if (ph) {
+    const img = (f, alt, cls = '') => `<img src="img/poses/${f}.webp" alt="${esc(alt)}" width="960" height="540" loading="lazy" decoding="async"${cls ? ` class="${cls}"` : ''}>`;
+    if (ph.frames) return `<figure class="fig photo"><div class="pics anim2">${ph.frames.map(([f, label, alt], i) => `<div class="f${i + 1}">${img(f, alt)}<span class="plabel">${esc(label)}</span></div>`).join('')}</div><figcaption>${esc(ph.cap)}</figcaption></figure>`;
+    return `<figure class="fig photo">${img(ph.f, ph.cap)}<figcaption>${esc(ph.cap)}</figcaption></figure>`;
+  }
+  const f = P.figures && P.figures[id]; if (!f) return '';
+  const cap = (f.match(/aria-label="([^"]+)"/) || [])[1] || '';
+  return `<figure class="fig">${f}<figcaption>${esc(cap)}</figcaption></figure>`;
+};
 
 function practiceBody(p) {
   return figureHTML(p.id) + `<p>${esc(p.why)}</p>` +
