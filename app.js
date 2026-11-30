@@ -146,7 +146,7 @@ function itemBody(x, P_) {
     h += `${pracBtn(x.pid, p.name === x.t ? 'How and why' : p.name)}${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}<div class="d">${esc(p.why.split('. ')[0].replace(/\.$/, ''))}.</div>`;
   } else if (x.d) h += `<div class="d">${esc(x.d)}</div>`;
   const acts = [];
-  if (x.links) acts.push(...x.links.map(l => pracBtn(l, 'How: ' + PR[l].name.toLowerCase())));
+  if (x.links) acts.push(...x.links.map(l => `<button type="button" class="how" data-p="${l}">ⓘ How &amp; why: ${esc(PR[l].name.toLowerCase())}</button>`));
   const tid = x.timer || x.pid;
   if (tid && PR[tid] && PR[tid].timer) acts.push(startBtn(tid, x.k));
   if (x.meal && energy() !== 'low') acts.push(`<button type="button" class="swap" data-swap="${todayName()}|${x.k}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap meal</button>`);
@@ -178,6 +178,10 @@ function pastNotes() {
 
 const PARTS = {m:['Morning','Light food, clear body'], d:['Midday','Main meal, steady energy'], e:['Evening','Light and early, then wind down']};
 function renderToday() {
+  const low = energy() === 'low';
+  $('todayGentle').hidden = !low; $('todayFull').hidden = low;
+  document.body.classList.toggle('gentle-mode', low);
+  if (low) { renderGentle(); return; }
   const {it, Pm, W, plan} = buildDay();
   const pm = Pm == null ? null : (Pm < W ? Pm + 1440 : Pm);
   const done = S.get('done-' + dayKey(), {});
@@ -197,30 +201,66 @@ function renderToday() {
   } else nh = `<small>Day complete</small><b>Rest. The kitchen is closed.</b><span>Tomorrow's plan is ready below.</span>`;
   if (plan.note && energy() !== 'low') nh += `<p class="small" style="color:var(--onleaf);opacity:.9">${esc(plan.note)}</p>`;
   $('now').innerHTML = nh;
-  renderEnergy(Object.values(done).filter(Boolean).length);
+  renderEnergy();
   renderWeek();
 }
-function renderEnergy(doneCount) {
+function renderEnergy() {
   const e = energy(), card = $('energy');
-  card.className = 'card energy' + (e === 'low' ? ' low' : e === 'steady' ? ' quiet' : '');
-  if (e === 'low') {
-    card.innerHTML = `<b class="eh">A gentle day</b>
-      <p>Low days happen to everyone. They are part of the practice, not a break from it. Today is pared back to a few small steps. Do any of them, because each one counts, and skip the rest without guilt.</p>
-      ${doneCount ? `<p><b>You've done ${doneCount} ${doneCount === 1 ? 'thing' : 'things'} today. That counts.</b></p>` : ''}
-      <button type="button" data-energy="steady">I feel better: show my full day</button>
-      <p class="small" style="margin-top:10px">Low for more than a couple of weeks, or having thoughts of harming yourself? Please reach out to someone you trust or a doctor. In the US, call or text <a href="tel:988">988</a> any time.</p>`;
-  } else if (e === 'steady') {
-    card.innerHTML = `<span class="small">Feeling steady today. Low on energy? <button type="button" class="mlink" data-energy="low">Switch to a gentle day</button></span>`;
+  card.className = 'card energy' + (e === 'steady' ? ' quiet' : '');
+  if (e === 'steady') {
+    card.innerHTML = `<span class="small">Feeling balanced today. Low on energy? <button type="button" class="mlink" data-energy="low">Switch to a gentle day</button></span>`;
   } else {
     card.innerHTML = `<b class="eh">How are you feeling today?</b>
-      <div class="row" style="margin-top:8px"><button type="button" data-energy="steady">Steady</button><button type="button" data-energy="low">Low energy</button></div>
-      <p class="small" style="margin:8px 0 0">Low energy gives you a gentler, shorter day with the smallest helpful steps.</p>`;
+      <div class="row" style="margin-top:8px"><button type="button" data-energy="steady">Balanced</button><button type="button" data-energy="low">Low energy</button></div>
+      <p class="small" style="margin:8px 0 0">Low energy switches to a gentle day: a few small, kind steps instead of the full plan.</p>`;
   }
+}
+/* The gentle day: its own page, one small step at a time. */
+function renderGentle() {
+  const {it} = buildDay();
+  const done = S.get('done-' + dayKey(), {}), skip = S.get('gskip-' + dayKey(), {});
+  const n = it.filter(x => done[x.k]).length;
+  const next = it.find(x => !done[x.k] && !skip[x.k]);
+  const what = x => x.meal ? `${esc(M[x.meal].name)}` : x.pid ? esc(PR[x.pid].name) : '';
+  const desc = x => x.meal ? esc(M[x.meal].portion) : x.pid ? esc(PR[x.pid].why.split('. ')[0].replace(/\.$/, '')) + '.' : esc(x.d || '');
+  const howBtn = x => x.meal ? `<button type="button" class="how" data-open="${x.meal}">ⓘ Recipe</button>` : (x.pid || (x.links && x.links[0])) ? `<button type="button" class="how" data-p="${x.pid || x.links[0]}">ⓘ How &amp; why</button>` : '';
+  const timerBtn = x => { const t = x.pid || x.timer; return t && PR[t] && PR[t].timer ? startBtn(t, x.k) : ''; };
+  const sun = `<svg viewBox="0 0 120 70" aria-hidden="true"><circle cx="60" cy="62" r="30" fill="#f6c766"/><circle cx="60" cy="62" r="22" fill="#fbe0a2"/><g stroke="#f0b43a" stroke-width="3" stroke-linecap="round"><path d="M60 18v-10M30 30l-7-7M90 30l7-7M18 56H8M102 56h10"/></g><path d="M0 62h120" stroke="#c9b48a" stroke-width="2"/></svg>`;
+  let h = `<div class="ghero">${sun}<h2>A gentle day</h2>
+    <p>Low days happen to everyone. Today, the practice is simply to be kind to yourself. Here are a few small steps. Do any of them, because each one counts, and skip the rest without guilt.</p></div>
+    <div class="gprog"><span class="gdots">${it.map(x => `<i class="${done[x.k] ? 'on' : skip[x.k] ? 'sk' : ''}"></i>`).join('')}</span>
+    <span>${n ? `${n} of ${it.length} done. That counts.` : 'Nothing done yet, and that\'s OK. Start with the smallest thing.'}</span></div>`;
+  if (next) {
+    h += `<div class="gnow"><small>Your next small step · around ${fmt(next.m)}</small>
+      <h3>${esc(next.t)}</h3>${what(next) ? `<p class="gwhat">${what(next)}</p>` : ''}<p>${desc(next)}</p>
+      ${next.tiny ? `<p class="gtiny"><b>Even smaller:</b> ${esc(next.tiny)}</p>` : ''}
+      ${next.reflect ? `<label for="note" class="small">One thing that went OK today (stays on this phone)</label><textarea id="note" rows="2" placeholder="However small…">${esc(S.get('note-' + dayKey(), ''))}</textarea>` : ''}
+      <div class="row" style="margin-top:12px"><button type="button" class="primary" data-gdone="${next.k}">✓ Done</button>${timerBtn(next)}${howBtn(next)}<button type="button" class="mlink" data-gskip="${next.k}">Not today</button></div></div>`;
+  } else {
+    h += `<div class="gnow"><small>That's everything for today</small><h3>${n ? 'Well done. Rest now.' : 'Rest now. Tomorrow is a new day.'}</h3><p>Taking care of yourself on a low day is real practice.</p></div>`;
+  }
+  h += `<h3 class="glist-h">Your gentle day</h3><ol class="glist">${it.map(x => `<li class="${done[x.k] ? 'done' : skip[x.k] ? 'skipped' : ''}">
+      <button type="button" class="tick" data-gtoggle="${x.k}" aria-pressed="${!!done[x.k]}" aria-label="Mark ${esc(x.t)} done">✓</button>
+      <div><b>${esc(x.t)}</b> <span class="small">${fmt(x.m)}</span>${what(x) ? `<div>${x.meal ? mealBtn(x.meal) : pracBtn(x.pid)}</div>` : ''}${x.tiny ? `<div class="gtiny">${esc(x.tiny)}</div>` : ''}<div class="acts">${x.meal ? '' : howBtn(x)}${timerBtn(x)}${skip[x.k] && !done[x.k] ? `<button type="button" class="mlink" data-gunskip="${x.k}">Bring it back</button>` : ''}</div></div></li>`).join('')}</ol>
+    <p style="margin-top:20px"><button type="button" data-energy="steady">I feel better: show my full day</button></p>`;
+  $('todayGentle').innerHTML = h;
 }
 $('energy').addEventListener('click', e => {
   const b = e.target.closest('[data-energy]'); if (!b) return;
-  S.set('energy-' + dayKey(), b.dataset.energy); renderToday();
-  if (b.dataset.energy === 'low') $('energy').scrollIntoView({block: 'start', behavior: 'smooth'});
+  S.set('energy-' + dayKey(), b.dataset.energy); renderToday(); window.scrollTo(0, 0);
+});
+$('todayGentle').addEventListener('click', e => {
+  const t = e.target;
+  const d = t.closest('[data-gdone]'); if (d) { markDone(d.dataset.gdone, true); renderToday(); window.scrollTo({top: 0, behavior: 'smooth'}); return; }
+  const g = t.closest('[data-gtoggle]'); if (g) { markDone(g.dataset.gtoggle); renderToday(); return; }
+  const sk = t.closest('[data-gskip]') || t.closest('[data-gunskip]');
+  if (sk) { const key = 'gskip-' + dayKey(), m = S.get(key, {}), k = sk.dataset.gskip || sk.dataset.gunskip; if (sk.dataset.gskip) m[k] = true; else delete m[k]; S.set(key, m); renderToday(); return; }
+  const en = t.closest('[data-energy]'); if (en) { S.set('energy-' + dayKey(), en.dataset.energy); renderToday(); window.scrollTo(0, 0); }
+});
+$('todayGentle').addEventListener('input', e => {
+  if (e.target.id !== 'note') return;
+  clearTimeout(noteT); const v = e.target.value;
+  noteT = setTimeout(() => S.set('note-' + dayKey(), v.trim()), 300);
 });
 function renderWeek() {
   $('week').innerHTML = P.days.map(d => `<button type="button" data-day="${d}" aria-pressed="${d === selDay}">${d}</button>`).join('');
@@ -268,8 +308,13 @@ $('tl').addEventListener('input', e => {
 });
 $('week').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (!b) return; selDay = b.dataset.day; renderWeek(); });
 $('wake').addEventListener('change', () => { S.set('wake', $('wake').value); renderToday(); });
-$('prac').addEventListener('change', () => { S.set('prac', $('prac').value); renderToday(); });
-$('noprac').addEventListener('click', () => { $('prac').value = ''; S.set('prac', ''); renderToday(); });
+$('prac').addEventListener('change', () => { S.set('prac', $('prac').value); syncPrac(); renderToday(); });
+const syncPrac = () => { $('noprac').hidden = !$('prac').value; };
+$('noprac').addEventListener('click', () => { $('prac').value = ''; S.set('prac', ''); syncPrac(); renderToday(); });
+$('prac').addEventListener('input', syncPrac);
+syncPrac();
+$('howtip').hidden = S.get('tip-how', false);
+$('howtipok').addEventListener('click', () => { S.set('tip-how', true); $('howtip').hidden = true; });
 
 /* ---------------- MEALS ---------------- */
 const SLOTS = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Snack & evening'];
@@ -621,7 +666,7 @@ document.addEventListener('visibilitychange', async () => {
 
 /* ---------------- WELCOME & INSTALL ---------------- */
 let deferred = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if ($('welcome').open) openWelcome(!S.get('onboarded', false), wstep); });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if ($('welcome').open) openWelcome(!S.get('welcomed', false), wstep); });
 window.addEventListener('appinstalled', () => { deferred = null; });
 function installHTML() {
   if (standalone()) return `<div class="install"><b>You're using the installed app.</b>Prana works offline, so the shopping list is ready even with no signal in the store.</div>`;
@@ -638,9 +683,10 @@ const WSTEPS = [
     <ul class="steps"><li><b>Warm, simple meals</b> at regular times, with the biggest at midday</li><li><b>A few minutes of slow breathing</b> to calm your body</li><li><b>Moving a little</b> after you eat</li><li><b>Winding down early</b> for deeper sleep</li></ul>
     <p>Every habit comes with a short "why", so it makes sense instead of feeling like a rule.</p>`},
   {t: 'How to use it', h: `<ul class="steps"><li><b>Today:</b> your day, from morning to night. Tick things off as you go.</li><li><b>Meals:</b> easy recipes. Swap any meal you don't fancy.</li><li><b>Shop:</b> a grocery list for any store, or just for this week's meals.</li><li><b>Practice:</b> breathing, stretches and cleansing habits, with timers.</li><li><b>Learn:</b> the why behind it all.</li></ul>
+    <div class="install"><b>Tap anything in gold</b>Gold names open how to do it and why it helps. Meals open their recipe.</div>
     <div class="install"><b>Start small</b>Pick one or two things, not everything. Doing most of it, most days, is plenty, and a missed day is just a missed day. You'll see a few Sanskrit words; each one comes with plain English.</div>`},
   {t: 'For low days', h: `<p>Some days you'll feel tired, flat or unmotivated. That's normal, and it's often when a little care helps most.</p>
-    <div class="install"><b>Tap "Low energy" at the top of Today</b>Prana shrinks your day to a few tiny, doable steps: warm water, one minute of breathing, a little daylight, easy meals and an early night. Anything you do counts.</div>
+    <div class="install"><b>Tap "Low energy" at the top of Today</b>Prana switches to a calm, gentle day: a few tiny, doable steps, one at a time: warm water, one minute of breathing, a little daylight, easy meals and an early night. Anything you do counts.</div>
     <p class="small">Prana is a traditional lifestyle guide, not medical advice. If you're struggling for a while, please reach out to someone you trust or a doctor.</p>`}
 ];
 function setupStep() {
@@ -666,17 +712,17 @@ function openWelcome(first, step = 0) {
   $('wstart')?.addEventListener('click', () => {
     const w = $('wwake').value; if (w) { $('wake').value = w; S.set('wake', w); }
     const sel = document.querySelector('input[name=wstyle]:checked'); if (sel) setStyle(sel.value);
-    S.set('onboarded', true); $('welcome').close(); renderToday();
+    S.set('onboarded', true); S.set('welcomed', true); $('welcome').close(); renderToday();
   });
 }
-$('welcome').addEventListener('close', () => S.set('onboarded', true));
+$('welcome').addEventListener('close', () => { S.set('onboarded', true); S.set('welcomed', true); });
 $('helpbtn').addEventListener('click', () => openWelcome(false));
 
 /* ---------------- start ---------------- */
 renderToday(); renderMeals(); renderShop(); renderNearLinks(); renderPractice(); renderLearn();
 show(location.hash.slice(1) || 'today');
 setInterval(() => { if (!$('v-today').hidden && !document.activeElement?.matches('textarea,input')) renderToday(); }, 60000);
-if (!S.get('onboarded', false)) openWelcome(true);
+if (!S.get('welcomed', false)) openWelcome(true);
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {}));
 }
