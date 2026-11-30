@@ -46,7 +46,17 @@ Then open http://localhost:8000.
 
 ## Publish with GitHub Pages
 
-In the repository on GitHub, go to **Settings → Pages**. Under "Build and deployment", choose **Deploy from a branch**, pick the `main` branch and the `/ (root)` folder, and save. The site appears at `https://<username>.github.io/prana/` within a minute or two.
+Prana is served by GitHub Pages from the `main` branch at **https://livewithprana.com** (the `CNAME` file holds the domain). The domain is registered at Porkbun, and its DNS points to GitHub:
+
+| Type | Host | Answer |
+|---|---|---|
+| A | (blank) | 185.199.108.153 |
+| A | (blank) | 185.199.109.153 |
+| A | (blank) | 185.199.110.153 |
+| A | (blank) | 185.199.111.153 |
+| CNAME | www | troybren66.github.io |
+
+In **Settings → Pages**, the custom domain is `livewithprana.com` with **Enforce HTTPS** on. The old address, troybren66.github.io/prana, redirects to it.
 
 ## Disclaimer
 
