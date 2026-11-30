@@ -474,6 +474,7 @@ async function findNearby() {
     <p class="small">Indian groceries are best for dal, basmati, ghee and spices. Farmers markets for produce and honey. Store data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors; some stores may be missing.</p>`;
 }
 $('locbtn').addEventListener('click', findNearby);
+$('lochost').textContent = location.hostname || 'this site';
 
 /* ---------------- PRACTICE ---------------- */
 let pcat = 'all';
