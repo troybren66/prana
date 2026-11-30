@@ -87,9 +87,32 @@ function todayPurif() {
 }
 function windDown() { return ['sit', 'trataka', 'bhramari', 'sit', 'legsup', 'trataka', 'sit'][(new Date().getDay())]; }
 
+const energy = () => S.get('energy-' + dayKey(), '');
+/* A pared-back day for low energy: the smallest helpful steps, the easiest meals. */
+function buildLowDay(W, plan) {
+  // Keep the planned meal if it takes 10 minutes or less; otherwise use the easiest one. The kitchari dinner
+  // depends on a kitchari lunch, which is never easy enough for a low day, so it is swapped too.
+  const easy = (k, id) => (M[id] && M[id].min <= 10 && id !== 'd1') ? id : {b: 'b1', l: 'l2', d: 'd4'}[k];
+  return [
+    {k:'lwake',m:W,kind:'prac',t:'Warm water and a little daylight',d:'Open the curtains, then slowly drink a mug of warm water by the window or outside. Morning light lifts energy and helps you sleep tonight.',tiny:'A few sips by a window counts.',links:['water','earth']},
+    {k:'lbreath',m:W+15,kind:'prac',t:'One minute of breathing',pid:'onemin',tiny:'Three slow breaths counts.'},
+    {k:'b',m:W+60,kind:'food',t:'Breakfast (warm and easy)',meal:easy('b', plan.b),tiny:'A piece of fruit and a few nuts is fine today.'},
+    {k:'l',m:W+330,kind:'food',t:'Lunch (warm and simple)',meal:easy('l', plan.l),tiny:'A few bites of something warm is enough.'},
+    {k:'lwalk',m:W+360,kind:'prac',t:'A five-minute walk',d:'An easy stroll after lunch, outside if you can. Gentle movement is one of the quickest ways to shift a heavy feeling.',tiny:'Walking around the room counts.',links:['walk']},
+    {k:'d',m:W+690,kind:'food',t:'Dinner (light and early)',meal:easy('d', plan.d),tiny:'Soup or a mug of warm milk is enough on a low day.'},
+    {k:'lrest',m:W+780,kind:'prac',t:'Rest with your legs up',pid:'legsup',tiny:'Lying down for a few minutes counts.'},
+    {k:'refl',m:W+840,kind:'prac',t:'One thing that went OK',reflect:'low'},
+    {k:'lbed',m:W+900,kind:'prac',t:'An early night',d:'Sleep is the best reset after a low day. Lights out a little earlier if you can.',links:['sleep']}
+  ];
+}
 function buildDay() {
   const W = toMin($('wake').value) ?? 420, Pm = toMin($('prac').value);
   const plan = planFor(todayName());
+  if (energy() === 'low') {
+    const it = buildLowDay(W, plan);
+    for (const x of it) x.part = x.m < W + 270 ? 'm' : x.m < W + 660 ? 'd' : 'e';
+    return {it, W, Pm: null, plan};
+  }
   const pur = todayPurif(), wd = windDown();
   const it = [
     {k:'wake',m:W,kind:'prac',t:'Wake: tongue, teeth, warm water',d:'Scrape your tongue, brush, then slowly drink a mug of warm water.',links:['tongue','water']},
@@ -126,12 +149,13 @@ function itemBody(x, P_) {
   if (x.links) acts.push(...x.links.map(l => pracBtn(l, 'How: ' + PR[l].name.toLowerCase())));
   const tid = x.timer || x.pid;
   if (tid && PR[tid] && PR[tid].timer) acts.push(startBtn(tid, x.k));
-  if (x.meal) acts.push(`<button type="button" class="swap" data-swap="${todayName()}|${x.k}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap meal</button>`);
+  if (x.meal && energy() !== 'low') acts.push(`<button type="button" class="swap" data-swap="${todayName()}|${x.k}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap meal</button>`);
   if (x.another) acts.push(`<button type="button" class="mlink" id="another">Show another</button>`);
   if (acts.length) h += `<div class="acts">${acts.join('')}</div>`;
+  if (x.tiny) h += `<div class="tiny"><b>Smallest version:</b> ${esc(x.tiny)}</div>`;
   if (x.reflect) {
     const note = S.get('note-' + dayKey(), '');
-    h += `<div class="d">Where did I feel clear and light today? Where heavy or rushed, and what came just before?</div>
+    h += `<div class="d">${x.reflect === 'low' ? 'Name one thing that went OK today, however small. Getting through the day counts.' : 'Where did I feel clear and light today? Where heavy or rushed, and what came just before?'}</div>
       <label for="note" class="small" style="margin-top:6px">Tonight's line (stays on this phone)</label>
       <textarea id="note" rows="2" placeholder="One honest line…">${esc(note)}</textarea>${pastNotes()}`;
   }
@@ -171,10 +195,33 @@ function renderToday() {
     const what = next.meal ? mealBtn(next.meal) : next.pid ? pracBtn(next.pid) : `<span>${esc(next.d || '')}</span>`;
     nh = `<small>Up next · ${fmt(next.m)}</small><b>${esc(next.t)}</b>${what}`;
   } else nh = `<small>Day complete</small><b>Rest. The kitchen is closed.</b><span>Tomorrow's plan is ready below.</span>`;
-  if (plan.note) nh += `<p class="small" style="color:var(--onleaf);opacity:.9">${esc(plan.note)}</p>`;
+  if (plan.note && energy() !== 'low') nh += `<p class="small" style="color:var(--onleaf);opacity:.9">${esc(plan.note)}</p>`;
   $('now').innerHTML = nh;
+  renderEnergy(Object.values(done).filter(Boolean).length);
   renderWeek();
 }
+function renderEnergy(doneCount) {
+  const e = energy(), card = $('energy');
+  card.className = 'card energy' + (e === 'low' ? ' low' : e === 'steady' ? ' quiet' : '');
+  if (e === 'low') {
+    card.innerHTML = `<b class="eh">A gentle day</b>
+      <p>Low days happen to everyone. They are part of the practice, not a break from it. Today is pared back to a few small steps. Do any of them, because each one counts, and skip the rest without guilt.</p>
+      ${doneCount ? `<p><b>You've done ${doneCount} ${doneCount === 1 ? 'thing' : 'things'} today. That counts.</b></p>` : ''}
+      <button type="button" data-energy="steady">I feel better: show my full day</button>
+      <p class="small" style="margin-top:10px">Low for more than a couple of weeks, or having thoughts of harming yourself? Please reach out to someone you trust or a doctor. In the US, call or text <a href="tel:988">988</a> any time.</p>`;
+  } else if (e === 'steady') {
+    card.innerHTML = `<span class="small">Feeling steady today. Low on energy? <button type="button" class="mlink" data-energy="low">Switch to a gentle day</button></span>`;
+  } else {
+    card.innerHTML = `<b class="eh">How are you feeling today?</b>
+      <div class="row" style="margin-top:8px"><button type="button" data-energy="steady">Steady</button><button type="button" data-energy="low">Low energy</button></div>
+      <p class="small" style="margin:8px 0 0">Low energy gives you a gentler, shorter day with the smallest helpful steps.</p>`;
+  }
+}
+$('energy').addEventListener('click', e => {
+  const b = e.target.closest('[data-energy]'); if (!b) return;
+  S.set('energy-' + dayKey(), b.dataset.energy); renderToday();
+  if (b.dataset.energy === 'low') $('energy').scrollIntoView({block: 'start', behavior: 'smooth'});
+});
 function renderWeek() {
   $('week').innerHTML = P.days.map(d => `<button type="button" data-day="${d}" aria-pressed="${d === selDay}">${d}</button>`).join('');
   const p = planFor(selDay), base = basePlan(selDay);
@@ -433,9 +480,10 @@ let pcat = 'all';
 function renderPractice() {
   const q = $('pq').value.trim().toLowerCase();
   $('pchips').innerHTML = P.practiceCats.map(([k, l]) => `<button type="button" data-pc="${k}" aria-pressed="${k === pcat}">${l}</button>`).join('');
-  const list = P.practices.filter(p => (pcat === 'all' ? p.cat !== 'teacher' || q : p.cat === pcat) && (!q || [p.name, p.sk, p.why, p.limb, p.when].join(' ').toLowerCase().includes(q)));
+  const list = P.practices.filter(p => (pcat === 'all' ? p.cat !== 'teacher' || q : pcat === 'gentle' ? p.gentle : p.cat === pcat) && (!q || [p.name, p.sk, p.why, p.limb, p.when].join(' ').toLowerCase().includes(q)));
   let h = list.map(p => `<details class="x" id="p-${p.id}"><summary><h3>${esc(p.name)}</h3>${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}${practiceMeta(p)}</summary><div class="xb">${practiceBody(p)}</div></details>`).join('');
   if (pcat === 'all' && !q) h += `<p class="small">Six more classical cleansings are listed under <button type="button" class="mlink" data-pc="teacher">Teacher only</button>. They are described there, not taught, because they need in-person guidance.</p>`;
+  if (pcat === 'gentle') h = `<p class="small">The gentlest practices, for days when energy or motivation is low. Each one takes a few minutes or less. Tip: on Today, tap <b>Low energy</b> for a whole gentle day.</p>` + h;
   if (pcat === 'teacher') h = `<div class="caution"><b>Know about these, don't try them at home.</b> The Hatha texts describe them, but they are learned in person, often at an ashram or retreat. Experienced practitioners have hurt themselves trying them alone.</div>` + h;
   $('plist').innerHTML = h || '<p class="small">No practice matches that search.</p>';
 }
@@ -573,7 +621,7 @@ document.addEventListener('visibilitychange', async () => {
 
 /* ---------------- WELCOME & INSTALL ---------------- */
 let deferred = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if ($('welcome').open) openWelcome(!S.get('onboarded', false)); });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if ($('welcome').open) openWelcome(!S.get('onboarded', false), wstep); });
 window.addEventListener('appinstalled', () => { deferred = null; });
 function installHTML() {
   if (standalone()) return `<div class="install"><b>You're using the installed app.</b>Prana works offline, so the shopping list is ready even with no signal in the store.</div>`;
@@ -582,20 +630,42 @@ function installHTML() {
   if (isAndroid) return `<div class="install"><b>Add Prana to your home screen</b><ol class="steps"><li>Tap the <b>⋮</b> menu in Chrome.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>Prana then opens full screen from its own icon and works offline.</div>`;
   return `<div class="install"><b>Best on your phone</b>Open this page on your phone and add it to your home screen. On a computer, look for the install icon in the address bar.</div>`;
 }
-function openWelcome(first) {
-  $('wbody').innerHTML = `${first ? '' : '<button type="button" class="close" data-close>Close</button>'}<h2 id="wtitle">Welcome to Prana</h2>
-  <p>A gentle guide to sattvic food and a yogic daily rhythm. It tells you exactly what to buy, how to shape your day, and why each habit supports your energy and a clear mind.</p>
-  <ul class="steps"><li><b>Today</b> plans your day from your wake-up time: meals, a purification, short breathwork and postures.</li><li><b>Shop</b> is a grocery list for any store, with tick boxes and nearby store suggestions.</li><li><b>Practice</b> holds the purifications, breath and postures, with timers.</li><li><b>Learn</b> explains the why in plain language.</li></ul>
-  ${first ? `<label for="wwake" style="margin:12px 0">What time do you usually wake up?<input type="time" id="wwake" value="${esc($('wake').value || '07:00')}"></label>
-  <fieldset class="styles"><legend>How do you like to cook?</legend>${[['quick', 'Quick and simple', 'Meals in 10 minutes or less, one pot or bowl.'], ['home', 'Home cooking', 'Fuller recipes from scratch, 20–45 minutes.'], ['mix', 'Mix of both', 'Quick on weekdays, home cooking on weekends.']].map(([k, l, d]) => `<label><input type="radio" name="wstyle" value="${k}"${k === style ? ' checked' : ''}><span><b>${l}</b><br>${d}</span></label>`).join('')}<span class="small">You can change this any time on the Meals tab.</span></fieldset>` : ''}
-  ${installHTML()}
-  <p class="small">Go slowly and add one habit at a time. Prana is a traditional lifestyle guide, not medical advice.</p>
-  ${first ? '<p><button type="button" class="primary" id="wstart" style="width:100%">Start my day</button></p>' : ''}`;
+const WSTEPS = [
+  {t: 'Welcome to Prana', h: `<p class="big">A gentle daily guide to feeling better: steadier energy, a calmer mind and better sleep.</p>
+    <p>Prana uses simple habits from yoga and Ayurveda (India's traditional system of health), explained in plain language. You don't need any experience, flexibility or spiritual beliefs. You just need a few minutes here and there.</p>
+    <p><i>Prana</i> is a Sanskrit word for life energy. That is what this app helps you build, one small habit at a time.</p>`},
+  {t: 'Why it helps', h: `<p>Small, steady habits change how you feel more than big plans do. Prana focuses on a handful that make a real difference:</p>
+    <ul class="steps"><li><b>Warm, simple meals</b> at regular times, with the biggest at midday</li><li><b>A few minutes of slow breathing</b> to calm your body</li><li><b>Moving a little</b> after you eat</li><li><b>Winding down early</b> for deeper sleep</li></ul>
+    <p>Every habit comes with a short "why", so it makes sense instead of feeling like a rule.</p>`},
+  {t: 'How to use it', h: `<ul class="steps"><li><b>Today:</b> your day, from morning to night. Tick things off as you go.</li><li><b>Meals:</b> easy recipes. Swap any meal you don't fancy.</li><li><b>Shop:</b> a grocery list for any store, or just for this week's meals.</li><li><b>Practice:</b> breathing, stretches and cleansing habits, with timers.</li><li><b>Learn:</b> the why behind it all.</li></ul>
+    <div class="install"><b>Start small</b>Pick one or two things, not everything. Doing most of it, most days, is plenty, and a missed day is just a missed day. You'll see a few Sanskrit words; each one comes with plain English.</div>`},
+  {t: 'For low days', h: `<p>Some days you'll feel tired, flat or unmotivated. That's normal, and it's often when a little care helps most.</p>
+    <div class="install"><b>Tap "Low energy" at the top of Today</b>Prana shrinks your day to a few tiny, doable steps: warm water, one minute of breathing, a little daylight, easy meals and an early night. Anything you do counts.</div>
+    <p class="small">Prana is a traditional lifestyle guide, not medical advice. If you're struggling for a while, please reach out to someone you trust or a doctor.</p>`}
+];
+function setupStep() {
+  return {t: 'Make it yours', h: `<label for="wwake" style="margin:6px 0 12px">What time do you usually wake up?<input type="time" id="wwake" value="${esc($('wake').value || '07:00')}"></label>
+    <fieldset class="styles"><legend>How do you like to cook?</legend>${[['quick', 'Quick and simple', 'Meals in 10 minutes or less, one pot or bowl.'], ['home', 'Home cooking', 'Fuller recipes from scratch, 20–45 minutes.'], ['mix', 'Mix of both', 'Quick on weekdays, home cooking on weekends.']].map(([k, l, d]) => `<label><input type="radio" name="wstyle" value="${k}"${k === style ? ' checked' : ''}><span><b>${l}</b><br>${d}</span></label>`).join('')}<span class="small">You can change both any time.</span></fieldset>
+    ${installHTML()}`};
+}
+let wstep = 0;
+function openWelcome(first, step = 0) {
+  const steps = [...WSTEPS, first ? setupStep() : {t: 'Add Prana to your phone', h: installHTML()}];
+  wstep = Math.max(0, Math.min(step, steps.length - 1));
+  const st = steps[wstep], last = wstep === steps.length - 1;
+  $('wbody').innerHTML = `<div class="wtop"><span class="dots" aria-label="Step ${wstep + 1} of ${steps.length}">${steps.map((_, i) => `<i class="${i === wstep ? 'on' : ''}"></i>`).join('')}</span>${first ? (last ? '' : '<button type="button" class="mlink" id="wskip">Skip</button>') : '<button type="button" class="close" data-close>Close</button>'}</div>
+    ${wstep === 0 ? '<svg class="wlogo" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 3C12 10 6 22 8 36c2 9 10 13 18 13s16-4 18-13C46 22 40 10 26 3z" fill="#3f8a58"/><path d="M26 6v42" stroke="#9fd0ad" stroke-width="1.5"/><circle cx="26" cy="30" r="9" fill="#f0b43a"/><path d="M26 21a9 9 0 0 1 0 18z" fill="#fff4d6"/></svg>' : ''}
+    <h2 id="wtitle">${st.t}</h2>${st.h}
+    <div class="wnav">${wstep ? '<button type="button" id="wback">Back</button>' : '<span></span>'}${last ? (first ? '<button type="button" class="primary" id="wstart">Start my day</button>' : '<button type="button" class="primary" data-close>Done</button>') : '<button type="button" class="primary" id="wnext">Next</button>'}</div>`;
   if (!$('welcome').open) $('welcome').showModal();
-  $('installbtn')?.addEventListener('click', async () => { deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; openWelcome(first); });
+  $('wbody').scrollTop = 0;
+  $('wnext')?.addEventListener('click', () => openWelcome(first, wstep + 1));
+  $('wback')?.addEventListener('click', () => openWelcome(first, wstep - 1));
+  $('wskip')?.addEventListener('click', () => openWelcome(first, steps.length - 1));
+  $('installbtn')?.addEventListener('click', async () => { deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; openWelcome(first, wstep); });
   $('wstart')?.addEventListener('click', () => {
     const w = $('wwake').value; if (w) { $('wake').value = w; S.set('wake', w); }
-    const st = document.querySelector('input[name=wstyle]:checked'); if (st) setStyle(st.value);
+    const sel = document.querySelector('input[name=wstyle]:checked'); if (sel) setStyle(sel.value);
     S.set('onboarded', true); $('welcome').close(); renderToday();
   });
 }
