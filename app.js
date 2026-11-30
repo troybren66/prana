@@ -251,8 +251,8 @@ $('energy').addEventListener('click', e => {
 });
 $('todayGentle').addEventListener('click', e => {
   const t = e.target;
-  const d = t.closest('[data-gdone]'); if (d) { markDone(d.dataset.gdone, true); renderToday(); window.scrollTo({top: 0, behavior: 'smooth'}); return; }
-  const g = t.closest('[data-gtoggle]'); if (g) { markDone(g.dataset.gtoggle); renderToday(); return; }
+  const d = t.closest('[data-gdone]'); if (d) { markDone(d.dataset.gdone, true); renderToday(); celebrate('gentle'); window.scrollTo({top: 0, behavior: 'smooth'}); return; }
+  const g = t.closest('[data-gtoggle]'); if (g) { markDone(g.dataset.gtoggle); renderToday(); if (S.get('done-' + dayKey(), {})[g.dataset.gtoggle]) celebrate('gentle'); return; }
   const sk = t.closest('[data-gskip]') || t.closest('[data-gunskip]');
   if (sk) { const key = 'gskip-' + dayKey(), m = S.get(key, {}), k = sk.dataset.gskip || sk.dataset.gunskip; if (sk.dataset.gskip) m[k] = true; else delete m[k]; S.set(key, m); renderToday(); return; }
   const en = t.closest('[data-energy]'); if (en) { S.set('energy-' + dayKey(), en.dataset.energy); renderToday(); window.scrollTo(0, 0); }
@@ -291,13 +291,42 @@ $('sheet').addEventListener('click', e => {
   if (!Object.keys(all[d]).length) delete all[d];
   S.set('swaps', all); $('sheet').close(); renderToday(); renderShop();
 });
+/* ---------------- ENCOURAGEMENT ---------------- */
+let cheerT;
+function tagFor(x) {
+  if (energy() === 'low') return 'gentle';
+  if (!x) return 'general';
+  if (x.kind === 'food') return 'food';
+  const p = PR[x.pid || x.timer || (x.links && x.links[0])];
+  if (x.k === 'purif' || x.k === 'wake' || (p && ['body', 'digest', 'home'].includes(p.cat))) return 'purify';
+  return 'practice';
+}
+function celebrate(tag) {
+  const pool = P.quotes.map((q, i) => [q, i]).filter(([q]) => q.tags.includes(tag));
+  if (!pool.length) return;
+  let seen = S.get('quotes-seen', []);
+  let fresh = pool.filter(([, i]) => !seen.includes(i));
+  if (!fresh.length) { seen = seen.filter(i => !pool.some(([, j]) => j === i)); fresh = pool; }
+  const [q, i] = fresh[Math.floor(Math.random() * fresh.length)];
+  S.set('quotes-seen', [...seen, i].slice(-60));
+  const heads = P.cheers[tag === 'gentle' ? 'gentle' : 'normal'];
+  $('cheerh').textContent = '✓ ' + heads[Math.floor(Math.random() * heads.length)];
+  $('cheerq').textContent = '“' + q.q + '”';
+  $('cheerby').textContent = q.by === 'Prana' ? '' : '— ' + q.by;
+  const c = $('cheer'); c.hidden = false; c.classList.remove('in'); void c.offsetWidth; c.classList.add('in');
+  clearTimeout(cheerT); cheerT = setTimeout(hideCheer, 8000);
+}
+function hideCheer() { const c = $('cheer'); c.classList.remove('in'); setTimeout(() => { if (!c.classList.contains('in')) c.hidden = true; }, 300); }
+$('cheerx').addEventListener('click', hideCheer);
+$('cheer').addEventListener('click', e => { if (e.target.id !== 'cheerx') hideCheer(); });
+const itemByKey = k => buildDay().it.find(x => x.k === k);
 function markDone(k, val) {
   const key = 'done-' + dayKey(), dn = S.get(key, {});
   dn[k] = val === undefined ? !dn[k] : val; S.set(key, dn);
 }
 $('tl').addEventListener('click', e => {
   const b = e.target.closest('.tick');
-  if (b) { markDone(b.dataset.k); renderToday(); return; }
+  if (b) { markDone(b.dataset.k); renderToday(); if (S.get('done-' + dayKey(), {})[b.dataset.k]) celebrate(tagFor(itemByKey(b.dataset.k))); return; }
   if (e.target.id === 'another') { S.set('purif-shift-' + dayKey(), S.get('purif-shift-' + dayKey(), 0) + 1); renderToday(); }
 });
 let noteT;
@@ -569,7 +598,7 @@ function renderLearn() {
     L.innerHTML = `<h3>About Prana</h3><p>Prana makes the move into a yogic lifestyle simple: what to buy, how to shape your day, and why each habit supports your energy (prana) and a clear mind. It starts with the most accessible habit, balanced sattvic food and a daily rhythm, and weaves in the purifications, breath and postures of the 8 limbs of Raja Yoga.</p><p>${esc(P.credit)}</p>
     <h3 style="margin-top:18px">Not medical advice</h3><p>Prana is a traditional lifestyle guide. Breath practices, cleansings, fasting and sauna aren't right for everyone. Read the "Take care" notes, and check with your doctor if you are pregnant, have a health condition, or take medication.</p>
     <h3 style="margin-top:18px">Your privacy</h3><p>Your ticks, times and reflections stay on this phone. Prana has no account and no tracking. If you tap "Use my location", your approximate position is sent once to a public OpenStreetMap directory server (Overpass API) to find stores, and it is never stored.</p>
-    <h3 style="margin-top:18px">Sources</h3><ul class="small"><li>Patanjali, Yoga Sutras 2.29–2.41 (the eight limbs; cleanliness and its fruits)</li><li>Hatha Yoga Pradipika, chapter 2 (the six cleansings and pranayama)</li><li>Gheranda Samhita, chapter 1 (dhauti and the other cleansings)</li><li>Bhagavad Gita 17.8–10 (the three kinds of food)</li><li><a href="https://www.fda.gov/consumers/consumer-updates/rinsing-your-sinuses-neti-pots-safe" target="_blank" rel="noopener">U.S. FDA: Is rinsing your sinuses with neti pots safe?</a></li></ul>
+    <h3 style="margin-top:18px">Sources</h3><ul class="small"><li>Patanjali, Yoga Sutras 2.29–2.41 (the eight limbs; cleanliness and its fruits)</li><li>Hatha Yoga Pradipika, chapter 2 (the six cleansings and pranayama)</li><li>Gheranda Samhita, chapter 1 (dhauti and the other cleansings)</li><li>Bhagavad Gita 17.8–10 (the three kinds of food)</li><li>The encouraging quotes from classical texts are given in our own plain-English wording, attributed to the original verse.</li><li><a href="https://www.fda.gov/consumers/consumer-updates/rinsing-your-sinuses-neti-pots-safe" target="_blank" rel="noopener">U.S. FDA: Is rinsing your sinuses with neti pots safe?</a></li></ul>
     <p><button type="button" id="aboutwelcome">Show the welcome and install steps</button></p>`;
     $('aboutwelcome').addEventListener('click', () => openWelcome(false));
   }
@@ -645,7 +674,7 @@ function finishTimer() {
   $('tphase').textContent = 'Complete. Sit for a moment before you move on.';
   $('tleft').textContent = ''; $('orb').style.transitionDuration = '2s'; $('orb').style.transform = 'scale(.78)';
   $('tstop').textContent = 'Done'; $('tpause').hidden = true;
-  if (T.k) { markDone(T.k, true); renderToday(); }
+  if (T.k) { const was = S.get('done-' + dayKey(), {})[T.k]; markDone(T.k, true); renderToday(); if (!was) setTimeout(() => celebrate(tagFor(itemByKey(T.k))), 200); }
 }
 function stopTimer() {
   if (T) clearInterval(T.iv); T = null; $('tpause').hidden = false;
@@ -684,7 +713,7 @@ const WSTEPS = [
     <p>Small, steady habits change how you feel more than big plans do. Prana focuses on a handful that make a real difference:</p>
     <ul class="steps"><li><b>Warm, simple meals</b> at regular times, with the biggest at midday</li><li><b>A few minutes of slow breathing</b> to calm your body</li><li><b>Moving a little</b> after you eat</li><li><b>Winding down early</b> for deeper sleep</li></ul>
     <p>Every habit comes with a short "why", so it makes sense instead of feeling like a rule.</p>`},
-  {t: 'How to use it', h: `<ul class="steps"><li><b>Today:</b> your day, from morning to night. Tick things off as you go.</li><li><b>Meals:</b> easy recipes. Swap any meal you don't fancy.</li><li><b>Shop:</b> a grocery list for any store, or just for this week's meals.</li><li><b>Practice:</b> breathing, stretches and cleansing habits, with timers.</li><li><b>Learn:</b> the why behind it all.</li></ul>
+  {t: 'How to use it', h: `<ul class="steps"><li><b>Today:</b> your day, from morning to night. Cross things off as you go, and enjoy a little encouragement for each one.</li><li><b>Meals:</b> easy recipes. Swap any meal for another.</li><li><b>Shop:</b> a grocery list for any store, or just for this week's meals.</li><li><b>Practice:</b> purification habits, breathing and stretches, with timers.</li><li><b>Learn:</b> the why behind it all.</li></ul>
     <div class="install"><b>Tap anything in gold</b>Gold names open how to do it and why it helps. Meals open their recipe.</div>
     <div class="install"><b>Start small</b>Pick one or two things, not everything. Doing most of it, most days, is plenty, and a missed day is just a missed day.</div>`},
   {t: 'For low days', h: `<p>Some days you'll feel tired, flat or unmotivated. That's normal, and it's often when a little care helps most.</p>

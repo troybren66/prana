@@ -1,7 +1,7 @@
 /* Prana service worker: network first, always asking the server for the latest copy (so updates show right away), cache fallback (so it works offline,
    e.g. in a store with no signal). Bump VERSION only if you need to force-clear old caches. */
-const VERSION = 'prana-v2';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'content/meals.js', 'content/meals-home.js', 'content/shop.js', 'content/practices.js', 'content/learn.js',
+const VERSION = 'prana-v3';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'content/meals.js', 'content/meals-home.js', 'content/shop.js', 'content/practices.js', 'content/learn.js', 'content/quotes.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
