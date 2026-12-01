@@ -60,7 +60,10 @@ const isPaced = t => t.phases.some(ph => /^(breathe in|in through)/i.test(ph[0])
 const minsTxt = t => { const m = Math.round(timerLen(t) / 60); return m <= 1 ? '1 min' : m + ' min'; };
 const startBtn = (id, k) => PR[id] && PR[id].timer ? `<button type="button" class="tbtn" data-t="${id}"${k ? ` data-k="${k}"` : ''}>▶ ${isPaced(PR[id].timer) ? 'Follow along' : 'Start timer'} · ${minsTxt(PR[id].timer)}</button>` : '';
 /* Pictures: an illustration from img/poses when there is one (PRANA.photos), otherwise the line drawing. */
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const figureHTML = id => {
+  const v = P.videos && P.videos[id];
+  if (v) return `<figure class="fig photo video"><video src="video/${v.f}.mp4" poster="video/${v.f}.jpg" muted loop playsinline preload="metadata" ${reduceMotion ? 'controls' : 'autoplay'} aria-label="${esc(v.cap)}"></video><span class="plabel">▶ Demo</span><figcaption>${esc(v.cap)}</figcaption></figure>`;
   const ph = P.photos && P.photos[id];
   if (ph) {
     const img = (f, alt, cls = '') => `<img src="img/poses/${f}.webp" alt="${esc(alt)}" width="960" height="540" loading="lazy" decoding="async"${cls ? ` class="${cls}"` : ''}>`;

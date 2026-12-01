@@ -281,3 +281,8 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 .pics{position:relative}
 .pics>div+div{position:absolute;inset:0}
 .pics .plabel{position:absolute;left:10px;top:8px;background:rgba(31,81,53,.9);color:#fff;font:700 13px Mukta,sans-serif;border-radius:999px;padding:2px 10px}
+
+/* Demo videos */
+.fig.video{position:relative}
+.fig.video video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#fbf5ea}
+.fig.video .plabel{position:absolute;left:10px;top:8px;background:rgba(31,81,53,.9);color:#fff;font:700 13px Mukta,sans-serif;border-radius:999px;padding:2px 10px}

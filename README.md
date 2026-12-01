@@ -31,6 +31,7 @@ content/learn.js      food energy, food guide, 8 limbs, traps, habits, reads, cr
 content/quotes.js     encouraging quotes shown when a step is ticked off
 content/figures.js    illustration map (PRANA.photos) and fallback line drawings
 img/poses/            pose illustrations (WebP)
+video/                short looping demo videos (MP4 + poster)
 sw.js                 offline support (network first, cache fallback)
 tools/sattvic-audit.js  checks every recipe for non-sattvic ingredients
 manifest.webmanifest  install details

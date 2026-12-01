@@ -84,5 +84,11 @@ window.PRANA = window.PRANA || {};
     walk: {f: 'walk', cap: 'An easy walk after eating, outside if you can.'}, earth: null,
     neti: {f: 'neti', cap: 'Tilt your head over the sink and pour into the upper nostril, so the water flows out of the lower one.'}
   };
+  /* Short silent looping demo videos in video/ (H.264 MP4 + JPG poster). They take priority over the still picture. */
+  PRANA.videos = {
+    catcow: {f: 'catcow', cap: 'Move slowly between the two: cow (belly drops, chest lifts) as you breathe in, cat (back rounds, chin tucks) as you breathe out.'},
+    agnisar: {f: 'agnisar', cap: 'Knees bent, hands on thighs. Breathe all the way out, hold, and pump the belly in and out. Stand up and breathe in to rest.'}
+  };
+  PRANA.videos.nauli = PRANA.videos.agnisar;
   PRANA.photos.sleep = PRANA.photos.rest; PRANA.photos.nauli = PRANA.photos.agnisar; PRANA.photos.earth = PRANA.photos.walk;
 })();
