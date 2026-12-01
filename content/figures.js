@@ -89,6 +89,9 @@ window.PRANA = window.PRANA || {};
     catcow: {f: 'catcow', cap: 'Move slowly between the two: cow (belly drops, chest lifts) as you breathe in, cat (back rounds, chin tucks) as you breathe out.'},
     agnisar: {f: 'agnisar', cap: 'Knees bent, hands on thighs. Breathe all the way out, hold, and pump the belly in and out. Stand up and breathe in to rest.'}
   };
-  PRANA.videos.nauli = PRANA.videos.agnisar;
+  PRANA.videos.walk = {f: 'walk', cap: 'An easy, relaxed walk after eating, outside if you can. About ten minutes is plenty.'};
+  PRANA.videos.windrelief = {f: 'windrelief', cap: 'Hug one knee into your chest. Draw it a little closer as you breathe out, ease it away as you breathe in. Then switch legs.'};
+  PRANA.videos.vajrasana = {f: 'vajrasana', cap: 'From kneeling tall, lower your hips back onto your heels. Spine tall, hands resting on your thighs.'};
+  PRANA.videos.nauli = PRANA.videos.agnisar; PRANA.videos.earth = PRANA.videos.walk;
   PRANA.photos.sleep = PRANA.photos.rest; PRANA.photos.nauli = PRANA.photos.agnisar; PRANA.photos.earth = PRANA.photos.walk;
 })();
