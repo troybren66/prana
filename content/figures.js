@@ -33,11 +33,10 @@ window.PRANA = window.PRANA || {};
   // Gentle seated twist: front view, turning to the right.
   F.twist = svg(seated(`<path ${S} d="M128 106Q112 84 92 58Q104 54 112 56Q130 62 150 96"/><path d="M150 100v24" stroke="currentColor" stroke-width="9" stroke-linecap="round" opacity=".35"/>`, `<path ${A} d="M80 20c12-12 34-10 44 2"/><path ${A} d="M118 16l6 7-9 2"/>`, 108), 'Sitting tall and turning gently to the right: left hand on the right knee, right hand on the floor behind');
 
-  // Cat and cow: hands and knees, side view. Two frames that swap.
+  // Cat and cow: show both shapes if the polished illustrations fail.
   const table = (back, neck, hx, hy) => `<path ${S} d="M60 124V82"/><path ${S} d="M60 124H30"/><path ${S} d="M140 124V82"/><path ${S} d="${back}"/><path ${S} d="${neck}"/>${head(hx, hy)}`;
-  F.catcow = `<svg viewBox="0 0 200 140" role="img" aria-label="On hands and knees, rounding the back up like a cat, then letting the belly drop like a cow" class="anim2">${floor}` +
-    `<g class="f1">${table('M60 80Q100 104 140 80', 'M140 80L152 68', 160, 58)}<text x="100" y="20" text-anchor="middle" font-size="14" fill="var(--tur)" font-family="Mukta,sans-serif" font-weight="700">Cow: breathe in</text></g>` +
-    `<g class="f2">${table('M60 82Q100 40 140 82', 'M140 82L148 96', 152, 106)}<text x="100" y="20" text-anchor="middle" font-size="14" fill="var(--tur)" font-family="Mukta,sans-serif" font-weight="700">Cat: breathe out</text></g></svg>`;
+  F.catcow = `<div class="pose-pair"><div>${svg(table('M60 80Q100 104 140 80', 'M140 80L152 68', 160, 58), 'Cow pose: belly drops, chest lifts')}<span>Cow: breathe in</span></div>` +
+    `<div>${svg(table('M60 82Q100 40 140 82', 'M140 82L148 96', 152, 106), 'Cat pose: back rounds up, chin tucks')}<span>Cat: breathe out</span></div></div>`;
 
   // Wind-relieving: lying on the back hugging one knee.
   F.windrelief = svg(`<path ${S} d="M46 118H110L180 120"/><path ${S} d="M108 116L96 76L128 86"/><path ${S} d="M58 116Q70 84 98 80"/>${head(32, 114)}`, 'Lying on the back, hugging one knee toward the chest');
@@ -51,14 +50,13 @@ window.PRANA = window.PRANA || {};
 
   // Belly pumping: standing, knees bent, hands on thighs, leaning forward.
   F.agnisar = svg(`<path ${S} d="M96 126L114 102L92 84"/><path ${S} d="M92 84Q96 62 110 46"/><path ${S} d="M108 52L108 76L110 96"/>${head(118, 32)}<path ${A} d="M118 66h16M118 76h16"/><path ${A} d="M124 62l-6 4 6 4M128 72l6 4-6 4"/>`, 'Standing with knees bent and hands on the thighs, breath held out, belly drawing in and out');
-  F.nauli = F.agnisar;
 
   // Candle gazing: seated side view facing a candle.
   F.trataka = svg(`<path ${S} d="M56 116L104 120"/><path ${S} d="M56 114L60 66"/><path ${S} d="M62 74L80 98L96 112"/>${head(64, 50)}<rect x="152" y="92" width="14" height="34" rx="3" fill="var(--tur)" opacity=".75"/><path d="M159 72c-7 9-6 17 0 19c6-2 7-10 0-19z" fill="var(--tur)"/><path d="M78 48L150 82" stroke="var(--tur)" stroke-width="2.5" stroke-dasharray="4 6" stroke-linecap="round"/>`, 'Sitting tall and gazing softly at a candle flame at eye level');
 
   // Walking.
   F.walk = svg(`<path ${S} d="M100 56L96 92"/><path ${S} d="M96 92L80 108L74 126"/><path ${S} d="M96 92L114 110L124 126"/><path ${S} d="M98 62L84 82M98 62L114 80"/>${head(102, 40)}<circle cx="164" cy="34" r="10" fill="var(--tur)" opacity=".8"/>`, 'Walking easily, outdoors if you can');
-  F.earth = F.walk;
+  F.earth = F.walk.replace('Walking easily, outdoors if you can', 'Step outside in the morning light. Stand or walk on grass, soil or sand if you can.');
 
   // Nasal rinse: head tilted over a sink, pouring from a neti pot.
   F.neti = `<svg viewBox="0 0 200 140" role="img" aria-label="A neti pot: a small pot with a long spout for rinsing the nose with salt water">` +
@@ -79,19 +77,18 @@ window.PRANA = window.PRANA || {};
     windrelief: {f: 'windrelief', cap: 'Lie on your back and hug one knee into your chest. Then switch legs.'},
     legsup: {f: 'legsup', cap: 'Lie on your back with your hips near the wall and rest both legs up it.'},
     rest: {f: 'rest', cap: 'Lie flat, arms a little away from your body, palms up. Let everything go.'}, sleep: null,
-    agnisar: {f: 'agnisar', cap: 'Knees bent, hands on thighs. Breathe all the way out, hold, and pump the belly in and out.'}, nauli: null,
+    agnisar: {f: 'agnisar', cap: 'Knees bent, hands on thighs. Breathe all the way out, hold, and pump the belly in and out.'},
     trataka: {f: 'trataka', cap: 'Sit tall with a candle at eye level, about an arm\'s length away, and gaze softly at the flame.'},
-    walk: {f: 'walk', cap: 'An easy walk after eating, outside if you can.'}, earth: null,
+    walk: {f: 'walk', cap: 'An easy walk after eating, outside if you can.'},
     neti: {f: 'neti', cap: 'Tilt your head over the sink and pour into the upper nostril, so the water flows out of the lower one.'}
   };
-  /* Short silent looping demo videos in video/ (H.264 MP4 + JPG poster). They take priority over the still picture. */
+  /* Short silent demo videos in video/ (H.264 MP4 + JPG poster). Optional playback alongside the still pictures. */
   PRANA.videos = {
     catcow: {f: 'catcow', cap: 'Move slowly between the two: cow (belly drops, chest lifts) as you breathe in, cat (back rounds, chin tucks) as you breathe out.'},
-    agnisar: {f: 'agnisar', cap: 'Knees bent, hands on thighs. Breathe all the way out, hold, and pump the belly in and out. Stand up and breathe in to rest.'}
+    agnisar: {f: 'agnisar', cap: 'Setup preview: knees bent, hands on thighs. See the written steps for the full round and recovery.', label: 'Play setup preview'}
   };
   PRANA.videos.walk = {f: 'walk', cap: 'An easy, relaxed walk after eating, outside if you can. About ten minutes is plenty.'};
-  PRANA.videos.windrelief = {f: 'windrelief', cap: 'Hug one knee into your chest. Draw it a little closer as you breathe out, ease it away as you breathe in. Then switch legs.'};
-  PRANA.videos.vajrasana = {f: 'vajrasana', cap: 'From kneeling tall, lower your hips back onto your heels. Spine tall, hands resting on your thighs.'};
-  PRANA.videos.nauli = PRANA.videos.agnisar; PRANA.videos.earth = PRANA.videos.walk;
-  PRANA.photos.sleep = PRANA.photos.rest; PRANA.photos.nauli = PRANA.photos.agnisar; PRANA.photos.earth = PRANA.photos.walk;
+  PRANA.videos.windrelief = {f: 'windrelief', cap: 'Hug one knee into your chest. Draw it a little closer as you breathe out, ease it away as you breathe in. The clip shows one side. Repeat on the other side.'};
+  PRANA.videos.vajrasana = {f: 'vajrasana', cap: 'From kneeling tall, lower your hips back onto your heels. Spine tall, hands resting on your thighs.', label: 'See how to get into position'};
+  PRANA.photos.sleep = PRANA.photos.rest;
 })();

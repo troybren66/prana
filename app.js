@@ -34,6 +34,7 @@ const standalone = () => window.matchMedia('(display-mode: standalone)').matches
 /* ---------------- routing ---------------- */
 const views = ['today', 'shop', 'meals', 'practice', 'learn'];
 function show(v) {
+  resetActiveDemos(document);
   if (!views.includes(v)) v = 'today';
   for (const x of views) $('v-' + x).hidden = x !== v;
   for (const a of document.querySelectorAll('nav a')) {
@@ -57,30 +58,93 @@ const mealBtn = id => `<button type="button" class="mlink" data-open="${id}">${e
 const pracBtn = (id, label) => `<button type="button" class="mlink" data-p="${id}">${esc(label || PR[id].name)}</button>`;
 /* Breathing timers have in/out phases; those get "Follow along", the rest "Start timer". */
 const isPaced = t => t.phases.some(ph => /^(breathe in|in through)/i.test(ph[0]));
-const minsTxt = t => { const m = Math.round(timerLen(t) / 60); return m <= 1 ? '1 min' : m + ' min'; };
-const startBtn = (id, k) => PR[id] && PR[id].timer ? `<button type="button" class="tbtn" data-t="${id}"${k ? ` data-k="${k}"` : ''}>▶ ${isPaced(PR[id].timer) ? 'Follow along' : 'Start timer'} · ${minsTxt(PR[id].timer)}</button>` : '';
-/* Pictures: an illustration from img/poses when there is one (PRANA.photos), otherwise the line drawing. */
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const figureHTML = id => {
-  const v = P.videos && P.videos[id];
-  if (v) return `<figure class="fig photo video"><video src="video/${v.f}.mp4" poster="video/${v.f}.jpg" muted loop playsinline preload="metadata" ${reduceMotion ? 'controls' : 'autoplay'} aria-label="${esc(v.cap)}"></video><span class="plabel">▶ Demo</span><figcaption>${esc(v.cap)}</figcaption></figure>`;
-  const ph = P.photos && P.photos[id];
-  if (ph) {
-    const img = (f, alt, cls = '') => `<img src="img/poses/${f}.webp" alt="${esc(alt)}" width="960" height="540" loading="lazy" decoding="async"${cls ? ` class="${cls}"` : ''}>`;
-    if (ph.frames) return `<figure class="fig photo"><div class="pics anim2">${ph.frames.map(([f, label, alt], i) => `<div class="f${i + 1}">${img(f, alt)}<span class="plabel">${esc(label)}</span></div>`).join('')}</div><figcaption>${esc(ph.cap)}</figcaption></figure>`;
-    return `<figure class="fig photo">${img(ph.f, ph.cap)}<figcaption>${esc(ph.cap)}</figcaption></figure>`;
-  }
-  const f = P.figures && P.figures[id]; if (!f) return '';
-  const cap = (f.match(/aria-label="([^"]+)"/) || [])[1] || '';
-  return `<figure class="fig">${f}<figcaption>${esc(cap)}</figcaption></figure>`;
+const durationText = t => {
+  const seconds = timerLen(t);
+  const minutes = Math.floor(seconds / 60);
+  return [minutes && minutes + ' min', seconds % 60 && seconds % 60 + ' sec'].filter(Boolean).join(' ');
 };
+const startBtn = (id, k) => PR[id] && PR[id].timer ? `<button type="button" class="tbtn" data-t="${id}"${k ? ` data-k="${k}"` : ''}>▶ ${isPaced(PR[id].timer) ? 'Follow along' : 'Start timer'} · ${durationText(PR[id].timer)}</button>` : '';
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const figureHTML = id => {
+  const photo = P.photos?.[id], drawing = P.figures?.[id], demo = P.videos?.[id];
+  if (!photo && !drawing) return '';
+  const caption = photo ? photo.cap : (drawing.match(/aria-label="([^"]+)"/) || [])[1] || '';
+  const image = (file, alt) => `<img src="img/poses/${file}.webp" alt="${esc(alt)}" width="960" height="540" loading="lazy" decoding="async">`;
+  const still = photo?.frames ? `<div class="pose-pair">${photo.frames.map(([file, label, alt]) => `<div>${image(file, alt)}<span>${esc(label)}</span></div>`).join('')}</div>`
+    : photo ? image(photo.f, caption) : drawing;
+  return `<figure class="fig${photo ? ' photo' : ''}">
+    ${demo ? `<video hidden muted playsinline preload="none" data-demo-src="video/${demo.f}.mp4" aria-label="${esc(demo.cap)}"></video>` : ''}
+    <div data-pose-still>${still}</div>
+    ${photo && drawing ? `<template data-pose-fallback>${drawing}</template>` : ''}
+    <figcaption>${esc(caption)}
+      ${demo ? `<p class="demo-control"><button type="button" class="mlink" data-demo>▶ ${esc(demo.label || 'Play demo')}</button><span data-demo-status role="status"></span></p>` : ''}
+    </figcaption></figure>`;
+};
+
+function resetDemo(video, message = '') {
+  const figure = video.closest('figure');
+  video.pause();
+  if (video.readyState) video.currentTime = 0;
+  video.hidden = true;
+  const button = figure.querySelector('[data-demo]');
+  button.textContent = button.dataset.label;
+  figure.querySelector('[data-pose-still]').hidden = false;
+  figure.querySelector('[data-demo-status]').textContent = message;
+}
+
+function resetActiveDemos(root) {
+  root.querySelectorAll('[data-demo-src][src]').forEach(video => {
+    if (!video.hidden || !video.paused) resetDemo(video);
+  });
+}
+
+async function toggleDemo(button) {
+  const figure = button.closest('figure');
+  const video = figure.querySelector('video');
+  button.dataset.label ||= button.textContent.trim();
+  const status = figure.querySelector('[data-demo-status]');
+  if (!video.paused) {
+    video.pause();
+    button.textContent = video.hidden ? button.dataset.label : 'Resume demo';
+    status.textContent = '';
+    return;
+  }
+  status.textContent = 'Loading demo…';
+  button.textContent = 'Pause demo';
+  if (!video.getAttribute('src') || video.error) video.src = video.dataset.demoSrc;
+  try {
+    await video.play();
+    if (video.paused) return;
+    video.hidden = false;
+    figure.querySelector('[data-pose-still]').hidden = true;
+    status.textContent = video.getAttribute('aria-label');
+  } catch (error) {
+    if (error.name !== 'AbortError') resetDemo(video, 'Demo unavailable. Use the illustration.');
+  }
+}
+
+document.addEventListener('error', e => {
+  if (!(e.target instanceof HTMLImageElement)) return;
+  const still = e.target.closest('[data-pose-still]');
+  const fallback = still?.parentElement.querySelector('[data-pose-fallback]');
+  if (fallback) still.replaceChildren(fallback.content.cloneNode(true));
+}, true);
+document.addEventListener('ended', e => {
+  if (e.target.matches?.('[data-demo-src]')) resetDemo(e.target);
+}, true);
+document.addEventListener('error', e => {
+  if (e.target.matches?.('[data-demo-src]')) resetDemo(e.target, 'Demo unavailable. Use the illustration.');
+}, true);
+reduceMotion.addEventListener('change', e => {
+  if (e.matches) resetActiveDemos(document);
+});
 
 function practiceBody(p) {
   return figureHTML(p.id) + `<p>${esc(p.why)}</p>` +
     (p.when && p.when !== '—' ? `<p class="small"><b>When:</b> ${esc(p.when)}</p>` : '') +
     `<h4>${p.cat === 'teacher' ? 'How to learn it' : 'How'}</h4><ol>${p.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` +
     (p.caution ? `<div class="caution"><b>Take care</b><ul>${p.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : '') +
-    (p.timer ? `<div class="follow">${startBtn(p.id)}<p>${isPaced(p.timer) ? 'Tap <b>▶ Follow along</b> and breathe with the circle: in as it grows, out as it shrinks. Your screen stays on, and a soft chime marks the end.' : 'Tap <b>▶ Start timer</b> and follow the words on screen. A soft chime marks each change and the end.'}</p></div>` : '') +
+    (p.timer ? `<div class="follow">${startBtn(p.id)}<p>${isPaced(p.timer) ? 'Tap <b>▶ Follow along</b> and follow the breath cue and phase countdown. A soft chime marks the end.' : 'Tap <b>▶ Start timer</b> and follow the words on screen. A soft chime marks the end.'}</p></div>` : '') +
     (p.src ? `<p class="src">Source: ${esc(p.src)}</p>` : '');
 }
 function practiceMeta(p) {
@@ -632,6 +696,8 @@ $('lbody').addEventListener('click', e => { const b = e.target.closest('[data-fv
 
 /* ---------------- global clicks: meal links, practice sheets, timers, close ---------------- */
 document.addEventListener('click', e => {
+  const demo = e.target.closest('[data-demo]');
+  if (demo) { toggleDemo(demo); return; }
   const m = e.target.closest('[data-open]');
   if (m) {
     if ($('sheet').open) $('sheet').close();
@@ -640,7 +706,7 @@ document.addEventListener('click', e => {
     return;
   }
   const p = e.target.closest('[data-p]'); if (p) { openPractice(p.dataset.p); return; }
-  const t = e.target.closest('[data-t]'); if (t) { if ($('sheet').open) $('sheet').close(); startTimer(t.dataset.t, t.dataset.k); return; }
+  const t = e.target.closest('[data-t]'); if (t) { resetActiveDemos(document); if ($('sheet').open) $('sheet').close(); startTimer(t.dataset.t, t.dataset.k); return; }
   if (e.target.closest('[data-close]')) { e.target.closest('dialog').close(); }
 });
 for (const d of [$('sheet'), $('welcome')]) d.addEventListener('click', e => { if (e.target === d) d.close(); });
@@ -657,61 +723,116 @@ function chime(f = 528) {
   } catch (e) {}
 }
 const phaseKind = l => /^(breathe in|in through)/i.test(l) ? 'in' : /(breathe out|out through|hum out)/i.test(l) ? 'out' : 'hold';
-function setPhase(i) {
-  const ph = T.phases[i % T.phases.length];
-  T.pi = i; T.phaseEnd = T.elapsed + ph[1];
-  $('tphase').textContent = ph[0];
-  const orb = $('orb'), k = phaseKind(ph[0]);
-  orb.style.transitionDuration = (k === 'hold' ? 1.2 : ph[1]) + 's';
-  orb.style.transform = k === 'in' ? 'scale(1)' : k === 'out' ? 'scale(.55)' : 'scale(.78)';
-  if (ph[1] >= 15 || T.once) { if (i > 0) chime(); }
-  if (navigator.vibrate && ph[1] >= 15 && i > 0) navigator.vibrate(40);
-}
 function tick() {
-  if (!T || T.paused) return;
-  const now = performance.now(); T.elapsed += (now - T.last) / 1000; T.last = now;
-  if (T.elapsed < 0) { $('tphase').textContent = 'Get comfortable… ' + Math.ceil(-T.elapsed); $('tleft').textContent = mmss(T.total) + ' total'; return; }
-  if (!T.started) { T.started = true; T.elapsed = 0; setPhase(0); }
-  if (T.elapsed >= T.total) return finishTimer();
-  if (T.elapsed >= T.phaseEnd) setPhase(T.pi + 1);
-  $('tleft').textContent = mmss(T.total - T.elapsed) + ' left';
+  if (!T || T.paused || T.done) return;
+  const elapsed = T.elapsed + (performance.now() - T.startedAt) / 1000;
+  if (elapsed >= T.total) { finishTimer(); return; }
+  if (elapsed < 0) {
+    const cue = 'Get comfortable… ' + Math.ceil(-elapsed);
+    if ($('tphase').textContent !== cue) $('tphase').textContent = cue;
+    $('tleft').textContent = mmss(T.total) + ' total';
+  } else {
+    const cycle = T.once ? elapsed : elapsed % T.cycle;
+    let phase = 0, offset = cycle;
+    while (offset >= T.phases[phase][1] && phase < T.phases.length - 1) {
+      offset -= T.phases[phase][1];
+      phase++;
+    }
+    const [label, seconds] = T.phases[phase];
+    if (phase !== T.phase) {
+      if (T.phase !== undefined && (seconds >= 15 || T.once)) chime();
+      if (T.phase !== undefined && seconds >= 15 && navigator.vibrate) navigator.vibrate(40);
+      T.phase = phase;
+      $('tphase').textContent = label;
+    }
+    const count = T.paced ? Math.ceil(seconds - offset) + ' s · ' : '';
+    $('tleft').textContent = count + mmss(Math.ceil(T.total - elapsed)) + ' left';
+    if (T.paced) {
+      const progress = offset / seconds;
+      const kind = phaseKind(label);
+      const scale = kind === 'in' ? .55 + .45 * progress : kind === 'out' ? 1 - .45 * progress : .78;
+      $('orb').style.transform = `scale(${scale})`;
+    }
+  }
+  T.frame = requestAnimationFrame(tick);
 }
-async function startTimer(id, k) {
+
+async function keepScreenOn(timer) {
+  const startedAt = timer.startedAt;
+  try {
+    if (!navigator.wakeLock) return;
+    const lock = await navigator.wakeLock.request('screen');
+    if (T === timer && !timer.done && !timer.paused && timer.startedAt === startedAt) wakeLock = lock;
+    else await lock.release();
+  } catch (e) {}
+}
+function startTimer(id, k) {
   const p = PR[id]; if (!p || !p.timer) return;
-  T = {id, k, phases: p.timer.phases, once: !!p.timer.once, total: timerLen(p.timer), elapsed: -3, started: false, last: performance.now(), paused: false};
-  $('thint').textContent = isPaced(p.timer) ? 'Breathe in as the circle grows, and out as it shrinks.' : 'Follow the words. A soft chime marks each change.';
+  const {phases, once} = p.timer;
+  const timer = {id, k, phases, once, total: timerLen(p.timer), paced: isPaced(p.timer),
+    cycle: phases.reduce((sum, [, seconds]) => sum + seconds, 0), elapsed: -3, startedAt: performance.now()};
+  T = timer;
+  $('thint').textContent = timer.paced ? 'Follow the breath cue and phase countdown.' : 'Follow the words on screen.';
+  $('orb').style.transform = timer.paced ? 'scale(.55)' : 'scale(.78)';
   $('tname').textContent = p.name; $('tpause').textContent = 'Pause'; $('tstop').textContent = 'Stop';
   $('timer').showModal();
+  tick();
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
-  try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
-  $('orb').style.transitionDuration = '0s'; $('orb').style.transform = 'scale(.55)';
-  requestAnimationFrame(() => requestAnimationFrame(tick));
-  T.iv = setInterval(tick, 200);
+  keepScreenOn(timer);
 }
 function finishTimer() {
-  clearInterval(T.iv); T.done = true;
+  cancelAnimationFrame(T.frame); T.done = true; releaseWakeLock();
   chime(660); setTimeout(() => chime(528), 350);
   if (navigator.vibrate) navigator.vibrate([60, 80, 60]);
   $('tphase').textContent = 'Complete. Sit for a moment before you move on.';
-  $('tleft').textContent = ''; $('orb').style.transitionDuration = '2s'; $('orb').style.transform = 'scale(.78)';
+  $('tleft').textContent = ''; $('orb').style.transform = 'scale(.78)';
   $('tstop').textContent = 'Done'; $('tpause').hidden = true;
   if (T.k) { const was = S.get('done-' + dayKey(), {})[T.k]; markDone(T.k, true); renderToday(); if (!was) setTimeout(() => celebrate(tagFor(itemByKey(T.k))), 200); }
 }
+function releaseWakeLock() {
+  wakeLock?.release().catch(() => {});
+  wakeLock = null;
+}
 function stopTimer() {
-  if (T) clearInterval(T.iv); T = null; $('tpause').hidden = false;
-  try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null;
+  if (T) cancelAnimationFrame(T.frame);
+  T = null; $('tpause').hidden = false;
+  releaseWakeLock();
   if ($('timer').open) $('timer').close();
+}
+function pauseTimer(message = 'Paused') {
+  if (!T || T.done || T.paused) return;
+  T.elapsed += (performance.now() - T.startedAt) / 1000;
+  T.paused = true;
+  cancelAnimationFrame(T.frame);
+  $('tpause').textContent = 'Resume';
+  $('tphase').textContent = message;
+  releaseWakeLock();
 }
 $('tpause').addEventListener('click', () => {
   if (!T || T.done) return;
-  T.paused = !T.paused; T.last = performance.now();
-  $('tpause').textContent = T.paused ? 'Resume' : 'Pause';
-  $('tphase').textContent = T.paused ? 'Paused' : T.started ? T.phases[T.pi % T.phases.length][0] : 'Get comfortable…';
+  if (!T.paused) { pauseTimer(); return; }
+  const timer = T;
+  timer.paused = false;
+  timer.startedAt = performance.now();
+  $('tpause').textContent = 'Pause';
+  if (timer.phase !== undefined) $('tphase').textContent = timer.phases[timer.phase][0];
+  tick();
+  keepScreenOn(timer);
 });
 $('tstop').addEventListener('click', stopTimer);
 $('timer').addEventListener('cancel', e => { e.preventDefault(); stopTimer(); });
-document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState === 'visible' && T && !T.done && 'wakeLock' in navigator) { try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+$('sheet').addEventListener('close', () => {
+  resetActiveDemos($('sheet'));
+});
+document.addEventListener('toggle', e => {
+  if (e.target.matches?.('details:not([open])')) {
+    resetActiveDemos(e.target);
+  }
+}, true);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  pauseTimer('Paused while you were away');
+  resetActiveDemos(document);
 });
 
 /* ---------------- WELCOME & INSTALL ---------------- */
