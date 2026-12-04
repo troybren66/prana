@@ -1,6 +1,6 @@
 /* Practice library: purifications (saucha and the shatkarmas), breath, postures, mind and home.
    Fields: id, name, sk (Sanskrit), cat, limb, freq, time, when, why, steps[], caution[], timer, src.
-   cat: body | breath | digest | posture | mind | home | teacher
+   cat: body | breath | digest | posture | mind | home
    timer: {phases:[[label,seconds],...], minutes:N}  cycles the phases for N minutes,
           or {phases:[...], once:true} runs the phases once in order.
    Every practice that carries any physical risk MUST have a caution list.
@@ -8,7 +8,7 @@
 window.PRANA = window.PRANA || {};
 
 PRANA.practiceCats = [
- ['all','All'],['gentle','For low days'],['body','Body'],['breath','Breath'],['digest','Belly & eyes'],['posture','Postures'],['mind','Mind & senses'],['home','Home & habits'],['teacher','Teacher only']
+ ['all','All'],['gentle','For low days'],['body','Body'],['breath','Breath'],['digest','Belly & eyes'],['posture','Postures'],['mind','Mind & senses'],['home','Home & habits']
 ];
 
 PRANA.practices = [
@@ -199,27 +199,8 @@ PRANA.practices = [
  steps:['Name one habit that runs you (late-night snacking, scrolling, caffeine, alcohol).','Pick one small swap for 30 days.','When the craving comes, take three slow breaths and let it pass before deciding.']},
 {id:'people',cat:'home',name:'Relationships: love others and yourself',sk:'Ahimsa',limb:'Yama · Ahimsa',freq:'Ongoing',time:'—',when:'Ongoing',
  why:'People can be a mirror that shows us our own triggers. Some, though, consistently mean us harm. The aim is to stay undisturbed, learn from the trigger, and still set kind boundaries where needed.',
- steps:['Notice who leaves you feeling heavy, and ask what it shows you about yourself.','If someone consistently uses you, set a boundary without anger.','Spend more time with people who leave you lighter.']},
+ steps:['Notice who leaves you feeling heavy, and ask what it shows you about yourself.','If someone consistently uses you, set a boundary without anger.','Spend more time with people who leave you lighter.']}
 
-/* ---------------- TEACHER ONLY: described, not instructed ---------------- */
-{id:'sutraneti',cat:'teacher',name:'Thread or tube nasal cleansing',sk:'Sutra neti',limb:'Niyama · Saucha (shatkarma)',freq:'Teacher only',time:'—',when:'—',
- why:'A thin rubber tube (traditionally waxed thread) is passed through the nose and out of the mouth to clear the nasal passage. It is a classical shatkarma for a blocked nostril.',
- steps:['Learn only in person with an experienced teacher.'],caution:['Do not try this from a video.']},
-{id:'vamana',cat:'teacher',name:'Stomach wash by vomiting',sk:'Vamana dhauti (kunjal, gajakarani)',limb:'Niyama · Saucha (shatkarma)',freq:'Teacher only',time:'—',when:'—',
- why:'Lukewarm salt water is drunk and then brought back up to cleanse the stomach.',
- steps:['Learn only in person with an experienced teacher.'],caution:['Not for home practice. Not for anyone with a history of disordered eating, heart conditions, high blood pressure, hernia or ulcers.']},
-{id:'vastra',cat:'teacher',name:'Cloth cleansing',sk:'Vastra dhauti',limb:'Niyama · Saucha (shatkarma)',freq:'Teacher only',time:'—',when:'—',
- why:'A long, thin strip of clean cloth is slowly swallowed and pulled back out to cleanse the throat and stomach.',
- steps:['Ashram-level practice under direct supervision only.'],caution:['Never attempt this on your own.']},
-{id:'basti',cat:'teacher',name:'Yogic colon cleanse',sk:'Basti',limb:'Niyama · Saucha (shatkarma)',freq:'Teacher only',time:'—',when:'—',
- why:'Water is drawn into the colon using the abdominal muscles (nauli) and then released.',
- steps:['Ashram-level practice under direct supervision only.'],caution:['Never attempt this on your own.']},
-{id:'shankha',cat:'teacher',name:'Salt-water intestinal wash',sk:'Shankhaprakshalana',limb:'Niyama · Saucha (shatkarma)',freq:'Teacher only',time:'—',when:'—',
- why:'Glasses of salt water and a set of movements flush the whole digestive tract. It needs a special diet before and after.',
- steps:['Only in a supervised setting, such as a retreat or ashram.'],caution:['Even experienced practitioners feel unwell for days when they skip the preparation and aftercare. Don\'t do it alone.']},
-{id:'fullnauli',cat:'teacher',name:'Full nauli rotation',sk:'Nauli chalana',limb:'Niyama · Saucha (shatkarma)',freq:'Teacher only',time:'—',when:'—',
- why:'The advanced stage of nauli, where the central belly muscles roll side to side in a wave. It takes most people months or years.',
- steps:['Build from agnisar and uddiyana with a teacher watching.'],caution:['Learn it in person.']}
 ];
 
 /* Which practices can appear as "Today's purification" (safe for most beginners). */

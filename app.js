@@ -142,14 +142,14 @@ reduceMotion.addEventListener('change', e => {
 function practiceBody(p) {
   return figureHTML(p.id) + `<p>${esc(p.why)}</p>` +
     (p.when && p.when !== '—' ? `<p class="small"><b>When:</b> ${esc(p.when)}</p>` : '') +
-    `<h4>${p.cat === 'teacher' ? 'How to learn it' : 'How'}</h4><ol>${p.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` +
+    `<h4>How</h4><ol>${p.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` +
     (p.caution ? `<div class="caution"><b>Take care</b><ul>${p.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : '') +
     (p.timer ? `<div class="follow">${startBtn(p.id)}<p>${isPaced(p.timer) ? 'Tap <b>▶ Follow along</b> and follow the breath cue and phase countdown. A soft chime marks the end.' : 'Tap <b>▶ Start timer</b> and follow the words on screen. A soft chime marks the end.'}</p></div>` : '') +
     (p.src ? `<p class="src">Source: ${esc(p.src)}</p>` : '');
 }
 function practiceMeta(p) {
-  return `<div class="meta"><span class="badge ${p.cat === 'teacher' ? 'teach' : 'limb'}">${esc(p.cat === 'teacher' ? 'Teacher only' : p.limb)}</span>` +
-    (p.cat === 'teacher' ? '' : `<span><b>${esc(p.freq)}</b></span>${p.time && p.time !== '—' ? `<span>${esc(p.time)}</span>` : ''}`) + `</div>`;
+  return `<div class="meta"><span class="badge limb">${esc(p.limb)}</span>` +
+    `<span><b>${esc(p.freq)}</b></span>${p.time && p.time !== '—' ? `<span>${esc(p.time)}</span>` : ''}` + `</div>`;
 }
 function openPractice(id) {
   const p = PR[id]; if (!p) return;
@@ -636,11 +636,9 @@ let pcat = 'all';
 function renderPractice() {
   const q = $('pq').value.trim().toLowerCase();
   $('pchips').innerHTML = P.practiceCats.map(([k, l]) => `<button type="button" data-pc="${k}" aria-pressed="${k === pcat}">${l}</button>`).join('');
-  const list = P.practices.filter(p => (pcat === 'all' ? p.cat !== 'teacher' || q : pcat === 'gentle' ? p.gentle : p.cat === pcat) && (!q || [p.name, p.sk, p.why, p.limb, p.when].join(' ').toLowerCase().includes(q)));
+  const list = P.practices.filter(p => (pcat === 'all' || (pcat === 'gentle' ? p.gentle : p.cat === pcat)) && (!q || [p.name, p.sk, p.why, p.limb, p.when].join(' ').toLowerCase().includes(q)));
   let h = list.map(p => `<details class="x" id="p-${p.id}"><summary><h3>${esc(p.name)}</h3>${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}${practiceMeta(p)}</summary><div class="xb">${practiceBody(p)}</div></details>`).join('');
-  if (pcat === 'all' && !q) h += `<p class="small">Six more classical cleansings are listed under <button type="button" class="mlink" data-pc="teacher">Teacher only</button>. They are described there, not taught, because they need in-person guidance.</p>`;
   if (pcat === 'gentle') h = `<p class="small">The gentlest practices, for days when energy or motivation is low. Each one takes a few minutes or less. Tip: on Today, tap <b>Low energy</b> for a whole gentle day.</p>` + h;
-  if (pcat === 'teacher') h = `<div class="caution"><b>Know about these, don't try them at home.</b> The Hatha texts describe them, but they are learned in person, often at an ashram or retreat. Experienced practitioners have hurt themselves trying them alone.</div>` + h;
   $('plist').innerHTML = h || '<p class="small">No practice matches that search.</p>';
 }
 $('pq').addEventListener('input', renderPractice);

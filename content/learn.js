@@ -67,7 +67,7 @@ PRANA.traps = [
  {t:'Skipping meals, then overeating',d:'No breakfast, a rushed lunch, then a huge evening.',fix:'Three regular meals at steady times. Eat to about three-quarters full.'},
  {t:'Under-eating protein',d:'Dropping meat without adding anything, then feeling weak on training days.',fix:'Put a protein in every meal: dal, lentils, yogurt, paneer, milk, nuts. Add extra on training days.'},
  {t:'Trying every purification at once',d:'Neti, kapalabhati, nauli, a fast and a cold plunge in week one.',fix:'Add one practice at a time, and let it become easy before adding the next.'},
- {t:'Learning extreme techniques from videos',d:'Trying cloth swallowing, saltwater flushes or full nauli alone.',fix:'Home-safe practices only. The "Teacher only" list is for learning in person. Even experienced practitioners have hurt themselves going it alone.'},
+ {t:'Learning extreme techniques from videos',d:'Trying cloth swallowing, saltwater flushes or full nauli alone.',fix:'Home-safe practices only. Learn advanced techniques in person with a qualified teacher. Even experienced practitioners have hurt themselves going it alone.'},
  {t:'Pushing breathwork to dizziness',d:'Thinking more intense means more progress.',fix:'Breath practice should feel calm and steady. Dizzy or tingling hands means stop and breathe normally.'},
  {t:'Quitting because it feels weird',d:'Neti and belly pumping feel strange at first, so you stop.',fix:'Resistance is normal, and it takes a handful of days for the body to learn. Give a practice 1–2 weeks before judging it.'},
  {t:'Forcing it on your household',d:'Lecturing family about their food or their mess.',fix:'Make it about you: "this helps my energy." Offer to help. Lead by example, never by rule.'},
