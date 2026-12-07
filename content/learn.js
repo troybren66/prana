@@ -58,23 +58,24 @@ PRANA.limbsIntro = 'Patanjali\'s Yoga Sutras lay out eight limbs. A common way t
 PRANA.sauchaFruits = 'Yoga Sutras 2.41: as cleanliness is established come clarity (sattva), a cheerful mind, one-pointed focus, mastery of the senses, and fitness to realize the true Self. Think of body and mind as a window. Cleaning the glass doesn\'t make the light; it lets the light through.';
 
 /* ---------- Common traps ---------- */
+/* Common traps. Each has an id so it can be linked from a practice, a recipe or a step on Today (PRANA.trapLinks). */
 PRANA.traps = [
- {t:'Waiting until you feel ready',d:'Skipping practice on low days because you don\'t have the energy for the "full" version.',fix:'Tap Low energy on Today and do the smallest step: one minute of breathing, a glass of warm water, two minutes outside. Motivation usually follows action.'},
- {t:'All or nothing',d:'Changing everything on Monday, slipping by Thursday, and quitting.',fix:'Aim for 80%. Follow the 4-week transition and add one change a week. A missed day is just a missed day.'},
- {t:'Conflicting diet advice',d:'Keto one week, raw vegan the next, a new rule from every video.',fix:'Use one test: after eating, do I feel balanced, activated or heavy? Your own experience beats the internet\'s opinion.'},
- {t:'Purity turning into anxiety',d:'Worrying over every ingredient, feeling guilty, judging other people\'s plates.',fix:'Food doesn\'t decide your worth. Eating in peace is more sattvic than eating perfectly while stressed.'},
- {t:'Late, heavy dinners',d:'The biggest meal at 9pm, then heavy mornings and foggy practice.',fix:'Make lunch the biggest meal and finish dinner about 3 hours before bed. Kitchari or soup on late nights.'},
- {t:'Skipping meals, then overeating',d:'No breakfast, a rushed lunch, then a huge evening.',fix:'Three regular meals at steady times. Eat to about three-quarters full.'},
- {t:'Under-eating protein',d:'Dropping meat without adding anything, then feeling weak on training days.',fix:'Put a protein in every meal: dal, lentils, yogurt, paneer, milk, nuts. Add extra on training days.'},
- {t:'Trying every purification at once',d:'Neti, kapalabhati, nauli, a fast and a cold plunge in week one.',fix:'Add one practice at a time, and let it become easy before adding the next.'},
- {t:'Learning extreme techniques from videos',d:'Trying cloth swallowing, saltwater flushes or full nauli alone.',fix:'Home-safe practices only. Learn advanced techniques in person with a qualified teacher. Even experienced practitioners have hurt themselves going it alone.'},
- {t:'Pushing breathwork to dizziness',d:'Thinking more intense means more progress.',fix:'Breath practice should feel calm and steady. Dizzy or tingling hands means stop and breathe normally.'},
- {t:'Quitting because it feels weird',d:'Neti and belly pumping feel strange at first, so you stop.',fix:'Resistance is normal, and it takes a handful of days for the body to learn. Give a practice 1–2 weeks before judging it.'},
- {t:'Forcing it on your household',d:'Lecturing family about their food or their mess.',fix:'Make it about you: "this helps my energy." Offer to help. Lead by example, never by rule.'},
- {t:'Caffeine creep',d:'One coffee becomes four, sleep suffers, and so does practice.',fix:'One small cup before noon. Swap the afternoon cup for tulsi or green tea.'},
- {t:'Ignoring sleep',d:'Eating perfectly and sleeping five hours.',fix:'An early, regular bedtime does more for clear mornings than any food.'},
- {t:'Using fasting to make up for overeating',d:'A big weekend, then a punishing fast.',fix:'Fasting is rest for digestion, not penance. Keep the weekly light day gentle and regular.'},
- {t:'Treating it like a diet',d:'Forcing the food rules while skipping the practice.',fix:'Practice comes first. With regular breath, postures and awareness, food preferences often shift on their own, without force.'}
+ {id:'ready',t:'Waiting until you feel ready',d:'Skipping practice on low days because you don\'t have the energy for the "full" version.',fix:'Tap Low energy on Today and do the smallest step: one minute of breathing, a glass of warm water, two minutes outside. Motivation usually follows action.'},
+ {id:'allornothing',t:'All or nothing',d:'Changing everything on Monday, slipping by Thursday, and quitting.',fix:'Aim for 80%. Follow the 4-week transition and add one change a week. A missed day is just a missed day.'},
+ {id:'advice',t:'Conflicting diet advice',d:'Keto one week, raw vegan the next, a new rule from every video.',fix:'Use one test: after eating, do I feel balanced, activated or heavy? Your own experience beats the internet\'s opinion.'},
+ {id:'purity',t:'Purity turning into anxiety',d:'Worrying over every ingredient, feeling guilty, judging other people\'s plates.',fix:'Food doesn\'t decide your worth. Eating in peace is more sattvic than eating perfectly while stressed.'},
+ {id:'latedinner',t:'Late, heavy dinners',d:'The biggest meal at 9pm, then heavy mornings and foggy practice.',fix:'Make lunch the biggest meal and finish dinner about 3 hours before bed. Kitchari or soup on late nights.'},
+ {id:'skipmeals',t:'Skipping meals, then overeating',d:'No breakfast, a rushed lunch, then a huge evening.',fix:'Three regular meals at steady times. Eat to about three-quarters full.'},
+ {id:'protein',t:'Under-eating protein',d:'Dropping meat without adding anything, then feeling weak on training days.',fix:'Put a protein in every meal: dal, lentils, yogurt, paneer, milk, nuts. Add extra on training days.'},
+ {id:'onepurify',t:'Trying every purification at once',d:'Neti, kapalabhati, nauli, a fast and a cold plunge in week one.',fix:'Add one practice at a time, and let it become easy before adding the next.'},
+ {id:'extreme',t:'Learning extreme techniques from videos',d:'Trying cloth swallowing, saltwater flushes or full nauli alone.',fix:'Home-safe practices only. Learn advanced techniques in person with a qualified teacher. Even experienced practitioners have hurt themselves going it alone.'},
+ {id:'dizzy',t:'Pushing breathwork to dizziness',d:'Thinking more intense means more progress.',fix:'Breath practice should feel calm and steady. Dizzy or tingling hands means stop and breathe normally.'},
+ {id:'weird',t:'Quitting because it feels weird',d:'Neti and belly pumping feel strange at first, so you stop.',fix:'Resistance is normal, and it takes a handful of days for the body to learn. Give a practice 1–2 weeks before judging it.'},
+ {id:'household',t:'Forcing it on your household',d:'Lecturing family about their food or their mess.',fix:'Make it about you: "this helps my energy." Offer to help. Lead by example, never by rule.'},
+ {id:'caffeine',t:'Caffeine creep',d:'One coffee becomes four, sleep suffers, and so does practice.',fix:'One small cup before noon. Swap the afternoon cup for tulsi or green tea.'},
+ {id:'sleep',t:'Ignoring sleep',d:'Eating perfectly and sleeping five hours.',fix:'An early, regular bedtime does more for clear mornings than any food.'},
+ {id:'fasting',t:'Using fasting to make up for overeating',d:'A big weekend, then a punishing fast.',fix:'Fasting is rest for digestion, not penance. Keep the weekly light day gentle and regular.'},
+ {id:'diet',t:'Treating it like a diet',d:'Forcing the food rules while skipping the practice.',fix:'Practice comes first. With regular breath, postures and awareness, food preferences often shift on their own, without force.'}
 ];
 
 /* ---------- Daily habits (the traditional guidelines, each with what to do) ---------- */
@@ -113,3 +114,13 @@ PRANA.reads = [
  {t:'Your 4-week transition',h:'<ol><li><b>Week 1:</b> Warm water and tongue scraping on waking. Make lunch your biggest meal. Swap half your coffee for tea. Cook kitchari once. Try the 3-minute breath daily.</li><li><b>Week 2:</b> Finish dinner 3 hours before bed. Eat without screens. Add a walk after meals. If you choose the traditional path, start eating vegetarian.</li><li><b>Week 3:</b> Cut back alcohol and fried food. Add one purification (neti or belly pumping). Try a Monday light day.</li><li><b>Week 4:</b> Stop at three-quarters full. Add golden milk and an evening awareness sit. Coffee down to one small cup.</li></ol>'},
  {t:'Your minimal kitchen',h:'<ul><li><b>Pressure cooker or a heavy pot with a lid</b> for kitchari.</li><li><b>Electric kettle</b> for morning water, oats and tea.</li><li><b>One skillet</b> for paneer.</li><li><b>Single-serve blender</b> (optional).</li><li><b>One big bowl, one big mug, one spoon,</b> plus glass containers for leftovers.</li></ul><p><b>Clean-up habit:</b> rinse right after eating. Ten seconds now saves ten minutes later, and dishes never sit overnight.</p>'}
 ];
+
+/* Where each trap shows up: in a practice's How & why sheet, in a recipe card (by meal slot), and as the
+   daily "Watch-out" on Today (by step key). Traps never show on gentle (low-energy) days. */
+PRANA.trapLinks = {
+ practice: {slowbreath:'dizzy', kapal:'dizzy', nadi:'dizzy', bhramari:'dizzy', neti:'weird', agnisar:'weird', nauli:'extreme',
+   oilpull:'onepurify', abhyanga:'onepurify', drybrush:'onepurify', sweat:'onepurify', fast:'fasting', sleep:'sleep',
+   tidy:'household', sit:'ready', tongue:'allornothing'},
+ slot: {'Breakfast':'skipmeals', 'Lunch':'protein', 'Dinner':'latedinner', 'Snack & evening':'caffeine'},
+ step: {wake:'allornothing', b:'skipmeals', l:'protein', s:'caffeine', d:'latedinner', breath:'dizzy', bed:'sleep'}
+};

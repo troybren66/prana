@@ -139,12 +139,30 @@ reduceMotion.addEventListener('change', e => {
   if (e.matches) resetActiveDemos(document);
 });
 
+/* ---------------- COMMON TRAPS ---------------- */
+const TRAP = Object.fromEntries((P.traps || []).map(t => [t.id, t]));
+const trapBox = id => { const t = TRAP[id]; return t ? `<div class="trapbox"><b>Common trap: ${esc(t.t)}</b><p>${esc(t.d)}</p><p><b>Instead:</b> ${esc(t.fix)}</p></div>` : ''; };
+function openTrap(id) {
+  const t = TRAP[id]; if (!t) return;
+  $('sbody').innerHTML = `<button type="button" class="close" data-close>Close</button><div class="sk">💡 Common trap</div><h2 style="font-size:28px">${esc(t.t)}</h2><p>${esc(t.d)}</p><div class="trapbox"><b>Instead</b><p>${esc(t.fix)}</p></div><p><button type="button" class="mlink" data-alltraps>See all common traps</button></p>`;
+  $('sheet').showModal();
+}
+/* Which trap belongs to a step on Today, if any. */
+function stepTrap(x) {
+  const L = P.trapLinks || {}; if (!L.step) return null;
+  if (x.k === 'b' && todayName() === 'Mon') return 'fasting';
+  if (x.k === 'purif') return (L.practice[x.pid]) || 'onepurify';
+  return L.step[x.k] || null;
+}
+let watch = null; // today's single watch-out: {k, id}
+
 function practiceBody(p) {
   return figureHTML(p.id) + `<p>${esc(p.why)}</p>` +
     (p.when && p.when !== '—' ? `<p class="small"><b>When:</b> ${esc(p.when)}</p>` : '') +
     `<h4>How</h4><ol>${p.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` +
     (p.caution ? `<div class="caution"><b>Take care</b><ul>${p.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : '') +
     (p.timer ? `<div class="follow">${startBtn(p.id)}<p>${isPaced(p.timer) ? 'Tap <b>▶ Follow along</b> and follow the breath cue and phase countdown. A soft chime marks the end.' : 'Tap <b>▶ Start timer</b> and follow the words on screen. A soft chime marks the end.'}</p></div>` : '') +
+    trapBox(P.trapLinks && P.trapLinks.practice[p.id]) +
     (p.src ? `<p class="src">Source: ${esc(p.src)}</p>` : '');
 }
 function practiceMeta(p) {
@@ -232,6 +250,7 @@ function itemBody(x, P_) {
   const tid = x.timer || x.pid;
   if (tid && PR[tid] && PR[tid].timer) acts.push(startBtn(tid, x.k));
   if (x.meal && energy() !== 'low') acts.push(`<button type="button" class="swap" data-swap="${todayName()}|${x.k}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap meal</button>`);
+  if (watch && watch.k === x.k && energy() !== 'low') acts.push(`<button type="button" class="how watch" data-trap="${watch.id}">💡 Watch-out</button>`);
   if (x.another) acts.push(`<button type="button" class="mlink" id="another">Show another</button>`);
   if (acts.length) h += `<div class="acts">${acts.join('')}</div>`;
   if (x.tiny) h += `<div class="tiny"><b>Smallest version:</b> ${esc(x.tiny)}</div>`;
@@ -266,6 +285,8 @@ function renderToday() {
   if (low) { renderGentle(); return; }
   const {it, Pm, W, plan} = buildDay();
   const pm = Pm == null ? null : (Pm < W ? Pm + 1440 : Pm);
+  const cands = it.map(x => ({k: x.k, id: stepTrap(x)})).filter(c => c.id && TRAP[c.id]);
+  watch = cands.length ? cands[dayOfYear() % cands.length] : null;
   const done = S.get('done-' + dayKey(), {});
   let html = '', part = '';
   for (const x of it) {
@@ -309,7 +330,8 @@ function renderGentle() {
   const timerBtn = x => { const t = x.pid || x.timer; return t && PR[t] && PR[t].timer ? startBtn(t, x.k) : ''; };
   const sun = `<svg viewBox="0 0 120 70" aria-hidden="true"><circle cx="60" cy="62" r="30" fill="#f6c766"/><circle cx="60" cy="62" r="22" fill="#fbe0a2"/><g stroke="#f0b43a" stroke-width="3" stroke-linecap="round"><path d="M60 18v-10M30 30l-7-7M90 30l7-7M18 56H8M102 56h10"/></g><path d="M0 62h120" stroke="#c9b48a" stroke-width="2"/></svg>`;
   let h = `<div class="ghero">${sun}<h2>A gentle day</h2>
-    <p>Low days happen to everyone. Today, the practice is simply to be kind to yourself. Here are a few small steps. Do any of them, because each one counts, and skip the rest without guilt.</p></div>
+    <p>Low days happen to everyone. Today, the practice is simply to be kind to yourself. Here are a few small steps. Do any of them, because each one counts, and skip the rest without guilt.</p>
+    <p class="gready"><b>You don't have to feel ready.</b> Motivation usually comes after you start, not before. Begin with the smallest step below.</p></div>
     <div class="gprog"><span class="gdots">${it.map(x => `<i class="${done[x.k] ? 'on' : skip[x.k] ? 'sk' : ''}"></i>`).join('')}</span>
     <span>${n ? `${n} of ${it.length} done. That counts.` : 'Nothing done yet, and that\'s OK. Start with the smallest thing.'}</span></div>`;
   if (next) {
@@ -432,7 +454,7 @@ const SLOTS = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Snack & evening'];
 const DIETS = [['gf', 'Gluten-free'], ['vg', 'Vegan-friendly']];
 let slot = 'All', diet = S.get('diet', []);
 function mealCard(m) {
-  return `<details class="x" id="m-${m.id}"><summary><h3>${esc(m.name)}</h3><div class="meta"><span class="badge ${m.style === 'home' ? 'home' : 'limb'}">${m.style === 'home' ? 'Home cooking' : 'Quick'}</span><span>${esc(m.slot)}</span><span><b>${m.min} min</b></span>${m.serves ? `<span>Serves <b>${m.serves}</b></span>` : ''}<span>Dishes: <b>${esc(m.dishes)}</b></span>${(m.diet || []).map(d => `<span class="badge">${d === 'gf' ? 'GF' : 'Vegan-friendly'}</span>`).join('')}</div><div class="por"><b>Portion:</b> ${esc(m.portion)}</div></summary><div class="xb"><h4>Buy</h4><ul>${m.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><h4>Make</h4><ol>${m.steps.map(i => `<li>${esc(i)}</li>`).join('')}</ol>${m.caution ? `<div class="caution"><b>Take care</b><ul>${m.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}<p class="tip"><b>Why:</b> ${esc(m.why)}</p>${m.serves > 1 ? '<p class="small">Cooking for one? Halve it, or refrigerate the rest and eat it within a day or two.</p>' : ''}</div></details>`;
+  return `<details class="x" id="m-${m.id}"><summary><h3>${esc(m.name)}</h3><div class="meta"><span class="badge ${m.style === 'home' ? 'home' : 'limb'}">${m.style === 'home' ? 'Home cooking' : 'Quick'}</span><span>${esc(m.slot)}</span><span><b>${m.min} min</b></span>${m.serves ? `<span>Serves <b>${m.serves}</b></span>` : ''}<span>Dishes: <b>${esc(m.dishes)}</b></span>${(m.diet || []).map(d => `<span class="badge">${d === 'gf' ? 'GF' : 'Vegan-friendly'}</span>`).join('')}</div><div class="por"><b>Portion:</b> ${esc(m.portion)}</div></summary><div class="xb"><h4>Buy</h4><ul>${m.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><h4>Make</h4><ol>${m.steps.map(i => `<li>${esc(i)}</li>`).join('')}</ol>${m.caution ? `<div class="caution"><b>Take care</b><ul>${m.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}<p class="tip"><b>Why:</b> ${esc(m.why)}</p>${trapBox(P.trapLinks && P.trapLinks.slot[m.slot])}${m.serves > 1 ? '<p class="small">Cooking for one? Halve it, or refrigerate the rest and eat it within a day or two.</p>' : ''}</div></details>`;
 }
 function renderMeals() {
   $('stylechips').innerHTML = STYLES.map(([k, l]) => `<button type="button" data-style="${k}" aria-pressed="${k === style}">${l}</button>`).join('');
@@ -703,6 +725,8 @@ document.addEventListener('click', e => {
     const d = $('m-' + m.dataset.open); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({block: 'start'}), 30); }
     return;
   }
+  const tr = e.target.closest('[data-trap]'); if (tr) { openTrap(tr.dataset.trap); return; }
+  if (e.target.closest('[data-alltraps]')) { $('sheet').close(); ltab = 'traps'; renderLearn(); location.hash = 'learn'; return; }
   const p = e.target.closest('[data-p]'); if (p) { openPractice(p.dataset.p); return; }
   const t = e.target.closest('[data-t]'); if (t) { resetActiveDemos(document); if ($('sheet').open) $('sheet').close(); startTimer(t.dataset.t, t.dataset.k); return; }
   if (e.target.closest('[data-close]')) { e.target.closest('dialog').close(); }
