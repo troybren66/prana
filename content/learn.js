@@ -2,7 +2,7 @@
 window.PRANA = window.PRANA || {};
 
 /* Link to the "Send feedback" form (Tally). Leave empty to hide the feedback button. */
-PRANA.feedbackUrl = '';
+PRANA.feedbackUrl = 'https://tally.so/r/LDGdOv';
 PRANA.credit = 'Inspired by the Raja Yoga teachings of Zach Sanders, Conscious Warrior Yoga.';
 
 /* ---------- The energy of food (the three gunas) ---------- */
