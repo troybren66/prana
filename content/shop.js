@@ -107,7 +107,7 @@ PRANA.shop = [
   {id:'coconutoil',n:'Coconut oil, for vegan cooking',size:'1 jar',f:'m',at:['any','tj','co'],home:true}
  ]},
  {cat:'Drinks',items:[
-  {id:'tulsi',n:'Tulsi tea',rec:'Organic India: Original, Sweet Rose or Ginger',size:'2 boxes',f:'m',at:['any','wf','sp']},
+  {id:'tulsi',n:'Tulsi tea',rec:'Organic India: Original, Sweet Rose or Ginger. Pregnant or on blood-sugar medicine? Ask your doctor first.',size:'2 boxes',f:'m',at:['any','wf','sp']},
   {id:'goldenmilk',n:'Golden milk blend (optional)',rec:'Gaia Herbs',size:'1 jar',f:'m',at:['wf','sp','on']},
   {id:'coconutwater',n:'Unsweetened coconut water',size:'2 bottles',f:'w',at:['any','tj','co']}
  ]},

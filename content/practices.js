@@ -194,7 +194,8 @@ PRANA.practices = [
  steps:['Name one habit that runs you (late-night snacking, scrolling, caffeine, alcohol).','Pick one small swap for 30 days.','When the craving comes, take three slow breaths and let it pass before deciding.']},
 {id:'people',cat:'home',name:'Relationships: love others and yourself',sk:'Ahimsa',limb:'Yama · Ahimsa',freq:'Ongoing',time:'—',when:'Ongoing',
  why:'People can be a mirror that shows us our own triggers. Some, though, consistently mean us harm. The aim is to stay undisturbed, learn from the trigger, and still set kind boundaries where needed.',
- steps:['Notice who leaves you feeling heavy, and ask what it shows you about yourself.','If someone consistently uses you, set a boundary without anger.','Spend more time with people who leave you lighter.']}
+ steps:['Notice who leaves you feeling heavy, and ask what it shows you about yourself.','If someone consistently uses you, set a boundary without anger.','Spend more time with people who leave you lighter.'],
+ caution:['If someone is hurting, threatening or controlling you, this is not a mirror to work on alone. Reach out to someone you trust or a local support service.']}
 
 ];
 

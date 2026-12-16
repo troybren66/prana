@@ -36,6 +36,8 @@ sw.js                 offline support (network first, cache fallback)
 tools/sattvic-audit.js  checks every recipe for non-sattvic ingredients
 manifest.webmanifest  install details
 icons/                app icons
+privacy.html          privacy policy (linked from About)
+terms.html            terms of use (linked from About)
 fonts/                Mukta body font (self-hosted, SIL Open Font License)
 ```
 

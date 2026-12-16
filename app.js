@@ -717,6 +717,8 @@ function renderLearn() {
     <h3 style="margin-top:18px">Not medical advice</h3><p>Prana is a traditional lifestyle guide. Breath practices, cleansings, fasting and sauna aren't right for everyone. Read the "Take care" notes, and check with your doctor if you are pregnant, have a health condition, or take medication.</p>
     <h3 style="margin-top:18px">Your privacy</h3><p>Your ticks, times and reflections stay on this phone. Prana has no account and no tracking. If you tap "Use my location", your position, rounded to about a kilometer, is sent to a public OpenStreetMap directory (Overpass API) to find stores. If the first server is slow, the same request goes to a backup server (private.coffee or maps.mail.ru). Nothing is stored. Fonts and everything else load from this site only.</p>
     <h3 style="margin-top:18px">Sources</h3><ul class="small"><li>Patanjali, Yoga Sutras 2.29–2.41 (the eight limbs; cleanliness and its fruits)</li><li>Hatha Yoga Pradipika, chapter 2 (the six cleansings and pranayama)</li><li>Gheranda Samhita, chapter 1 (dhauti and the other cleansings)</li><li>Bhagavad Gita 17.8–10 (the three kinds of food)</li><li>The encouraging quotes from classical texts are given in our own plain-English wording, attributed to the original verse.</li><li><a href="https://www.fda.gov/consumers/consumer-updates/rinsing-your-sinuses-neti-pots-safe" target="_blank" rel="noopener">U.S. FDA: Is rinsing your sinuses with neti pots safe?</a></li></ul>
+    ${P.feedbackUrl ? `<h3 style="margin-top:18px">Help shape Prana</h3><p>Prana is new. Tell us what helps, what confuses you and what you'd like next.</p><p><a class="how btnlink" href="${esc(P.feedbackUrl)}" target="_blank" rel="noopener">✎ Send feedback</a></p>` : ''}
+    <p class="small"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
     <p><button type="button" id="aboutwelcome">Show the welcome and install steps</button></p>`;
     $('aboutwelcome').addEventListener('click', () => openWelcome(false));
   }
@@ -907,7 +909,7 @@ const WSTEPS = [
 ];
 function setupStep() {
   return {t: 'Make it yours', h: `<label for="wwake" style="margin:6px 0 12px">What time do you usually wake up?<input type="time" id="wwake" value="${esc($('wake').value || '07:00')}"></label>
-    <fieldset class="styles"><legend>How do you like to cook?</legend>${[['quick', 'Quick and simple', 'Meals in 10 minutes or less, one pot or bowl.'], ['home', 'Home cooking', 'Fuller recipes from scratch, 20–45 minutes.'], ['mix', 'Mix of both', 'Quick on weekdays, home cooking on weekends.']].map(([k, l, d]) => `<label><input type="radio" name="wstyle" value="${k}"${k === style ? ' checked' : ''}><span><b>${l}</b><br>${d}</span></label>`).join('')}<span class="small">You can change both any time.</span></fieldset>
+    <fieldset class="styles"><legend>How do you like to cook?</legend>${[['quick', 'Quick and simple', 'Meals with about 10 minutes of hands-on time, one pot or bowl.'], ['home', 'Home cooking', 'Fuller recipes from scratch, 20–45 minutes.'], ['mix', 'Mix of both', 'Quick on weekdays, home cooking on weekends.']].map(([k, l, d]) => `<label><input type="radio" name="wstyle" value="${k}"${k === style ? ' checked' : ''}><span><b>${l}</b><br>${d}</span></label>`).join('')}<span class="small">You can change both any time.</span></fieldset>
     ${installHTML()}`};
 }
 let wstep = 0;
@@ -917,7 +919,7 @@ function openWelcome(first, step = 0) {
   const st = steps[wstep], last = wstep === steps.length - 1;
   $('wbody').innerHTML = `<div class="wtop"><span class="dots" role="img" aria-label="Step ${wstep + 1} of ${steps.length}">${steps.map((_, i) => `<i class="${i === wstep ? 'on' : ''}"></i>`).join('')}</span>${first ? (last ? '' : '<button type="button" class="mlink" id="wskip">Skip</button>') : '<button type="button" class="close" data-close>Close</button>'}</div>
     ${wstep === 0 ? '<svg class="wlogo" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 3C12 10 6 22 8 36c2 9 10 13 18 13s16-4 18-13C46 22 40 10 26 3z" fill="#3f8a58"/><path d="M26 6v42" stroke="#9fd0ad" stroke-width="1.5"/><circle cx="26" cy="30" r="9" fill="#f0b43a"/><path d="M26 21a9 9 0 0 1 0 18z" fill="#fff4d6"/></svg>' : ''}
-    <h2 id="wtitle">${st.t}</h2>${st.h}
+    <h2 id="wtitle">${st.t}</h2>${st.h}${last && P.feedbackUrl ? `<p class="small">Prana is new, and your ideas shape it. Send feedback any time from Learn, then About.</p>` : ''}
     <div class="wnav">${wstep ? '<button type="button" id="wback">Back</button>' : '<span></span>'}${last ? (first ? '<button type="button" class="primary" id="wstart">Start my day</button>' : '<button type="button" class="primary" data-close>Done</button>') : '<button type="button" class="primary" id="wnext">Next</button>'}</div>`;
   if (!$('welcome').open) $('welcome').showModal();
   $('wbody').scrollTop = 0;

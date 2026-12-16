@@ -1,28 +1,27 @@
 /* Prana service worker: network first, always asking the server for the latest copy (so updates show right away), cache fallback (so it works offline,
    e.g. in a store with no signal). Bump VERSION only if you need to force-clear old caches. */
-const VERSION = 'prana-v8';
+const VERSION = 'prana-v9';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'content/meals.js', 'content/meals-home.js', 'content/shop.js', 'content/practices.js', 'content/learn.js', 'content/quotes.js', 'content/figures.js',
   'img/poses/sit.webp', 'img/poses/nadi.webp', 'img/poses/bhramari.webp', 'img/poses/vajrasana.webp', 'img/poses/twist.webp', 'img/poses/cat.webp', 'img/poses/cow.webp', 'img/poses/windrelief.webp', 'img/poses/legsup.webp', 'img/poses/rest.webp', 'img/poses/agnisar.webp', 'img/poses/trataka.webp', 'img/poses/walk.webp', 'img/poses/neti.webp',
-  'fonts/mukta-400.woff2', 'fonts/mukta-600.woff2', 'fonts/mukta-700.woff2', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+  'fonts/mukta-400.woff2', 'fonts/mukta-600.woff2', 'fonts/mukta-700.woff2', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'icons/icon-maskable-512.png', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 const DEMOS = ['catcow', 'agnisar', 'walk', 'windrelief', 'vajrasana'].map(name => 'video/' + name + '.mp4');
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(async cache => {
-    await cache.addAll(SHELL);
-    await Promise.allSettled(DEMOS.map(path => cache.add(path)));
+    await cache.addAll(SHELL); // demo videos are cached on first play, not here, to save mobile data
   }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-async function demoResponse(req) {
+async function demoResponse(req, e) {
   const cache = await caches.open(VERSION);
   const cached = await cache.match(req.url);
   if (!cached) {
-    const response = await fetch(req);
-    if (response.status === 200) await cache.put(req.url, response.clone()).catch(() => {});
-    return response;
+    // Play from the network now; save a full copy in the background so it works offline next time.
+    e.waitUntil(fetch(req.url).then(r => r.status === 200 ? cache.put(req.url, r) : null).catch(() => {}));
+    return fetch(req);
   }
   const range = req.headers.get('Range');
   if (!range) return cached;
@@ -47,17 +46,9 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Fonts: cache first.
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    e.respondWith(caches.open(VERSION).then(async c => {
-      const hit = await c.match(req); if (hit) return hit;
-      const res = await fetch(req); c.put(req, res.clone()); return res;
-    }).catch(() => caches.match(req)));
-    return;
-  }
   if (url.origin !== self.location.origin) return; // store lookups, maps: straight to network
   if (DEMOS.some(path => new URL(path, self.registration.scope).href === url.href)) {
-    e.respondWith(demoResponse(req));
+    e.respondWith(demoResponse(req, e));
     return;
   }
   // App files: network first with a short timeout, then cache.

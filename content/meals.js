@@ -31,11 +31,11 @@ PRANA.meals = [
  steps:['Warm the milk in a mug for 60 seconds.','Blend it with the pitted dates, almond butter and spices for 30 seconds.','Drink from the cup, then rinse it right away.'],
  why:'Warm, sweet and steadying. Ayurveda keeps banana and most fruit out of milk; dates are the traditional exception. Vent the blender lid with warm milk.'},
 
-{id:'l1',style:'quick',diet:['gf','vg'],slot:'Lunch',name:'One-pot kitchari (makes lunch + dinner)',min:25,dishes:'1 pot + 1 bowl',
+{id:'l1',style:'quick',diet:['gf','vg'],slot:'Lunch',name:'One-pot kitchari (makes lunch + dinner)',min:35,dishes:'1 pot + 1 bowl',
  portion:'About 2 cups per meal, plus 1 tsp ghee on top',
  items:['½ cup split yellow moong dal (Indian grocery) or a rice-and-dal kitchari blend','½ cup white basmati rice (Lundberg, Royal, or Indian grocery)','2 tsp kitchari spice mix, or ½ tsp each cumin seed, turmeric, coriander, dry ginger + a pinch of hing','1 tbsp ghee + ½ tsp salt','2 cups frozen vegetables: broccoli, green beans, peas or spinach','Lemon and cilantro to finish'],
  steps:['Rinse the rice and dal in the pot: cover with water, swirl and pour off 3 times.','On medium heat (or Sauté on an Instant Pot), stir the ghee and spices for 1 minute.','Add 4½ cups water, the salt and the frozen vegetables. Pressure cook 12 minutes and release naturally for 10, or simmer covered on the stove for 30–35 minutes, stirring now and then.','Scoop half into your bowl and finish with lemon, cilantro and ghee.','Cool the rest and refrigerate it for tonight.'],
- why:'The classic yogic meal: complete protein, easy to digest and calming. If you learn one dish, learn this one.'},
+ why:'The classic yogic meal: complete protein, easy to digest and calming. If you learn one dish, learn this one. About 10 minutes of hands-on time; the pot does the rest, and it covers dinner too.'},
 {id:'l2',style:'quick',diet:['gf','vg'],slot:'Lunch',name:'Lentil, rice & spinach bowl',min:6,dishes:'1 bowl',
  portion:'1 cup rice · 1 cup lentils · 1 cup spinach · 1 tsp ghee',
  items:['Frozen organic brown or jasmine rice pouches (Trader Joe\'s, 365, or Costco)','Steamed lentils (Trader Joe\'s refrigerated, Melissa\'s, or canned and rinsed)','Frozen spinach or baby spinach','Ghee, cumin, salt, lemon'],

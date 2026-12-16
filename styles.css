@@ -190,7 +190,7 @@ dialog::backdrop{background:rgba(5,15,8,.55)}
 
 /* Weekly menu swaps, cooking style */
 .mrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
-.swap{min-height:30px;padding:0 10px;font-size:13px;margin-left:auto}
+.swap{min-height:40px;padding:0 14px;font-size:14px;margin-left:auto}
 .picks{display:grid;gap:8px}
 .pick{display:grid;text-align:left;border-radius:12px;padding:10px 12px;min-height:0}
 .pick span{color:var(--mute);font-size:14px;font-weight:400}
@@ -214,6 +214,7 @@ fieldset.styles input{width:20px;height:20px;min-height:0;margin-top:3px;accent-
 .tiny{font-size:14px;color:var(--ok);margin-top:3px}
 .care{font-size:14px;margin-top:6px;padding:6px 10px;border-radius:10px;background:var(--turbg);color:var(--ink)}
 .care .mlink{font-size:14px}
+.btnlink{display:inline-flex;align-items:center;border-radius:999px;text-decoration:none;font-weight:700}
 /* Welcome steps */
 .wtop{display:flex;justify-content:space-between;align-items:center;min-height:36px;margin-bottom:6px}
 .dots{display:flex;gap:6px}
@@ -226,7 +227,7 @@ fieldset.styles input{width:20px;height:20px;min-height:0;margin-top:3px;accent-
 
 /* How & why buttons, tip */
 .gold{color:var(--tur);font-weight:700}
-.how{min-height:32px;padding:2px 12px;font-size:14px;color:var(--tur);border-color:var(--turbg);background:var(--turbg)}
+.how{min-height:40px;padding:4px 14px;font-size:14px;color:var(--tur);border-color:var(--turbg);background:var(--turbg)}
 .tip{background:var(--turbg)}
 /* Gentle day page */
 body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}

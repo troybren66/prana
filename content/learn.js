@@ -1,6 +1,8 @@
 /* Learn: the why. Energy of food, the food guide, the 8 limbs, common traps, daily habits and short reads. */
 window.PRANA = window.PRANA || {};
 
+/* Link to the "Send feedback" form (Tally). Leave empty to hide the feedback button. */
+PRANA.feedbackUrl = '';
 PRANA.credit = 'Inspired by the Raja Yoga teachings of Zach Sanders, Conscious Warrior Yoga.';
 
 /* ---------- The energy of food (the three gunas) ---------- */
@@ -39,7 +41,7 @@ PRANA.foods = [
 ['Olive oil, coconut oil','f','Used lightly.'],['Deep-fried food','a','Heavy when frequent.'],['Chips and packaged snacks','a','Heavy when frequent.'],['Plain frozen vegetables','f','Nutritious and practical.'],['Frozen ready meals','s','Can be nourishing. Check labels for salt and additives.'],['Leftovers, same day','f','Fine.'],['Leftovers, 1–3 days, refrigerated','f','Still good food. A little less fresh.'],['Food kept too long or spoiled','a','Throw it out.'],
 ['Tofu, tempeh','s','Some yogis eat them in moderation. Dal and paneer are the traditional choices.'],['Protein powder','s','Processed. Choose a short, clean label if you use it.'],
 ['Meat and poultry','a','Traditionally avoided out of ahimsa (non-harm). A personal choice.'],['Fish and seafood','a','Traditionally avoided out of ahimsa.'],['Eggs','a','Traditionally left out of yogic diets.'],
-['Warm water','f','The yogi\'s main drink.'],['Herbal tea: tulsi, ginger, chamomile, fennel','f','Freely.'],['Green tea','s','Mild caffeine, a good coffee swap.'],['Coffee','s','One small cup before noon is plenty for most.'],['Black tea or chai','s','Moderate. Chai with milk and spices is gentler.'],['Coconut water','f','Cooling and hydrating.'],['Fresh juice','f','Fresh, not bottled, on its own.'],['Soda','a','Sugary and activating. Heavy when frequent.'],['Energy drinks','s','Very activating. Avoid near bedtime.'],['Kombucha','s','Fermented and sour. Occasional.'],['Alcohol','a','Dulls the mind. Yogic practice leaves it out.'],['Chocolate or cacao','s','Stimulating. Small and occasional.'],['Tobacco, vaping, cannabis','a','Dulling. Traditionally left out. See One habit at a time.'],
+['Warm water','f','The yogi\'s main drink.'],['Herbal tea: tulsi, ginger, chamomile, fennel','f','Freely. If you are pregnant or take blood-sugar or blood-thinning medicine, ask your doctor about tulsi first.'],['Green tea','s','Mild caffeine, a good coffee swap.'],['Coffee','s','One small cup before noon is plenty for most.'],['Black tea or chai','s','Moderate. Chai with milk and spices is gentler.'],['Coconut water','f','Cooling and hydrating.'],['Fresh juice','f','Fresh, not bottled, on its own.'],['Soda','a','Sugary and activating. Heavy when frequent.'],['Energy drinks','s','Very activating. Avoid near bedtime.'],['Kombucha','s','Fermented and sour. Occasional.'],['Alcohol','a','Dulls the mind. Yogic practice leaves it out.'],['Chocolate or cacao','s','Stimulating. Small and occasional.'],['Tobacco, vaping, cannabis','a','Dulling. Traditionally left out. See One habit at a time.'],
 ['Overeating anything','a','Even balanced food becomes heavy in excess.']
 ];
 
