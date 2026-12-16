@@ -118,7 +118,7 @@ PRANA.reads = [
 /* Where each trap shows up: in a practice's How & why sheet, in a recipe card (by meal slot), and as the
    daily "Watch-out" on Today (by step key). Traps never show on gentle (low-energy) days. */
 PRANA.trapLinks = {
- practice: {slowbreath:'dizzy', kapal:'dizzy', nadi:'dizzy', bhramari:'dizzy', neti:'weird', agnisar:'weird', nauli:'extreme',
+ practice: {slowbreath:'dizzy', kapal:'dizzy', nadi:'dizzy', bhramari:'dizzy', neti:'weird', agnisar:'weird',
    oilpull:'onepurify', abhyanga:'onepurify', drybrush:'onepurify', sweat:'onepurify', fast:'fasting', sleep:'sleep',
    tidy:'household', sit:'ready', tongue:'allornothing'},
  slot: {'Breakfast':'skipmeals', 'Lunch':'protein', 'Dinner':'latedinner', 'Snack & evening':'caffeine'},

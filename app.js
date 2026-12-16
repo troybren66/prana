@@ -763,7 +763,7 @@ function chime(f = 528) {
 const phaseKind = l => /^(breathe in|in through)/i.test(l) ? 'in' : /(breathe out|out through|hum out)/i.test(l) ? 'out' : 'hold';
 function tick() {
   if (!T || T.paused || T.done) return;
-  const elapsed = T.elapsed + (performance.now() - T.startedAt) / 1000;
+  const elapsed = T.elapsed + (Date.now() - T.startedAt) / 1000;
   if (elapsed >= T.total) { finishTimer(); return; }
   if (elapsed < 0) {
     const cue = 'Get comfortable… ' + Math.ceil(-elapsed);
@@ -808,9 +808,9 @@ function startTimer(id, k) {
   const p = PR[id]; if (!p || !p.timer) return;
   const {phases, once} = p.timer;
   const timer = {id, k, phases, once, total: timerLen(p.timer), paced: isPaced(p.timer),
-    cycle: phases.reduce((sum, [, seconds]) => sum + seconds, 0), elapsed: -3, startedAt: performance.now()};
+    cycle: phases.reduce((sum, [, seconds]) => sum + seconds, 0), elapsed: -3, startedAt: Date.now()};
   T = timer;
-  $('thint').textContent = timer.paced ? 'Follow the breath cue and phase countdown.' : 'Follow the words on screen.';
+  $('thint').textContent = (timer.paced ? 'Follow the breath cue and phase countdown.' : 'Follow the words on screen.') + (navigator.wakeLock ? '' : ' If your screen locks, the timer keeps counting.');
   $('orb').style.transform = timer.paced ? 'scale(.55)' : 'scale(.78)';
   $('tname').textContent = p.name; $('tpause').textContent = 'Pause'; $('tstop').textContent = 'Stop';
   $('timer').showModal();
@@ -839,7 +839,7 @@ function stopTimer() {
 }
 function pauseTimer(message = 'Paused') {
   if (!T || T.done || T.paused) return;
-  T.elapsed += (performance.now() - T.startedAt) / 1000;
+  T.elapsed += (Date.now() - T.startedAt) / 1000;
   T.paused = true;
   cancelAnimationFrame(T.frame);
   $('tpause').textContent = 'Resume';
@@ -852,7 +852,7 @@ $('tpause').addEventListener('click', () => {
   try { if (audio && audio.state === 'suspended') audio.resume(); } catch (e) {}
   const timer = T;
   timer.paused = false;
-  timer.startedAt = performance.now();
+  timer.startedAt = Date.now();
   $('tpause').textContent = 'Pause';
   if (timer.phase !== undefined) $('tphase').textContent = timer.phases[timer.phase][0];
   tick();
@@ -868,10 +868,14 @@ document.addEventListener('toggle', e => {
     resetActiveDemos(e.target);
   }
 }, true);
+/* The timer keeps wall-clock time while the phone is locked or the app is in the background,
+   and catches up (or finishes) when the user comes back. */
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) return;
-  pauseTimer('Paused while you were away');
-  resetActiveDemos(document);
+  if (document.hidden) { resetActiveDemos(document); return; }
+  if (!T || T.done || T.paused) return;
+  try { if (audio && audio.state === 'suspended') audio.resume(); } catch (e) {}
+  keepScreenOn(T);
+  cancelAnimationFrame(T.frame); tick();
 });
 
 /* ---------------- WELCOME & INSTALL ---------------- */
@@ -936,7 +940,7 @@ show(location.hash.slice(1) || 'today');
 /* Refresh Today each minute (for "Up next") and when the phone wakes, but never mid-read: skip while a panel is open,
    a demo is playing or the gentle page is showing, unless the day itself has changed. */
 let shownDay = dayKey();
-function tick() {
+function refreshToday() {
   const v = $('v-today');
   if (v.hidden || document.hidden || document.activeElement?.matches('textarea,input')) return;
   const day = dayKey();
@@ -945,8 +949,8 @@ function tick() {
   if (day !== shownDay) { selDay = todayName(); renderWeek(); }
   shownDay = day; renderToday();
 }
-setInterval(tick, 60000);
-document.addEventListener('visibilitychange', tick);
+setInterval(refreshToday, 60000);
+document.addEventListener('visibilitychange', refreshToday);
 if (!S.get('welcomed', false)) openWelcome(true);
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {}));

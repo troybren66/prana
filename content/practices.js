@@ -110,16 +110,11 @@ PRANA.practices = [
 
 /* ---------------- BELLY & EYES (home-safe shatkarmas) ---------------- */
 {id:'agnisar',cat:'digest',name:'Belly pumping',sk:'Agnisar kriya',limb:'Niyama · Saucha (shatkarma)',freq:'Most mornings',time:'3 min',when:'Morning, stomach completely empty',
- why:'The first stage of nauli. With the breath held out, the belly pumps in and out. It massages the abdomen, wakes up digestion (agni is the digestive fire) and often gets the bowels moving within minutes. It feels strange at first. That is normal, and it takes a handful of days to find the connection.',
+ why:'A traditional belly cleansing. With the breath held out, the belly pumps in and out. It massages the abdomen, wakes up digestion (agni is the digestive fire) and often gets the bowels moving within minutes. It feels strange at first. That is normal, and it takes a handful of days to find the connection.',
  steps:['Stand with feet apart, knees bent, hands on your thighs. Uncover your belly so you can see it.','Breathe out completely and hold the breath out.','Pump the belly in and out quickly, 10–20 times, without breathing.','Release, stand up, and breathe in slowly. Rest until your breath is calm.','Do 3–5 rounds.'],
  caution:['Avoid it if you have a hernia, have had stomach or abdominal surgery, are pregnant, or during menstruation.','Only on an empty stomach, never after eating.','Skip it if you have high blood pressure, heart disease, glaucoma or a stomach ulcer, or are recovering from any surgery.','Stop right away if you feel dizzy or unwell.'],
  timer:{phases:[['Exhale fully, hold out, pump the belly',15],['Stand, breathe in, rest',25]],minutes:3},
  src:'Gheranda Samhita (agnisara dhauti).'},
-{id:'nauli',cat:'digest',name:'Abdominal churning',sk:'Nauli',limb:'Niyama · Saucha (shatkarma)',freq:'Once agnisar is easy',time:'5 min',when:'Morning, stomach completely empty',
- why:'An advanced cleansing, shown here so you know what comes after belly pumping. The belly muscles isolate and roll, massaging the organs from inside. Full nauli takes months to learn, and the basic suction (uddiyana) is already enough to get the benefit.',
- steps:['Master agnisar first.','Learn the next stage, the belly lift (uddiyana) and isolating the central muscles, from a qualified teacher who can watch you.'],
- caution:['All the cautions for belly pumping apply: skip it with a hernia, high blood pressure, heart disease, glaucoma, a stomach ulcer, recent surgery, pregnancy or during menstruation, and only on an empty stomach.','Learn it in person. Forcing it alone can strain the abdomen.'],
- src:'Hatha Yoga Pradipika 2.33–2.34.'},
 {id:'trataka',cat:'digest',name:'Candle gazing',sk:'Trataka',limb:'Dharana (and a shatkarma)',freq:'Evenings',time:'10 min',when:'Evening, in a dark room',
  why:'Fixing the eyes on one point steadies the mind. When the eyes stop moving, thoughts slow down too. It is one of the six cleansings and a direct bridge into concentration, and many people find it helps them sleep.',
  steps:['Place a candle at eye level, about an arm\'s length away. Turn off the lights.','Sit tall and gaze at the flame, blinking as little as is comfortable.','When the eyes get dry or tired, close them and watch the after-image.','When it fades and your eyes feel moist, open them and gaze again.','Continue for 5–10 minutes.'],
