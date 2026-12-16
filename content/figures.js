@@ -79,6 +79,7 @@ window.PRANA = window.PRANA || {};
     rest: {f: 'rest', cap: 'Lie flat, arms a little away from your body, palms up. Let everything go.'}, sleep: null,
     agnisar: {f: 'agnisar', cap: 'Knees bent, hands on thighs. Breathe all the way out, hold, and pump the belly in and out.'},
     trataka: {f: 'trataka', cap: 'Sit tall with a candle at eye level, about an arm\'s length away, and gaze softly at the flame.'},
+    earth: {f: 'earth', cap: 'Step outside in the morning light. Stand or walk on grass, soil or sand if you can.'},
     walk: {f: 'walk', cap: 'An easy walk after eating, outside if you can.'},
     neti: {f: 'neti', cap: 'Tilt your head over the sink and pour into the upper nostril, so the water flows out of the lower one.'}
   };
