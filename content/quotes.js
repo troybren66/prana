@@ -41,11 +41,11 @@ PRANA.quotes = [
  /* Other traditions */
  {q:'A journey of a thousand miles begins with a single step.',by:'Tao Te Ching 64',tags:['general','gentle']},
  {q:'Nothing is softer than water, yet nothing is better at wearing down what is hard.',by:'Tao Te Ching 78',tags:['gentle']},
- {q:'Knowing others is intelligence. Knowing yourself is wisdom.',by:'Tao Te Ching 33',tags:['practice','general']},
+ {q:'Understanding others takes cleverness. Understanding yourself takes wisdom.',by:'Tao Te Ching 33',tags:['practice','general']},
  {q:'Drop by drop, the water pot is filled.',by:'Dhammapada 122',tags:['general','gentle']},
- {q:'We are shaped by our thoughts. We become what we think.',by:'Dhammapada 1',tags:['practice','general']},
+ {q:'The mind leads the way. Our thoughts shape our lives.',by:'Dhammapada 1',tags:['practice','general']},
  {q:'Arise, awake, and stop not till the goal is reached.',by:'Swami Vivekananda',tags:['general','practice']},
- {q:'When diet is wrong, medicine is of no use. When diet is right, medicine is of no need.',by:'Ayurvedic proverb',tags:['food']},
+ {q:'Good food quietly supports everything else you do.',by:'Prana',tags:['food']},
 
  /* Prana */
  {q:'Every warm, simple meal is an act of care for yourself.',by:'Prana',tags:['food']},

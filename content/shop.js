@@ -74,7 +74,7 @@ PRANA.shop = [
   {id:'polenta',n:'Polenta (cornmeal)',size:'1 bag',f:'m',at:['any','tj'],home:true},
   {id:'pasta',n:'Whole-wheat pasta',size:'1 box',f:'m',at:['any','tj'],home:true},
   {id:'cannellini',n:'Cannellini beans',size:'2 cans',f:'m',at:['any'],home:true},
-  {id:'bread',n:'Sprouted-grain bread',rec:'Food For Life Ezekiel 4:9 (in the freezer aisle)',size:'1 loaf; keep frozen',f:'m',at:['any','wf','sp']}
+  {id:'bread',n:'Whole-wheat chapatis or rotis',rec:'Frozen, from the Indian grocery freezer; choose plain, unleavened ones',size:'1 pack; keep frozen',f:'m',at:['in']}
  ]},
  {cat:'Frozen',items:[
   {id:'frozenveg',n:'Plain frozen vegetables: broccoli, green beans, peas, spinach',size:'4 bags',f:'w',at:['any','co']},
@@ -95,7 +95,7 @@ PRANA.shop = [
  ]},
  {cat:'Spices & oils',items:[
   {id:'spices',n:'Cumin seed, ground coriander, turmeric, cardamom, cinnamon, fennel seed, ground ginger',rec:'Indian grocery is a fraction of the supermarket price',size:'1 each',f:'m',at:['in','any','sp']},
-  {id:'hing',n:'Hing (asafoetida): the classic swap for onion and garlic',size:'1 small jar',f:'m',at:['in','on']},
+  {id:'hing',n:'Hing (asafoetida): the classic swap for onion and garlic',rec:'Most hing is mixed with wheat flour. Choose a gluten-free one if you avoid gluten.',size:'1 small jar',f:'m',at:['in','on']},
   {id:'kitchari',n:'Kitchari spice mix (optional)',rec:'Banyan Botanicals',size:'1 bag',f:'m',at:['on']},
   {id:'salt',n:'Pink or sea salt',size:'1 jar',f:'m',at:['any']},
   {id:'pepper',n:'Black pepper',size:'1 jar',f:'m',at:['any']},
@@ -129,7 +129,7 @@ PRANA.shop = [
 /* Which shopping items each recipe needs. Used by "Build my list from this week's menu".
    Keys are meal ids (content/meals.js and meals-home.js); values are shop item ids above. */
 PRANA.needs = {
- b1:['oats','dates','ghee','spices','nuts'], b2:['fruit','nuts'], b3:['greek','honey','seeds','spices'], b4:['bread','almondbutter','tulsi','honey'], b5:['milk','dates','almondbutter','spices'],
+ b1:['oats','dates','ghee','spices','nuts'], b2:['fruit','nuts'], b3:['greek','honey','seeds','spices'], b4:['bread','almondbutter','tulsi','honey','spices'], b5:['milk','dates','almondbutter','spices'],
  l1:['moong','basmati','kitchari','spices','hing','ghee','salt','frozenveg','lemon','cilantro'], l2:['frozenrice','lentils','greens','ghee','spices','salt','lemon'],
  l3:['greens','cucumber','avocado','chickpeas','seeds','olive','lemon','salt','spices'], l4:['sweetpotato','quinoa','tahini','greens','lemon','salt','spices'], l5:['paneer','frozenveg','spices','hing','salt','frozenrice','ghee'],
  d1:['moong','basmati','kitchari','spices','hing','ghee','salt','frozenveg','lemon','cilantro'], d2:['steamveg','frozenrice','ghee','salt','lemon','spices'], d3:['sweetpotato','greens','ghee','salt','spices','lentils'], d4:['lentils','frozenveg','kitchari','ghee','salt','lemon','spices'],

@@ -3,7 +3,7 @@
 const VERSION = 'prana-v8';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'content/meals.js', 'content/meals-home.js', 'content/shop.js', 'content/practices.js', 'content/learn.js', 'content/quotes.js', 'content/figures.js',
   'img/poses/sit.webp', 'img/poses/nadi.webp', 'img/poses/bhramari.webp', 'img/poses/vajrasana.webp', 'img/poses/twist.webp', 'img/poses/cat.webp', 'img/poses/cow.webp', 'img/poses/windrelief.webp', 'img/poses/legsup.webp', 'img/poses/rest.webp', 'img/poses/agnisar.webp', 'img/poses/trataka.webp', 'img/poses/walk.webp', 'img/poses/neti.webp',
-  'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+  'fonts/mukta-400.woff2', 'fonts/mukta-600.woff2', 'fonts/mukta-700.woff2', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 const DEMOS = ['catcow', 'agnisar', 'walk', 'windrelief', 'vajrasana'].map(name => 'video/' + name + '.mp4');
 

@@ -36,6 +36,7 @@ sw.js                 offline support (network first, cache fallback)
 tools/sattvic-audit.js  checks every recipe for non-sattvic ingredients
 manifest.webmanifest  install details
 icons/                app icons
+fonts/                Mukta body font (self-hosted, SIL Open Font License)
 ```
 
 To change content, edit the matching file in `content/`. The fields are described at the top of each file.

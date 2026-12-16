@@ -23,7 +23,10 @@ Prana is a static PWA with no build step. See README.md for the file map. The ow
 ## Technical notes
 
 - Content files set `window.PRANA.*` and load as classic scripts before `app.js`.
-- Storage keys are prefixed `prana-` in localStorage. Shop ticks are keyed by `category|item name`, so renaming an item resets its tick.
+- The app's "today" starts 3 hours before the user's wake time (`logicalNow` in `app.js`), not at midnight. Use `dayKey()`, `todayName()` and `dayOfYear()` for anything daily; never `new Date()` directly.
+- Fonts are self-hosted in `fonts/` (Mukta, SIL OFL). Titles use the system serif. No third-party requests on load.
+- Any practice with a `timer` and a `caution` list shows its first caution as a "Take care" line next to its Start button on Today and the gentle day.
+- Storage keys are prefixed `prana-` in localStorage. `S.get` returns the default when a stored value is missing, corrupt or the wrong type. Shop ticks are keyed by `category|item name`, so renaming an item resets its tick.
 - `sw.js` is network first with a 3.5s timeout, then cache. A new file must be added to `SHELL` in `sw.js` to work offline.
-- The store finder calls public Overpass API servers (OpenStreetMap) only after the user taps the button: overpass-api.de first, then private.coffee, then the maps.mail.ru mirror, moving on after a failure or 5 seconds without an answer. Indian groceries are often missing from OSM, so the app adds a map-app search card when none are found. Keep the OSM attribution line.
+- The store finder calls public Overpass API servers (OpenStreetMap) only after the user taps the button: overpass-api.de first, then private.coffee, then the maps.mail.ru mirror, moving on after a failure or 5 seconds without an answer. Coordinates are rounded to 2 decimals (about 1 km) before sending. Indian groceries are often missing from OSM, so the app adds a map-app search card when none are found. Keep the OSM attribution line.
 - Test on a phone-sized viewport (Playwright `devices['iPhone 13']`) in light and dark mode, and check that no page scrolls sideways.

@@ -94,7 +94,7 @@ PRANA.homeMeals = [
  why:'A Lebanese classic with the onion and tomato left out. Mostly herbs, so very fresh and light. Best at midday, when digestion is strongest.'},
 {id:'hl10',style:'home',slot:'Lunch',name:'Pasta with zucchini, peas and basil pesto',min:25,serves:2,dishes:'1 pot + 1 pan + 1 blender',diet:['vg'],
  portion:'About 2 cups',
- items:['6 oz whole-wheat pasta','2 zucchini, sliced, + 1 cup peas','Pesto: 2 cups basil, ⅓ cup pumpkin seeds, juice of ½ lemon, ⅓ cup olive oil, ½ tsp salt','A little grated parmesan (optional)'],
+ items:['6 oz whole-wheat pasta','2 zucchini, sliced, + 1 cup peas','Pesto: 2 cups basil, ⅓ cup pumpkin seeds, juice of ½ lemon, ⅓ cup olive oil, ½ tsp salt','A little grated vegetarian hard cheese (optional; most parmesan uses animal rennet)'],
  steps:['Cook the pasta in salted water. Save ½ cup of the water before draining.','Blend the pesto ingredients until smooth.','Sauté the zucchini in a little olive oil for 5 minutes, then add the peas for 2 minutes.','Toss the pasta, vegetables and pesto, loosening with the pasta water.'],
  why:'A garlic-free pesto keeps it sattvic. Pasta is heavier than rice, so have it at lunch, not dinner.'},
 
@@ -165,11 +165,11 @@ PRANA.homeMeals = [
 
 /* Weekly menu for home cooking. "Mix" uses the quick plan on weekdays and this plan on weekends. */
 PRANA.weekHome = {
- Mon:{b:'hb4',l:'l1',s:'s1',d:'hd1',e:'hs3',note:'Light day: stewed apples, kitchari and mung soup. Fruit and tea between meals.'},
+ Mon:{b:'hb4',l:'l1',s:'s1',d:'hd1',e:'hs3',note:'Light day (optional): stewed apples, kitchari and mung soup. Skip it if you are pregnant, have diabetes or a history of disordered eating.'},
  Tue:{b:'hb1',l:'hl1',s:'hs4',d:'hd2',e:'e1'},
  Wed:{b:'hb3',l:'hl8',s:'s1',d:'hd5',e:'hs3'},
  Thu:{b:'hb5',l:'hl2',s:'hs2',d:'hd4',e:'e1',note:'Make extra white bean soup for a quick lunch tomorrow.'},
- Fri:{b:'hb2',l:'hl5',s:'s2',d:'hd3',e:'hs6'},
- Sat:{b:'hb6',l:'hl9',s:'hs1',d:'hd6',e:'e2',note:'Farmers market morning. Start sprouting mung beans for Sunday.'},
+ Fri:{b:'hb2',l:'hl5',s:'s2',d:'hd3',e:'hs6',note:'Soak mung beans tonight so they sprout in time for Sunday lunch.'},
+ Sat:{b:'hb6',l:'hl9',s:'hs1',d:'hd6',e:'e2',note:'Farmers market morning. Pick up what looks freshest.'},
  Sun:{b:'hb7',l:'hl6',s:'hs5',d:'hd1',e:'hs6',note:'Shopping day. Batch-cook a dal or soup for the week if you like.'}
 };

@@ -13,8 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Prana">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Latin&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/mukta-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -40,7 +39,7 @@
 </div>
 <div id="tl"></div>
 <h3 style="margin-top:26px">This week's menu</h3>
-<p class="small">The same plan every week, and Monday is a light day. Tap a day, then <b>Swap</b> to change any meal.</p>
+<p class="small">The same plan every week, and Monday is an optional light day. Tap a day, then <b>Swap</b> to change any meal.</p>
 <div class="week" id="week"></div>
 <div class="menu card" id="menu"></div>
 </div>
@@ -78,7 +77,7 @@
 
 <section class="view" id="v-practice" hidden>
 <h2>Practice</h2>
-<p class="lead">Purifications, breath, postures and the inner cleanliness of the mind. Add one at a time. Anything with a timer has a <b>Start</b> button.</p>
+<p class="lead">Purifications, breath, postures and the inner cleanliness of the mind. Add one at a time. Anything with a timer has a <b>Start</b> button. Read the cautions first, and check with your doctor if you have a health condition or are pregnant.</p>
 <input type="search" id="pq" placeholder="Search: neti, sleep, digestion…" aria-label="Search practices">
 <div class="chips" id="pchips"></div>
 <div id="plist"></div>
@@ -109,13 +108,13 @@
 <div class="ctl"><button type="button" id="tpause">Pause</button><button type="button" id="tstop">Done</button></div>
 </div></dialog>
 
-<script src="content/meals.js"></script>
-<script src="content/meals-home.js"></script>
-<script src="content/shop.js"></script>
-<script src="content/practices.js"></script>
-<script src="content/learn.js"></script>
-<script src="content/quotes.js"></script>
-<script src="content/figures.js"></script>
-<script src="app.js"></script>
+<script src="content/meals.js" defer></script>
+<script src="content/meals-home.js" defer></script>
+<script src="content/shop.js" defer></script>
+<script src="content/practices.js" defer></script>
+<script src="content/learn.js" defer></script>
+<script src="content/quotes.js" defer></script>
+<script src="content/figures.js" defer></script>
+<script src="app.js" defer></script>
 </body>
 </html>

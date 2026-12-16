@@ -20,16 +20,16 @@ PRANA.meals = [
  items:['Plain whole-milk Greek yogurt (Straus, Maple Hill, Fage, or store brand)','Raw local honey','Hemp hearts or pumpkin seeds'],
  steps:['Spoon the yogurt into a bowl.','Drizzle the honey and add the seeds and a pinch of cardamom.'],
  why:'Yogurt is traditionally a daytime food. Keep fruit out of it.'},
-{id:'b4',style:'quick',diet:['vg'],slot:'Breakfast',name:'Sprouted toast & almond butter',min:4,dishes:'1 plate + knife',
- portion:'2 slices · 1½ tbsp almond butter · drizzle of honey',
- items:['Sprouted-grain bread (Food For Life Ezekiel 4:9; keep it in the freezer)','Almond butter (Justin\'s, 365, or Kirkland)','Tulsi tea (Organic India)'],
- steps:['Toast the bread straight from the freezer.','Spread the almond butter and add a drizzle of honey and a pinch of cinnamon.','Have it with a cup of tulsi tea.'],
- why:'Sprouted grains are easier to digest than most flour breads.'},
+{id:'b4',style:'quick',diet:['vg'],slot:'Breakfast',name:'Warm chapati & almond butter',min:4,dishes:'1 pan + knife',
+ portion:'2 chapatis · 1½ tbsp almond butter · drizzle of honey',
+ items:['Whole-wheat chapatis or rotis (frozen, from an Indian grocery; plain, unleavened ones)','Almond butter (Justin\'s, 365, or Kirkland)','Raw honey','Cinnamon','Tulsi tea (Organic India)'],
+ steps:['Warm the chapatis in a dry pan, about 30 seconds a side.','Let them cool for a minute, then spread the almond butter.','Add a drizzle of honey and a pinch of cinnamon.','Have it with a cup of tulsi tea.'],
+ why:'Unleavened flatbread is the traditional yogic bread. Add the honey once it has cooled a little: honey is never heated.'},
 {id:'b5',style:'quick',diet:['gf','vg'],slot:'Breakfast',name:'Warm date-almond shake',min:3,dishes:'1 blender cup',
  portion:'1 cup warm milk or almond milk · 3 dates · 1 tbsp almond butter',
  items:['Whole milk or unsweetened almond milk','Medjool dates','Almond butter','Cardamom and cinnamon'],
  steps:['Warm the milk in a mug for 60 seconds.','Blend it with the pitted dates, almond butter and spices for 30 seconds.','Drink from the cup, then rinse it right away.'],
- why:'Warm, sweet and steadying. Ayurveda keeps banana out of milk drinks.'},
+ why:'Warm, sweet and steadying. Ayurveda keeps banana and most fruit out of milk; dates are the traditional exception. Vent the blender lid with warm milk.'},
 
 {id:'l1',style:'quick',diet:['gf','vg'],slot:'Lunch',name:'One-pot kitchari (makes lunch + dinner)',min:25,dishes:'1 pot + 1 bowl',
  portion:'About 2 cups per meal, plus 1 tsp ghee on top',
@@ -95,7 +95,7 @@ PRANA.meals = [
 
 PRANA.days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 PRANA.week = {
- Mon:{b:'b2',l:'l1',s:'s1',d:'d1',e:'e2',note:'Light day: fruit and tea between meals, nothing else. Keep it simple.'},
+ Mon:{b:'b2',l:'l1',s:'s1',d:'d1',e:'e2',note:'Light day (optional): fruit and tea between meals. Skip it if you are pregnant, have diabetes or a history of disordered eating.'},
  Tue:{b:'b1',l:'l2',s:'s2',d:'d2',e:'e1'},
  Wed:{b:'b4',l:'l1',s:'s1',d:'d1',e:'e2'},
  Thu:{b:'b3',l:'l5',s:'s3',d:'d3',e:'e1'},

@@ -1,5 +1,8 @@
 /* Prana — banana-leaf green, white ground, turmeric accent, red only for cautions.
-   Type: Tiro Devanagari Latin for titles, Mukta for body. */
+   Type: system serif (Georgia on Apple) for titles, Mukta (self-hosted, SIL OFL) for body. */
+@font-face{font-family:'Mukta';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/mukta-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Mukta';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/mukta-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Mukta';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/mukta-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{
  --bg:#fbfcf8;--ink:#16231a;--mute:#4d5d51;--card:#eef3ea;--line:#d3dfcf;
  --leaf:#1f5135;--leaf2:#2d6b47;--onleaf:#f2f7ef;--tur:#8f5d00;--turbg:#fff0c9;
@@ -23,7 +26,7 @@
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Mukta,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
-h1,h2,h3{font-family:"Tiro Devanagari Latin",Georgia,serif;font-weight:400;line-height:1.12;text-wrap:balance;margin:0}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;line-height:1.12;text-wrap:balance;margin:0}
 h2{font-size:clamp(28px,7vw,38px);margin-bottom:6px}
 h3{font-size:21px}
 p{margin:.4em 0}
@@ -44,7 +47,7 @@ main{max-width:860px;margin:0 auto;padding:18px 16px}
 .card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}
 .now{background:var(--leaf2);color:var(--onleaf)}
 .now small{opacity:.85;font-size:14px}
-.now b{font:400 23px "Tiro Devanagari Latin",serif;display:block;margin:2px 0}
+.now b{font:400 23px Georgia,"Times New Roman",serif;display:block;margin:2px 0}
 .now .mlink{color:#ffd77a}
 .set{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:6px 0 4px}
 label{font-size:14px;color:var(--mute);display:grid;gap:4px}
@@ -65,7 +68,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .part span{color:var(--mute);font-size:14px}
 .tl{list-style:none;margin:0;padding:0}
 .tl li{display:grid;grid-template-columns:78px minmax(0,1fr) 44px;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);align-items:start}
-.tl time{font:400 18px "Tiro Devanagari Latin",serif;white-space:nowrap;color:var(--tur);padding-top:2px}
+.tl time{font:400 18px Georgia,"Times New Roman",serif;white-space:nowrap;color:var(--tur);padding-top:2px}
 .tl .t{font-weight:700}
 .tl .d{color:var(--mute);font-size:15px}
 .tl .k{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:1px}
@@ -142,18 +145,18 @@ details.box>summary{cursor:pointer;padding:10px 0;font-weight:700}
 .guna{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
 .guna .hd{padding:12px 14px;color:#fff}
 .guna.f .hd{background:#3f7a52}.guna.s .hd{background:#b9770e}.guna.a .hd{background:#5f6662}
-.guna .hd b{font:400 22px "Tiro Devanagari Latin",serif;display:block}
+.guna .hd b{font:400 22px Georgia,"Times New Roman",serif;display:block}
 .guna .hd span{font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.95}
 .guna .bd{padding:10px 14px 14px}
 .guna ul{margin:4px 0;padding-left:20px}
 .guna .ask{font-style:italic;background:var(--card);border-radius:10px;padding:8px 10px;margin-top:8px}
 .limbrow{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
-.limbrow .n{width:36px;height:36px;border-radius:50%;background:var(--leaf2);color:var(--onleaf);display:grid;place-items:center;font:400 18px "Tiro Devanagari Latin",serif}
+.limbrow .n{width:36px;height:36px;border-radius:50%;background:var(--leaf2);color:var(--onleaf);display:grid;place-items:center;font:400 18px Georgia,"Times New Roman",serif}
 .limbrow .pr{background:var(--okbg);border-radius:10px;padding:6px 10px;margin-top:6px;font-size:15px}
 .trap{padding:14px 0;border-bottom:1px solid var(--line)}
 .trap .fix{background:var(--okbg);border-radius:10px;padding:8px 10px;margin-top:6px}
 details.lrn{border-bottom:1px solid var(--line);padding:4px 0}
-details.lrn summary{cursor:pointer;padding:12px 0;font:400 21px "Tiro Devanagari Latin",serif}
+details.lrn summary{cursor:pointer;padding:12px 0;font:400 21px Georgia,"Times New Roman",serif}
 details.lrn div{padding:0 0 14px}
 .quote{border-left:3px solid var(--tur);padding:4px 12px;margin:12px 0;color:var(--ink)}
 
@@ -177,7 +180,7 @@ dialog::backdrop{background:rgba(5,15,8,.55)}
 #timer h2{font-size:26px}
 #timer .stage{display:grid;place-items:center;gap:22px;align-content:center}
 #timer .orb{width:min(62vw,280px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 45%,#ffe7a3,#f0b43a 55%,#c98a12);transform:scale(.55);box-shadow:0 0 60px rgba(240,180,58,.35)}
-#timer .phase{font:400 clamp(24px,6.5vw,34px) "Tiro Devanagari Latin",serif;min-height:2.4em;display:grid;place-items:center;max-width:22ch}
+#timer .phase{font:400 clamp(24px,6.5vw,34px) Georgia,"Times New Roman",serif;min-height:2.4em;display:grid;place-items:center;max-width:22ch}
 #timer .left{font-size:15px;opacity:.85}
 #timer .ctl{display:flex;gap:10px;justify-content:center}
 #timer .ctl button{background:rgba(255,255,255,.12);color:var(--onleaf);border-color:rgba(255,255,255,.3);min-width:110px}
@@ -200,15 +203,17 @@ fieldset.styles label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:
 fieldset.styles input{width:20px;height:20px;min-height:0;margin-top:3px;accent-color:var(--leaf2)}
 .item .for{color:var(--ok);font-size:13px;font-weight:600}
 #shopmode{border:1px solid var(--line)}
-#shopmode b{font:400 21px "Tiro Devanagari Latin",serif}
+#shopmode b{font:400 21px Georgia,"Times New Roman",serif}
 .acts .swap{margin-left:0}
 
 /* Energy check and gentle day */
 .energy{border:1px solid var(--line);background:var(--bg)}
-.energy .eh{font:400 22px "Tiro Devanagari Latin",serif;display:block}
+.energy .eh{font:400 22px Georgia,"Times New Roman",serif;display:block}
 .energy.quiet{padding:10px 16px}
 .energy.low{background:var(--turbg);border-color:transparent}
 .tiny{font-size:14px;color:var(--ok);margin-top:3px}
+.care{font-size:14px;margin-top:6px;padding:6px 10px;border-radius:10px;background:var(--turbg);color:var(--ink)}
+.care .mlink{font-size:14px}
 /* Welcome steps */
 .wtop{display:flex;justify-content:space-between;align-items:center;min-height:36px;margin-bottom:6px}
 .dots{display:flex;gap:6px}
@@ -253,7 +258,7 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 .cheer{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;max-width:560px;margin:0 auto;background:var(--leaf);color:var(--onleaf);border-radius:18px;padding:14px 44px 14px 16px;box-shadow:var(--shadow);opacity:0;transform:translateY(16px);transition:opacity .3s ease,transform .3s ease}
 .cheer.in{opacity:1;transform:none}
 .cheer small{display:block;font-weight:700;color:#ffd77a;font-size:14px;letter-spacing:.02em}
-.cheer p{font:400 19px/1.35 "Tiro Devanagari Latin",Georgia,serif;margin:4px 0}
+.cheer p{font:400 19px/1.35 Georgia,"Times New Roman",serif;margin:4px 0}
 .cheer span{font-size:14px;opacity:.85}
 .cheer .cx{position:absolute;top:6px;right:6px;min-height:36px;width:36px;padding:0;border:0;background:transparent;color:var(--onleaf);font-size:22px}
 @media (prefers-reduced-motion: reduce){.cheer{transition:none}}

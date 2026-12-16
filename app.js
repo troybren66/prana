@@ -6,13 +6,22 @@ const P = window.PRANA;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const S = {
-  get(k, d) { try { const v = localStorage.getItem('prana-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  get(k, d) {
+    try {
+      const v = localStorage.getItem('prana-' + k); if (v == null) return d;
+      const x = JSON.parse(v);
+      /* A missing, corrupt or old-format value falls back to the default instead of breaking the app. */
+      if (d != null && (x == null || typeof x !== typeof d || Array.isArray(x) !== Array.isArray(d))) return d;
+      return x;
+    } catch (e) { return d; }
+  },
   set(k, v) { try { localStorage.setItem('prana-' + k, JSON.stringify(v)); } catch (e) {} }
 };
 const ALL = [...P.meals, ...(P.homeMeals || [])];
 const M = Object.fromEntries(ALL.map(m => [m.id, m]));
 const STYLES = [['quick', 'Quick and simple'], ['home', 'Home cooking'], ['mix', 'Mix of both']];
 let style = S.get('style', 'quick');
+if (!STYLES.some(x => x[0] === style)) style = 'quick';
 const SLOTKEY = {b: 'Breakfast', l: 'Lunch', s: 'Snack & evening', d: 'Dinner', e: 'Snack & evening'};
 /* The day's menu: the plan for the chosen cooking style, plus any meals the user swapped. */
 function basePlan(day) {
@@ -47,9 +56,11 @@ window.addEventListener('hashchange', () => show(location.hash.slice(1)));
 /* ---------------- time helpers ---------------- */
 const toMin = s => { if (!s) return null; const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 const fmt = m => { m = ((m % 1440) + 1440) % 1440; let h = Math.floor(m / 60), mm = m % 60, ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + String(mm).padStart(2, '0') + ' ' + ap; };
-const dayKey = (d = new Date()) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
-const todayName = () => P.days[(new Date().getDay() + 6) % 7];
-const dayOfYear = () => { const d = new Date(); return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); };
+/* The app's "today" begins 3 hours before wake time, not at midnight, so a late night or a night shift stays one day. */
+const logicalNow = () => { const w = toMin(S.get('wake', '07:00')) ?? 420; return new Date(Date.now() - Math.max(0, w - 180) * 60000); };
+const dayKey = (d = logicalNow()) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+const todayName = () => P.days[(logicalNow().getDay() + 6) % 7];
+const dayOfYear = () => { const d = logicalNow(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5); };
 const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const timerLen = t => t.once ? t.phases.reduce((a, p) => a + p[1], 0) : t.minutes * 60;
 
@@ -185,7 +196,7 @@ function todayPurif() {
   const shift = S.get('purif-shift-' + dayKey(), 0);
   return list[(dayOfYear() + shift) % list.length];
 }
-function windDown() { return ['sit', 'trataka', 'bhramari', 'sit', 'legsup', 'trataka', 'sit'][(new Date().getDay())]; }
+function windDown() { return ['sit', 'trataka', 'bhramari', 'sit', 'legsup', 'trataka', 'sit'][logicalNow().getDay()]; }
 
 const energy = () => S.get('energy-' + dayKey(), '');
 /* A pared-back day for low energy: the smallest helpful steps, the easiest meals. */
@@ -230,7 +241,7 @@ function buildDay() {
     {k:'bed',m:W+930,kind:'prac',t:'Lights out',d:'Screens off. At least 3 hours since dinner.',links:['sleep']}
   ];
   if (Pm != null) {
-    const pm = Pm < W ? Pm + 1440 : Pm;
+    const pm = Pm < W - 180 ? Pm + 1440 : Pm;
     it.push({k:'p',m:pm,kind:'prac',t:'Your practice',d:'On an empty stomach, water only in the hour before. Try the awareness sit or alternate nostril breathing.',links:['sit','nadi']});
   }
   it.sort((a, b) => a.m - b.m);
@@ -238,6 +249,8 @@ function buildDay() {
   return {it, W, Pm, plan};
 }
 
+/* A timer can start straight from Today, so any practice with cautions shows the first one beside it. */
+const careLine = id => { const p = PR[id]; return p && p.timer && p.caution && p.caution.length ? `<div class="care"><b>Take care:</b> ${esc(p.caution[0])} <button type="button" class="mlink" data-p="${id}">All cautions</button></div>` : ''; };
 function itemBody(x, P_) {
   let h = '';
   if (x.meal) h += `${mealBtn(x.meal)}${x.meal !== basePlan(todayName())[x.k] ? ' <span class="badge">swapped</span>' : ''}<div class="d">${esc(M[x.meal].portion)}${x.extra ? '. ' + esc(x.extra) : ''}</div>`;
@@ -245,6 +258,8 @@ function itemBody(x, P_) {
     const p = PR[x.pid];
     h += `${pracBtn(x.pid, p.name === x.t ? 'How and why' : p.name)}${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}<div class="d">${esc(p.why.split('. ')[0].replace(/\.$/, ''))}.</div>`;
   } else if (x.d) h += `<div class="d">${esc(x.d)}</div>`;
+  const tid0 = x.timer || x.pid;
+  if (tid0) h += careLine(tid0);
   const acts = [];
   if (x.links) acts.push(...x.links.map(l => `<button type="button" class="how" data-p="${l}">ⓘ How &amp; why: ${esc(PR[l].name.toLowerCase())}</button>`));
   const tid = x.timer || x.pid;
@@ -270,7 +285,7 @@ function itemBody(x, P_) {
 function pastNotes() {
   const rows = [];
   for (let i = 1; i <= 14 && rows.length < 7; i++) {
-    const d = new Date(); d.setDate(d.getDate() - i);
+    const d = logicalNow(); d.setDate(d.getDate() - i);
     const n = S.get('note-' + dayKey(d), '');
     if (n) rows.push(`<li><b>${d.toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'})}:</b> ${esc(n)}</li>`);
   }
@@ -284,7 +299,7 @@ function renderToday() {
   document.body.classList.toggle('gentle-mode', low);
   if (low) { renderGentle(); return; }
   const {it, Pm, W, plan} = buildDay();
-  const pm = Pm == null ? null : (Pm < W ? Pm + 1440 : Pm);
+  const pm = Pm == null ? null : (Pm < W - 180 ? Pm + 1440 : Pm);
   const cands = it.map(x => ({k: x.k, id: stepTrap(x)})).filter(c => c.id && TRAP[c.id]);
   watch = cands.length ? cands[dayOfYear() % cands.length] : null;
   const done = S.get('done-' + dayKey(), {});
@@ -336,7 +351,7 @@ function renderGentle() {
     <span>${n ? `${n} of ${it.length} done. That counts.` : 'Nothing done yet, and that\'s OK. Start with the smallest thing.'}</span></div>`;
   if (next) {
     h += `<div class="gnow"><small>Your next small step · around ${fmt(next.m)}</small>
-      <h3>${esc(next.t)}</h3>${figureHTML(next.pid || (next.links && next.links[1]) || (next.links && next.links[0]))}${what(next) ? `<p class="gwhat">${what(next)}</p>` : ''}<p>${desc(next)}</p>
+      <h3>${esc(next.t)}</h3>${figureHTML(next.pid || (next.links && next.links[1]) || (next.links && next.links[0]))}${what(next) ? `<p class="gwhat">${what(next)}</p>` : ''}<p>${desc(next)}</p>${careLine(next.pid || next.timer)}
       ${next.tiny ? `<p class="gtiny"><b>Even smaller:</b> ${esc(next.tiny)}</p>` : ''}
       ${next.reflect ? `<label for="note" class="small">One thing that went OK today (stays on this phone)</label><textarea id="note" rows="2" placeholder="However small…">${esc(S.get('note-' + dayKey(), ''))}</textarea>` : ''}
       <div class="row" style="margin-top:12px"><button type="button" class="primary" data-gdone="${next.k}">✓ Done</button>${timerBtn(next)}${howBtn(next)}<button type="button" class="mlink" data-gskip="${next.k}">Not today</button></div></div>`;
@@ -563,6 +578,7 @@ function classify(t) {
 }
 /* Asks several public Overpass (OpenStreetMap) servers, a few seconds apart, and uses the first answer. */
 async function overpass(lat, lon) {
+  lat = +lat.toFixed(2); lon = +lon.toFixed(2); // about 1 km: enough for a 10 km search, and more private
   const r = 10000;
   const q = `[out:json][timeout:20];(nwr(around:${r},${lat},${lon})["shop"~"^(supermarket|greengrocer|health_food|organic|farm|spices)$"];nwr(around:${r},${lat},${lon})["amenity"="marketplace"];);out center tags 200;`;
   const urls = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
@@ -612,7 +628,7 @@ async function findNearby() {
     return;
   }
   renderNearLinks();
-  out.innerHTML = '<p class="small">Looking for stores near you. This can take up to 20 seconds…</p>';
+  out.innerHTML = '<p class="small">Looking for stores near you. This can take up to half a minute…</p>';
   let els;
   try { els = await overpass(here.lat, here.lon); }
   catch (e) {
@@ -621,8 +637,8 @@ async function findNearby() {
     return;
   }
   const seen = new Set(), places = [];
-  for (const el of els) {
-    const t = el.tags || {}, name = t.name || t.brand;
+  for (const el of (Array.isArray(els) ? els : [])) {
+    const t = (el && el.tags) || {}, name = t.name || t.brand;
     const lat = el.lat ?? el.center?.lat, lon = el.lon ?? el.center?.lon;
     if (!name || lat == null) continue;
     const key = name.toLowerCase() + '|' + lat.toFixed(3) + lon.toFixed(3);
@@ -677,8 +693,8 @@ function renderLearn() {
   $('lchips').innerHTML = LTABS.map(([k, l]) => `<button type="button" data-lt="${k}" aria-pressed="${k === ltab}">${l}</button>`).join('');
   const L = $('lbody');
   if (ltab === 'food') {
-    L.innerHTML = `<h3>Sattva · Rajas · Tamas</h3><p>Yoga describes food, like everything in nature, by three qualities: clarity, stimulation and heaviness. Rather than strict rules, notice how food, portion size and timing affect you.</p>
-    <div class="gunas">${P.gunas.map(g => `<div class="guna ${g.k}"><div class="hd"><span>${esc(g.sk)} · ${esc(g.quality)}</span><b>${esc(g.name)}</b></div><div class="bd"><p><b>${esc(g.lean)}.</b> ${esc(g.desc)}</p><ul>${g.ex.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${g.note ? `<p class="small">${esc(g.note)}</p>` : ''}<div class="ask">Notice: "${esc(g.notice)}"</div></div></div>`).join('')}</div>
+    L.innerHTML = `<h3>Balanced · Activating · Heavy</h3><p class="small">In Sanskrit: sattva, rajas and tamas.</p><p>Yoga describes food, like everything in nature, by three qualities: clarity, stimulation and heaviness. Rather than strict rules, notice how food, portion size and timing affect you.</p>
+    <div class="gunas">${P.gunas.map(g => `<div class="guna ${g.k}"><div class="hd"><span>${esc(g.quality)} · ${esc(g.sk)}</span><b>${esc(g.name)}</b></div><div class="bd"><p><b>${esc(g.lean)}.</b> ${esc(g.desc)}</p><ul>${g.ex.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${g.note ? `<p class="small">${esc(g.note)}</p>` : ''}<div class="ask">Notice: "${esc(g.notice)}"</div></div></div>`).join('')}</div>
     <h3 style="margin-top:20px">Important distinctions</h3><ul>${P.distinctions.map(d => `<li>${esc(d)}</li>`).join('')}</ul>
     <h3 style="margin-top:20px">Keep it simple</h3><ul>${P.keepSimple.map(d => `<li>${esc(d)}</li>`).join('')}</ul>
     <p class="quote"><b>Nourishment · Awareness · Moderation.</b> Choose consistently, stay flexible, and watch your own experience.</p>`;
@@ -699,7 +715,7 @@ function renderLearn() {
   } else {
     L.innerHTML = `<h3>About Prana</h3><p>Prana makes the move into a yogic lifestyle simple: what to buy, how to shape your day, and why each habit supports your energy (prana) and a clear mind. It starts with the most accessible habit, balanced sattvic food and a daily rhythm, and weaves in the purifications, breath and postures of the 8 limbs of Raja Yoga.</p><p>${esc(P.credit)}</p>
     <h3 style="margin-top:18px">Not medical advice</h3><p>Prana is a traditional lifestyle guide. Breath practices, cleansings, fasting and sauna aren't right for everyone. Read the "Take care" notes, and check with your doctor if you are pregnant, have a health condition, or take medication.</p>
-    <h3 style="margin-top:18px">Your privacy</h3><p>Your ticks, times and reflections stay on this phone. Prana has no account and no tracking. If you tap "Use my location", your approximate position is sent once to a public OpenStreetMap directory server (Overpass API) to find stores, and it is never stored.</p>
+    <h3 style="margin-top:18px">Your privacy</h3><p>Your ticks, times and reflections stay on this phone. Prana has no account and no tracking. If you tap "Use my location", your position, rounded to about a kilometer, is sent to a public OpenStreetMap directory (Overpass API) to find stores. If the first server is slow, the same request goes to a backup server (private.coffee or maps.mail.ru). Nothing is stored. Fonts and everything else load from this site only.</p>
     <h3 style="margin-top:18px">Sources</h3><ul class="small"><li>Patanjali, Yoga Sutras 2.29–2.41 (the eight limbs; cleanliness and its fruits)</li><li>Hatha Yoga Pradipika, chapter 2 (the six cleansings and pranayama)</li><li>Gheranda Samhita, chapter 1 (dhauti and the other cleansings)</li><li>Bhagavad Gita 17.8–10 (the three kinds of food)</li><li>The encouraging quotes from classical texts are given in our own plain-English wording, attributed to the original verse.</li><li><a href="https://www.fda.gov/consumers/consumer-updates/rinsing-your-sinuses-neti-pots-safe" target="_blank" rel="noopener">U.S. FDA: Is rinsing your sinuses with neti pots safe?</a></li></ul>
     <p><button type="button" id="aboutwelcome">Show the welcome and install steps</button></p>`;
     $('aboutwelcome').addEventListener('click', () => openWelcome(false));
@@ -833,6 +849,7 @@ function pauseTimer(message = 'Paused') {
 $('tpause').addEventListener('click', () => {
   if (!T || T.done) return;
   if (!T.paused) { pauseTimer(); return; }
+  try { if (audio && audio.state === 'suspended') audio.resume(); } catch (e) {}
   const timer = T;
   timer.paused = false;
   timer.startedAt = performance.now();
@@ -894,7 +911,7 @@ function openWelcome(first, step = 0) {
   const steps = [...WSTEPS, first ? setupStep() : {t: 'Add Prana to your phone', h: installHTML()}];
   wstep = Math.max(0, Math.min(step, steps.length - 1));
   const st = steps[wstep], last = wstep === steps.length - 1;
-  $('wbody').innerHTML = `<div class="wtop"><span class="dots" aria-label="Step ${wstep + 1} of ${steps.length}">${steps.map((_, i) => `<i class="${i === wstep ? 'on' : ''}"></i>`).join('')}</span>${first ? (last ? '' : '<button type="button" class="mlink" id="wskip">Skip</button>') : '<button type="button" class="close" data-close>Close</button>'}</div>
+  $('wbody').innerHTML = `<div class="wtop"><span class="dots" role="img" aria-label="Step ${wstep + 1} of ${steps.length}">${steps.map((_, i) => `<i class="${i === wstep ? 'on' : ''}"></i>`).join('')}</span>${first ? (last ? '' : '<button type="button" class="mlink" id="wskip">Skip</button>') : '<button type="button" class="close" data-close>Close</button>'}</div>
     ${wstep === 0 ? '<svg class="wlogo" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 3C12 10 6 22 8 36c2 9 10 13 18 13s16-4 18-13C46 22 40 10 26 3z" fill="#3f8a58"/><path d="M26 6v42" stroke="#9fd0ad" stroke-width="1.5"/><circle cx="26" cy="30" r="9" fill="#f0b43a"/><path d="M26 21a9 9 0 0 1 0 18z" fill="#fff4d6"/></svg>' : ''}
     <h2 id="wtitle">${st.t}</h2>${st.h}
     <div class="wnav">${wstep ? '<button type="button" id="wback">Back</button>' : '<span></span>'}${last ? (first ? '<button type="button" class="primary" id="wstart">Start my day</button>' : '<button type="button" class="primary" data-close>Done</button>') : '<button type="button" class="primary" id="wnext">Next</button>'}</div>`;
@@ -916,7 +933,20 @@ $('helpbtn').addEventListener('click', () => openWelcome(false));
 /* ---------------- start ---------------- */
 renderToday(); renderMeals(); renderShop(); renderNearLinks(); renderPractice(); renderLearn();
 show(location.hash.slice(1) || 'today');
-setInterval(() => { if (!$('v-today').hidden && !document.activeElement?.matches('textarea,input')) renderToday(); }, 60000);
+/* Refresh Today each minute (for "Up next") and when the phone wakes, but never mid-read: skip while a panel is open,
+   a demo is playing or the gentle page is showing, unless the day itself has changed. */
+let shownDay = dayKey();
+function tick() {
+  const v = $('v-today');
+  if (v.hidden || document.hidden || document.activeElement?.matches('textarea,input')) return;
+  const day = dayKey();
+  const busy = v.querySelector('details[open]') || [...v.querySelectorAll('video')].some(x => !x.paused) || energy() === 'low';
+  if (day === shownDay && busy) return;
+  if (day !== shownDay) { selDay = todayName(); renderWeek(); }
+  shownDay = day; renderToday();
+}
+setInterval(tick, 60000);
+document.addEventListener('visibilitychange', tick);
 if (!S.get('welcomed', false)) openWelcome(true);
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {}));
