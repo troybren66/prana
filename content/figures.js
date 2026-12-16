@@ -30,8 +30,8 @@ window.PRANA = window.PRANA || {};
   // Thunderbolt: kneeling, sitting back on the heels, side view facing right.
   F.vajrasana = svg(`<path ${S} d="M66 124H128"/><path ${S} d="M62 112L128 120"/><path ${S} d="M62 110L66 62"/><path ${S} d="M68 70L86 96L104 112"/>${head(70, 46)}`, 'Kneeling and sitting back on the heels, spine tall, hands on the thighs');
 
-  // Gentle seated twist: front view, turning to the right.
-  F.twist = svg(seated(`<path ${S} d="M128 106Q112 84 92 58Q104 54 112 56Q130 62 150 96"/><path d="M150 100v24" stroke="currentColor" stroke-width="9" stroke-linecap="round" opacity=".35"/>`, `<path ${A} d="M80 20c12-12 34-10 44 2"/><path ${A} d="M118 16l6 7-9 2"/>`, 108), 'Sitting tall and turning gently to the right: left hand on the right knee, right hand on the floor behind');
+  // Gentle seated twist: left hand crosses to the right knee, right hand supports behind.
+  F.twist = svg(seated(`<path ${S} d="M88 58Q79 62 75 80L51 127H43"/><path ${S} d="M113 58Q122 63 119 79Q114 91 72 104"/>`, `<path ${A} d="M115 26Q98 9 77 23m0 0 7-1m-7 1 3-6"/>`, 94), 'Sitting tall and turning gently to the right: left hand on the right knee, right hand on the floor behind');
 
   // Cat and cow: show both shapes if the polished illustrations fail.
   const table = (back, neck, hx, hy) => `<path ${S} d="M60 124V82"/><path ${S} d="M60 124H30"/><path ${S} d="M140 124V82"/><path ${S} d="${back}"/><path ${S} d="${neck}"/>${head(hx, hy)}`;

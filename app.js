@@ -919,7 +919,7 @@ function openWelcome(first, step = 0) {
   const st = steps[wstep], last = wstep === steps.length - 1;
   $('wbody').innerHTML = `<div class="wtop"><span class="dots" role="img" aria-label="Step ${wstep + 1} of ${steps.length}">${steps.map((_, i) => `<i class="${i === wstep ? 'on' : ''}"></i>`).join('')}</span>${first ? (last ? '' : '<button type="button" class="mlink" id="wskip">Skip</button>') : '<button type="button" class="close" data-close>Close</button>'}</div>
     ${wstep === 0 ? '<svg class="wlogo" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 3C12 10 6 22 8 36c2 9 10 13 18 13s16-4 18-13C46 22 40 10 26 3z" fill="#3f8a58"/><path d="M26 6v42" stroke="#9fd0ad" stroke-width="1.5"/><circle cx="26" cy="30" r="9" fill="#f0b43a"/><path d="M26 21a9 9 0 0 1 0 18z" fill="#fff4d6"/></svg>' : ''}
-    <h2 id="wtitle">${st.t}</h2>${st.h}${last && P.feedbackUrl ? `<p class="small">Prana is new, and your ideas shape it. <a class="mlink" href="${esc(P.feedbackUrl)}" target="_blank" rel="noopener">Send feedback</a> any time, here or from Learn, then About.</p>` : ''}
+    <h2 id="wtitle">${st.t}</h2>${st.h}${last && P.feedbackUrl ? `<p class="small">Prana is new, and your ideas shape it.</p><p><a class="how btnlink" href="${esc(P.feedbackUrl)}" target="_blank" rel="noopener">✎ Send feedback</a></p>` : ''}
     <div class="wnav">${wstep ? '<button type="button" id="wback">Back</button>' : '<span></span>'}${last ? (first ? '<button type="button" class="primary" id="wstart">Start my day</button>' : '<button type="button" class="primary" data-close>Done</button>') : '<button type="button" class="primary" id="wnext">Next</button>'}</div>`;
   if (!$('welcome').open) $('welcome').showModal();
   $('wbody').scrollTop = 0;
