@@ -90,7 +90,7 @@ PRANA.shop = [
   {id:'cashews',n:'Raw cashews',size:'1 bag',f:'m',at:['any','co','in'],home:true},
   {id:'coconut',n:'Unsweetened shredded coconut',size:'1 bag',f:'m',at:['any','in'],home:true},
   {id:'makhana',n:'Makhana (fox nuts)',size:'1 bag',f:'m',at:['in','on'],home:true},
-  {id:'sesame',n:'Sesame seeds and toasted sesame oil',size:'1 each',f:'m',at:['any','in'],home:true},
+  {id:'sesame',n:'Sesame seeds and toasted sesame oil',rec:'Toasted oil is for cooking only',size:'1 each',f:'m',at:['any','in'],home:true},
   {id:'coconutmilk',n:'Coconut milk',size:'2 cans',f:'m',at:['any','tj','co'],home:true}
  ]},
  {cat:'Spices & oils',items:[
@@ -116,7 +116,7 @@ PRANA.shop = [
   {n:'Neti pot + saline packets',rec:'Any pharmacy (CVS, Walgreens)',size:'1 pot + 1 box',f:'once',at:['any','on']},
   {n:'Distilled water, for neti',size:'1 gallon',f:'m',at:['any']},
   {n:'Unscented candle for trataka',size:'1',f:'once',at:['any']},
-  {n:'Sesame or coconut oil for self-massage and oil pulling',size:'1 bottle',f:'m',at:['any','in']}
+  {n:'Sesame or coconut oil for self-massage and oil pulling',rec:'Plain sesame oil, light gold and not toasted. Any pure brand, organic is fine',size:'1 bottle',f:'m',at:['any','in']}
  ]},
  {cat:'Kitchen kit (one time)',items:[
   {n:'Pressure cooker (Instant Pot 6-qt) or a heavy pot with a lid',size:'1',f:'once',at:['co','on','any']},

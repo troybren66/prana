@@ -170,6 +170,7 @@ let watch = null; // today's single watch-out: {k, id}
 function practiceBody(p) {
   return figureHTML(p.id) + `<p>${esc(p.why)}</p>` +
     (p.when && p.when !== '—' ? `<p class="small"><b>When:</b> ${esc(p.when)}</p>` : '') +
+    (p.use ? `<p class="small"><b>What to use:</b> ${esc(p.use)}</p>` : '') +
     `<h4>How</h4><ol>${p.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` +
     (p.caution ? `<div class="caution"><b>Take care</b><ul>${p.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : '') +
     (p.timer ? `<div class="follow">${startBtn(p.id)}<p>${isPaced(p.timer) ? 'Tap <b>▶ Follow along</b> and follow the breath cue and phase countdown. A soft chime marks the end.' : 'Tap <b>▶ Start timer</b> and follow the words on screen. A soft chime marks the end.'}</p></div>` : '') +
