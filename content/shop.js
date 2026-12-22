@@ -115,6 +115,7 @@ PRANA.shop = [
   {n:'Tongue scraper (stainless steel or copper)',size:'1',f:'once',at:['any','on']},
   {n:'Neti pot + saline packets',rec:'Any pharmacy (CVS, Walgreens)',size:'1 pot + 1 box',f:'once',at:['any','on']},
   {n:'Distilled water, for neti',size:'1 gallon',f:'m',at:['any']},
+  {n:'Dry brush or raw-silk gloves, for dry brushing',rec:'Natural bristle (sisal, cactus or boar), soft to medium, with a long handle',size:'1',f:'once',at:['any','wf','on']},
   {n:'Unscented candle for trataka',size:'1',f:'once',at:['any']},
   {n:'Sesame or coconut oil for self-massage and oil pulling',rec:'Plain sesame oil, light gold and not toasted. Any pure brand, organic is fine',size:'1 bottle',f:'m',at:['any','in']}
  ]},
