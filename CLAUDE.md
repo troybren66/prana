@@ -26,6 +26,7 @@ Prana is a static PWA with no build step. See README.md for the file map. The ow
 - The app's "today" starts 3 hours before the user's wake time (`logicalNow` in `app.js`), not at midnight. Use `dayKey()`, `todayName()` and `dayOfYear()` for anything daily; never `new Date()` directly.
 - Fonts are self-hosted in `fonts/` (Mukta, SIL OFL). Titles use the system serif. No third-party requests on load.
 - A practice can carry `use`, a plain line on what kind of product to use (for example plain, untoasted sesame oil). It shows as "What to use" in How & why. Describe what to look for on the label; don't name brands.
+- Today's practice steps (purification, morning breath, before-lunch movement, wind-down) each have a pool in `PRANA.practiceSlots` in `content/practices.js`. "⇄ Swap" picks from the pool for today only (`prana-pswap`); "Don't suggest it again" hides a practice from Today's rotation (`prana-notforme`), and Practice and How & why offer "suggest again". Keep the wind-down pool calming.
 - Any practice with a `timer` and a `caution` list shows its first caution as a "Take care" line next to its Start button on Today and the gentle day.
 - Storage keys are prefixed `prana-` in localStorage. `S.get` returns the default when a stored value is missing, corrupt or the wrong type. Shop ticks are keyed by `category|item name`, so renaming an item resets its tick.
 - `sw.js` is network first with a 3.5s timeout, then cache. A new file must be added to `SHELL` in `sw.js` to work offline.

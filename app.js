@@ -175,6 +175,7 @@ function practiceBody(p) {
     (p.caution ? `<div class="caution"><b>Take care</b><ul>${p.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : '') +
     (p.timer ? `<div class="follow">${startBtn(p.id)}<p>${isPaced(p.timer) ? 'Tap <b>▶ Follow along</b> and follow the breath cue and phase countdown. A soft chime marks the end.' : 'Tap <b>▶ Start timer</b> and follow the words on screen. A soft chime marks the end.'}</p></div>` : '') +
     trapBox(P.trapLinks && P.trapLinks.practice[p.id]) +
+    (hiddenP().includes(p.id) ? `<p class="small">Not suggested on Today. <button type="button" class="mlink" data-unhide="${p.id}">Suggest it again</button></p>` : '') +
     (p.src ? `<p class="src">Source: ${esc(p.src)}</p>` : '');
 }
 function practiceMeta(p) {
@@ -192,10 +193,19 @@ let selDay = todayName();
 $('wake').value = S.get('wake', '07:00');
 $('prac').value = S.get('prac', '');
 
-function todayPurif() {
-  const list = P.dailyPurifications;
-  const shift = S.get('purif-shift-' + dayKey(), 0);
-  return list[(dayOfYear() + shift) % list.length];
+/* Practice swaps on Today: each practice step has a pool (PRANA.practiceSlots). A swap lasts for today only;
+   "Don't suggest it again" hides a practice from Today's rotation until the person brings it back. */
+const hiddenP = () => S.get('notforme', []);
+function rotatePick(list, start) {
+  const hid = hiddenP();
+  for (let i = 0; i < list.length; i++) { const id = list[(start + i) % list.length]; if (!hid.includes(id)) return id; }
+  return list[start % list.length];
+}
+const PDEF = {purif: () => P.dailyPurifications[dayOfYear() % P.dailyPurifications.length], breath: () => 'slowbreath', twist: () => 'twist', wind: () => windDown()};
+function slotDefault(slot) { const pool = P.practiceSlots[slot]; return rotatePick(pool, Math.max(0, pool.indexOf(PDEF[slot]()))); }
+function slotPick(slot) {
+  const sw = (S.get('pswap', {})[dayKey()] || {})[slot];
+  return sw && PR[sw] && P.practiceSlots[slot].includes(sw) ? sw : slotDefault(slot);
 }
 function windDown() { return ['sit', 'trataka', 'bhramari', 'sit', 'legsup', 'trataka', 'sit'][logicalNow().getDay()]; }
 
@@ -225,18 +235,17 @@ function buildDay() {
     for (const x of it) x.part = x.m < W + 270 ? 'm' : x.m < W + 660 ? 'd' : 'e';
     return {it, W, Pm: null, plan};
   }
-  const pur = todayPurif(), wd = windDown();
   const it = [
     {k:'wake',m:W,kind:'prac',t:'Wake: tongue, teeth, warm water',d:'Scrape your tongue, brush, then slowly drink a mug of warm water.',links:['tongue','water']},
-    {k:'purif',m:W+15,kind:'prac',t:'Today\'s purification',pid:pur,another:true},
-    {k:'breath',m:W+30,kind:'prac',t:'3-minute calming breath',pid:'slowbreath'},
+    {k:'purif',m:W+15,kind:'prac',t:'Today\'s purification',pid:slotPick('purif'),slot:'purif'},
+    {k:'breath',m:W+30,kind:'prac',t:'Morning breath',pid:slotPick('breath'),slot:'breath'},
     {k:'b',m:W+60,kind:'food',t:'Breakfast (light)',meal:plan.b},
-    {k:'twist',m:W+315,kind:'prac',t:'Before lunch: gentle twist',pid:'twist'},
+    {k:'twist',m:W+315,kind:'prac',t:'Before lunch: gentle movement',pid:slotPick('twist'),slot:'twist'},
     {k:'l',m:W+330,kind:'food',t:'Lunch (biggest meal)',meal:plan.l},
     {k:'after',m:W+360,kind:'prac',t:'After lunch: sit, then walk',d:'4 minutes in thunderbolt pose, then a 10-minute easy walk.',links:['vajrasana','walk'],timer:'vajrasana'},
     {k:'s',m:W+510,kind:'food',t:'Afternoon snack or tea',meal:plan.s},
     {k:'d',m:W+690,kind:'food',t:'Dinner (light, early)',meal:plan.d,extra:'Then a short walk.'},
-    {k:'wind',m:W+780,kind:'prac',t:'Wind-down',pid:wd},
+    {k:'wind',m:W+780,kind:'prac',t:'Wind-down',pid:slotPick('wind'),slot:'wind'},
     {k:'e',m:W+810,kind:'food',t:'Evening drink',meal:plan.e},
     {k:'refl',m:W+840,kind:'prac',t:'One-line reflection',reflect:true},
     {k:'bed',m:W+930,kind:'prac',t:'Lights out',d:'Screens off. At least 3 hours since dinner.',links:['sleep']}
@@ -257,7 +266,7 @@ function itemBody(x, P_) {
   if (x.meal) h += `${mealBtn(x.meal)}${x.meal !== basePlan(todayName())[x.k] ? ' <span class="badge">swapped</span>' : ''}<div class="d">${esc(M[x.meal].portion)}${x.extra ? '. ' + esc(x.extra) : ''}</div>`;
   else if (x.pid) {
     const p = PR[x.pid];
-    h += `${pracBtn(x.pid, p.name === x.t ? 'How and why' : p.name)}${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}<div class="d">${esc(p.why.split('. ')[0].replace(/\.$/, ''))}.</div>`;
+    h += `${pracBtn(x.pid, p.name === x.t ? 'How and why' : p.name)}${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}${x.slot && x.pid !== slotDefault(x.slot) ? ' <span class="badge">swapped</span>' : ''}<div class="d">${esc(p.why.split('. ')[0].replace(/\.$/, ''))}.</div>`;
   } else if (x.d) h += `<div class="d">${esc(x.d)}</div>`;
   const tid0 = x.timer || x.pid;
   if (tid0) h += careLine(tid0);
@@ -267,7 +276,7 @@ function itemBody(x, P_) {
   if (tid && PR[tid] && PR[tid].timer) acts.push(startBtn(tid, x.k));
   if (x.meal && energy() !== 'low') acts.push(`<button type="button" class="swap" data-swap="${todayName()}|${x.k}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap meal</button>`);
   if (watch && watch.k === x.k && energy() !== 'low') acts.push(`<button type="button" class="how watch" data-trap="${watch.id}">💡 Watch-out</button>`);
-  if (x.another) acts.push(`<button type="button" class="mlink" id="another">Show another</button>`);
+  if (x.slot) acts.push(`<button type="button" class="swap" data-pswap="${x.slot}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap</button>`);
   if (acts.length) h += `<div class="acts">${acts.join('')}</div>`;
   if (x.tiny) h += `<div class="tiny"><b>Smallest version:</b> ${esc(x.tiny)}</div>`;
   if (x.reflect) {
@@ -399,6 +408,33 @@ function openSwap(day, k) {
   $('sheet').showModal();
 }
 document.addEventListener('click', e => { const sw = e.target.closest('[data-swap]'); if (sw) { const [d, k] = sw.dataset.swap.split('|'); openSwap(d, k); } });
+function openPSwap(slot) {
+  const x = buildDay().it.find(i => i.slot === slot); if (!x) return;
+  const def = slotDefault(slot), hid = hiddenP(), pool = P.practiceSlots[slot].filter(id => PR[id]);
+  const shown = pool.filter(id => !hid.includes(id)), gone = pool.filter(id => hid.includes(id)), cur = PR[x.pid];
+  const opt = id => { const p = PR[id]; return `<button type="button" class="pick${id === x.pid ? ' on' : ''}" data-ppick="${slot}|${id}"><b>${esc(p.name)}</b><span>${[p.time, p.when].filter(v => v && v !== '—').map(esc).join(' · ')}${id === def ? ' · today\'s usual pick' : ''}</span></button>`; };
+  $('sbody').innerHTML = `<button type="button" class="close" data-close>Close</button><h2 style="font-size:26px">${esc(x.t)}</h2><p class="small">Pick any practice for today. Tomorrow goes back to the usual rotation.</p>` +
+    (shown.length > 1 && !hid.includes(x.pid) ? `<p class="small">Can't do ${esc(cur.name.toLowerCase())}, or it doesn't suit you? <button type="button" class="mlink" data-hide="${x.pid}">Don't suggest it again</button></p>` : '') +
+    `<div class="picks">${[...shown.filter(id => id === x.pid), ...shown.filter(id => id !== x.pid)].map(opt).join('')}</div>` +
+    (gone.length ? `<p class="small">Not suggested: ${gone.map(id => `<button type="button" class="mlink" data-unhide="${id}">${esc(PR[id].name)}, suggest again</button>`).join(' · ')}</p>` : '');
+  $('sheet').showModal(); $('sbody').scrollTop = 0;
+}
+function setPSwaps(day) { S.set('pswap', Object.keys(day).length ? {[dayKey()]: day} : {}); }
+document.addEventListener('click', e => {
+  const t = e.target;
+  const ps = t.closest('[data-pswap]'); if (ps) { openPSwap(ps.dataset.pswap); return; }
+  const pp = t.closest('[data-ppick]');
+  if (pp) { const [slot, id] = pp.dataset.ppick.split('|'), day = S.get('pswap', {})[dayKey()] || {}; if (id === slotDefault(slot)) delete day[slot]; else day[slot] = id; setPSwaps(day); $('sheet').close(); renderToday(); return; }
+  const hd = t.closest('[data-hide]');
+  if (hd) {
+    const id = hd.dataset.hide, day = S.get('pswap', {})[dayKey()] || {};
+    S.set('notforme', [...new Set([...hiddenP(), id])]);
+    for (const s in day) if (day[s] === id) delete day[s];
+    setPSwaps(day); if ($('sheet').open) $('sheet').close(); renderToday(); renderPractice(); return;
+  }
+  const uh = t.closest('[data-unhide]');
+  if (uh) { S.set('notforme', hiddenP().filter(id => id !== uh.dataset.unhide)); if ($('sheet').open) $('sheet').close(); renderToday(); renderPractice(); }
+});
 $('menu').addEventListener('click', e => {
   const r = e.target.closest('[data-resetday]'); if (r) { const all = S.get('swaps', {}); delete all[r.dataset.resetday]; S.set('swaps', all); renderToday(); renderShop(); return; }
   if (e.target.closest('[data-gostyle]')) { location.hash = 'meals'; }
@@ -447,7 +483,6 @@ function markDone(k, val) {
 $('tl').addEventListener('click', e => {
   const b = e.target.closest('.tick');
   if (b) { markDone(b.dataset.k); renderToday(); if (S.get('done-' + dayKey(), {})[b.dataset.k]) celebrate(tagFor(itemByKey(b.dataset.k))); return; }
-  if (e.target.id === 'another') { S.set('purif-shift-' + dayKey(), S.get('purif-shift-' + dayKey(), 0) + 1); renderToday(); }
 });
 let noteT;
 $('tl').addEventListener('input', e => {
@@ -678,7 +713,9 @@ function renderPractice() {
   const list = P.practices.filter(p => (pcat === 'all' || (pcat === 'gentle' ? p.gentle : p.cat === pcat)) && (!q || [p.name, p.sk, p.why, p.limb, p.when].join(' ').toLowerCase().includes(q)));
   let h = list.map(p => `<details class="x" id="p-${p.id}"><summary><h3>${esc(p.name)}</h3>${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}${practiceMeta(p)}</summary><div class="xb">${practiceBody(p)}</div></details>`).join('');
   if (pcat === 'gentle') h = `<p class="small">The gentlest practices, for days when energy or motivation is low. Each one takes a few minutes or less. Tip: on Today, tap <b>Low energy</b> for a whole gentle day.</p>` + h;
-  $('plist').innerHTML = h || '<p class="small">No practice matches that search.</p>';
+  const hid = hiddenP().filter(id => PR[id]);
+  const note = hid.length ? `<p class="small">Not suggested on Today: ${hid.map(id => `<button type="button" class="mlink" data-unhide="${id}">${esc(PR[id].name)}, suggest again</button>`).join(' · ')}</p>` : '';
+  $('plist').innerHTML = note + (h || '<p class="small">No practice matches that search.</p>');
 }
 $('pq').addEventListener('input', renderPractice);
 document.addEventListener('click', e => {
@@ -901,7 +938,7 @@ const WSTEPS = [
     <p>Small, steady habits change how you feel more than big plans do. Prana focuses on a handful that make a real difference:</p>
     <ul class="steps"><li><b>Warm, simple meals</b> at regular times, with the biggest at midday</li><li><b>A few minutes of slow breathing</b> to calm your body</li><li><b>Moving a little</b> after you eat</li><li><b>Winding down early</b> for deeper sleep</li></ul>
     <p>Every habit comes with a short "why", so it makes sense instead of feeling like a rule.</p>`},
-  {t: 'How to use it', h: `<ul class="steps"><li><b>Today:</b> your day, from morning to night. Cross things off as you go.</li><li><b>Meals:</b> easy recipes. Swap any meal for another.</li><li><b>Shop:</b> a grocery list for any store, or just for this week's meals.</li><li><b>Practice:</b> purification habits, breathing and stretches, with pictures and follow-along timers.</li><li><b>Learn:</b> the why behind it all.</li></ul>
+  {t: 'How to use it', h: `<ul class="steps"><li><b>Today:</b> your day, from morning to night. Cross things off as you go, and swap any practice that doesn't suit you.</li><li><b>Meals:</b> easy recipes. Swap any meal for another.</li><li><b>Shop:</b> a grocery list for any store, or just for this week's meals.</li><li><b>Practice:</b> purification habits, breathing and stretches, with pictures and follow-along timers.</li><li><b>Learn:</b> the why behind it all.</li></ul>
     <div class="install"><b>Tap anything in gold</b>Gold names open how to do it and why it helps. Meals open their recipe.</div>
     <div class="install"><b>Start small</b>Pick one or two things, not everything. Doing most of it, most days, is plenty, and a missed day is just a missed day.</div>`},
   {t: 'For low days', h: `<p>Some days you'll feel tired, flat or unmotivated. That's normal, and it's often when a little care helps most.</p>
