@@ -364,6 +364,31 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 .demo-control{margin:6px 0 0}
 .demo-control button{min-height:40px}
 .demo-control span:not(:empty){display:block}
+.oil-demo{margin:10px 0 16px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.oil-demo h4{margin:0;font:400 22px Georgia,"Times New Roman",serif}
+.oil-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
+.oil-choices button{border-radius:10px;padding-inline:6px}
+.oil-choices button[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:var(--onleaf)}
+.oil-visual{position:relative;width:100%;max-width:360px;margin:0 auto;isolation:isolate;overflow:hidden;border-radius:12px}
+.oil-visual img{width:100%;height:auto;display:block}
+.oil-path{position:absolute;color:#fff0ba;filter:drop-shadow(0 1px 2px #2b1a0d);pointer-events:none}
+.oil-path-arm{left:39%;top:65%;width:44%;height:0;border-top:2px solid;transform:rotate(-2deg)}
+.oil-path-knee{left:49%;top:63%;width:17%;aspect-ratio:1;translate:-50% -50%;border:2px solid;border-radius:50%}
+.oil-path::after{content:"";position:absolute;width:8px;height:8px;border-top:2px solid;border-right:2px solid}
+.oil-path-arm::after{right:0;top:-6px;transform:rotate(45deg)}
+.oil-path-knee::after{left:50%;top:-6px;transform:rotate(45deg)}
+.oil-tracer{position:absolute;opacity:0}
+.oil-tracer::after{content:"";position:absolute;left:0;top:0;width:12px;height:12px;translate:-50% -50%;border-radius:50%;background:#fff0ba;box-shadow:0 0 0 2px #3e2c1d}
+.oil-path-knee .oil-tracer{inset:0;transform-origin:center}
+.oil-path-knee .oil-tracer::after{left:50%}
+.oil-play{width:100%;margin-top:4px}
+@media(prefers-reduced-motion:no-preference){
+ .oil-demo.is-playing .oil-path-arm .oil-tracer{animation:oil-glide 2s ease-in-out 2}
+ .oil-demo.is-playing .oil-path-knee .oil-tracer{animation:oil-circle 2s linear 2}
+}
+@media(prefers-reduced-motion:reduce){.oil-play{display:none}}
+@keyframes oil-glide{0%{left:0;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes oil-circle{0%{opacity:0;transform:rotate(0)}12%,88%{opacity:1}100%{opacity:0;transform:rotate(360deg)}}
 
 /* Common traps */
 .trapbox{background:var(--card);border-left:4px solid var(--tur);border-radius:10px;padding:8px 12px;margin-top:12px}

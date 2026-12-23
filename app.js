@@ -105,6 +105,36 @@ const figureHTML = id => {
     </figcaption></figure>`;
 };
 
+const OIL_MOVES = [
+  {id:'arm', label:'Long strokes', alt:'Seated person resting their fingertips on the opposite forearm.',
+    cue:'Glide your hand from your wrist toward your elbow with light pressure. Lift your hand and repeat.'},
+  {id:'knee', label:'Small circles', alt:'Seated person resting their hand at the edge of their kneecap.',
+    cue:'Move your fingertips in a small, gentle circle around your knee. Use that same motion around other joints.'}
+];
+
+function oilMassageDemo() {
+  return `<section class="oil-demo" data-oil-demo aria-label="Self oil massage demonstration">
+    <h4>Start with one forearm</h4>
+    <p>Use a little oil that feels comfortably warm. Try the arm stroke first, then see how the movement changes at a joint.</p>
+    <div class="oil-choices" role="group" aria-label="Massage movements">
+      ${OIL_MOVES.map(({id, label}, i) => `<button type="button" data-oil-move="${id}" aria-pressed="${i === 0}">${label}</button>`).join('')}
+    </div>
+    ${OIL_MOVES.map(({id, alt, cue}, i) => `<div data-oil-frame="${id}"${i ? ' hidden' : ''}>
+      <figure class="oil-visual">
+        <img src="img/poses/abhyanga-${id}.webp" width="600" height="460" alt="${esc(alt)}" loading="lazy" decoding="async">
+        <span class="oil-path oil-path-${id}" aria-hidden="true"><span class="oil-tracer"></span></span>
+      </figure>
+      <p>${cue}</p>
+    </div>`).join('')}
+    <button type="button" class="primary oil-play" data-oil-play>Play movement</button>
+  </section>`;
+}
+
+function stopOilDemo(demo) {
+  demo.classList.remove('is-playing');
+  demo.querySelector('[data-oil-play]').textContent = 'Play movement';
+}
+
 function resetDemo(video, message = '') {
   const figure = video.closest('figure');
   video.pause();
@@ -120,6 +150,7 @@ function resetActiveDemos(root) {
   root.querySelectorAll('[data-demo-src][src]').forEach(video => {
     if (!video.hidden || !video.paused) resetDemo(video);
   });
+  root.querySelectorAll('[data-oil-demo].is-playing').forEach(stopOilDemo);
 }
 
 async function toggleDemo(button) {
@@ -153,6 +184,9 @@ document.addEventListener('error', e => {
   const fallback = still?.parentElement.querySelector('[data-pose-fallback]');
   if (fallback) still.replaceChildren(fallback.content.cloneNode(true));
 }, true);
+document.addEventListener('animationend', e => {
+  if (e.target.matches('.oil-tracer')) stopOilDemo(e.target.closest('[data-oil-demo]'));
+});
 document.addEventListener('ended', e => {
   if (e.target.matches?.('[data-demo-src]')) resetDemo(e.target);
 }, true);
@@ -184,7 +218,7 @@ function practiceBody(p) {
   const directions = p.choices
     ? `<h4>Choose what fits today</h4><ul class="steps">${p.choices.map(([label, text]) => `<li><b>${esc(label)}</b><br>${esc(text)}</li>`).join('')}</ul>`
     : `<h4>How</h4><ol>${p.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`;
-  return figureHTML(p.id) + `<p>${esc(p.why)}</p>` +
+  return (p.id === 'abhyanga' ? oilMassageDemo() : figureHTML(p.id)) + `<p>${esc(p.why)}</p>` +
     (p.when && p.when !== '—' ? `<p class="small"><b>When:</b> ${esc(p.when)}</p>` : '') +
     (p.use ? `<p class="small"><b>What to use:</b> ${esc(p.use)}</p>` : '') +
     directions +
@@ -1046,6 +1080,24 @@ $('lbody').addEventListener('click', e => { const b = e.target.closest('[data-fv
 document.addEventListener('click', e => {
   const demo = e.target.closest('[data-demo]');
   if (demo) { toggleDemo(demo); return; }
+  const oilMove = e.target.closest('[data-oil-move]');
+  if (oilMove) {
+    const panel = oilMove.closest('[data-oil-demo]');
+    stopOilDemo(panel);
+    panel.querySelectorAll('[data-oil-move]').forEach(button => button.setAttribute('aria-pressed', String(button === oilMove)));
+    panel.querySelectorAll('[data-oil-frame]').forEach(frame => { frame.hidden = frame.dataset.oilFrame !== oilMove.dataset.oilMove; });
+    return;
+  }
+  const oilPlay = e.target.closest('[data-oil-play]');
+  if (oilPlay) {
+    const panel = oilPlay.closest('[data-oil-demo]');
+    if (panel.classList.contains('is-playing')) stopOilDemo(panel);
+    else if (!reduceMotion.matches) {
+      panel.classList.add('is-playing');
+      oilPlay.textContent = 'Stop movement';
+    }
+    return;
+  }
   const cook = e.target.closest('[data-cook]');
   if (cook) { openRecipe(cook.dataset.cook, 0); return; }
   const gentleSwap = e.target.closest('[data-gmeal-swap]');
