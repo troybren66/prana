@@ -95,10 +95,13 @@ const figureHTML = id => {
   const caption = photo ? photo.cap : (drawing.match(/aria-label="([^"]+)"/) || [])[1] || '';
   const image = (file, alt) => `<img src="img/poses/${file}.webp" alt="${esc(alt)}" width="960" height="540" loading="lazy" decoding="async">`;
   const still = photo?.frames ? `<div class="pose-pair">${photo.frames.map(([file, label, alt]) => `<div>${image(file, alt)}<span>${esc(label)}</span></div>`).join('')}</div>`
-    : photo ? image(photo.f, caption) : drawing;
+    : photo ? image(photo.f, photo.alt || caption) : drawing;
+  const visual = photo?.cue ? `<div class="pose-cue-frame">${still}
+    <span class="pose-cue" style="left:${photo.cue.x}%;top:${photo.cue.y}%" aria-hidden="true">${esc(photo.cue.text)} <b>→</b></span>
+  </div>` : still;
   return `<figure class="fig${photo ? ' photo' : ''}">
     ${demo ? `<video hidden muted playsinline preload="none" data-demo-src="video/${demo.f}.mp4" aria-label="${esc(demo.cap)}"></video>` : ''}
-    <div data-pose-still>${still}</div>
+    <div data-pose-still>${visual}</div>
     ${photo && drawing ? `<template data-pose-fallback>${drawing}</template>` : ''}
     <figcaption>${esc(caption)}
       ${demo ? `<p class="demo-control"><button type="button" class="mlink" data-demo>▶ ${esc(demo.label || 'Play demo')}</button><span data-demo-status role="status"></span></p>` : ''}

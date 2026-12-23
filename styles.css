@@ -358,6 +358,9 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 .fig.photo{padding:0;overflow:hidden;background:#fbf5ea;border:1px solid var(--line)}
 .fig.photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 .fig.photo figcaption{padding:6px 10px 8px;background:var(--bg)}
+.pose-cue-frame{position:relative}
+.pose-cue{position:absolute;display:inline-flex;align-items:center;gap:5px;transform:translate(-100%,-50%);padding:3px 7px;border:1px solid #997449;border-radius:999px;background:#fff4d6;color:#513318;font-size:clamp(11px,3vw,15px);font-weight:700;white-space:nowrap}
+.pose-cue b{font-size:1.25em;line-height:1}
 .pose-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 .pose-pair span{display:block;padding:4px;font-size:13px;font-weight:700}
 .fig video{display:block;width:100%;aspect-ratio:16/9;background:#fbf5ea}

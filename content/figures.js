@@ -21,7 +21,7 @@ window.PRANA = window.PRANA || {};
   F.sit = svg(seated(armsKnees), 'Sitting cross-legged with a tall spine, hands resting on the knees');
   F.slowbreath = svg(seated(armsKnees, `<path ${A} d="M118 30c8 0 8 8 16 8s8-8 16-8"/><path ${A} d="M118 40c8 0 8 8 16 8s8-8 16-8"/>`), 'Sitting tall, breathing slowly through the nose');
   F.onemin = F.slowbreath;
-  F.kapal = svg(seated(armsKnees, `<path ${A} d="M114 34h22M114 40l20 8M114 28l20-8"/>`), 'Sitting tall, short sharp breaths out through the nose');
+  F.kapal = svg(seated(armsKnees, `<path ${A} d="M79 85h13m-5-4 5 4-5 4m34-4h-13m5-4-5 4 5 4"/>`), 'Sit tall with hands on knees. The arrows show the belly drawing in on the short exhale.');
   F.nadi = svg(seated(`<path ${S} d="M70 106L78 80Q82 58 100 56Q114 58 124 66L108 40"/>`, `<circle cx="106" cy="38" r="4" fill="var(--tur)"/>`), 'Sitting tall, right hand raised to the nose to close one nostril at a time');
   F.bhramari = svg(seated(`<path ${S} d="M88 34L72 50Q84 58 100 56Q116 58 128 50L112 34"/>`, `<path ${A} d="M126 20c6 4 6 12 0 16M134 14c10 7 10 21 0 28"/>`), 'Sitting with fingers resting on the ears, humming softly');
   F.opposite = F.sit;
@@ -68,7 +68,11 @@ window.PRANA = window.PRANA || {};
   /* Illustrations in img/poses (made with an image tool, 960x540 WebP). Ids not listed here use the line drawing. */
   const sit = {f: 'sit', cap: 'Sit comfortably with a tall spine, shoulders relaxed, hands resting on the knees.'};
   PRANA.photos = {
-    sit, slowbreath: sit, onemin: sit, kapal: sit, reflect: sit, opposite: sit,
+    sit, slowbreath: sit, onemin: sit, reflect: sit, opposite: sit,
+    kapal: {f:'kapal',
+      cap:'Sit tall with both hands on your knees. The belly draws in as you exhale through your nose, then releases as the inhale comes on its own.',
+      alt:'Three-quarter side view of a person sitting upright with both hands on their knees. An inward arrow points toward the lower belly.',
+      cue:{x:55, y:64, text:'Belly draws in'}},
     nadi: {f: 'nadi', cap: 'Right thumb closes the right nostril; the ring finger closes the left. Switch sides with each breath.'},
     bhramari: {f: 'bhramari', cap: 'Index fingers rest gently on the ear flaps. Hum softly as you breathe out.'},
     vajrasana: {f: 'vajrasana', cap: 'Kneel and sit back on your heels, spine tall, hands on your thighs.'},
