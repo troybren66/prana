@@ -84,6 +84,11 @@ PRANA.practices = [
  timer:{phases:[['Feet, legs and hips: let them go heavy',90],['Belly, chest and back: soften',90],['Hands, arms and shoulders: release',60],['Jaw, eyes and forehead: relax',60],['Whole body at once. Just rest',300]],once:true}},
 
 /* ---------------- BREATH ---------------- */
+{id:'fullbreath',cat:'breath',gentle:true,name:'Full Yogic Breath',sk:'Dirgha pranayama',limb:'Pranayama',freq:'Optional',time:'A few breaths',when:'Whenever you can sit comfortably',
+ why:'This three-part breath helps you get familiar with how your belly, ribs, and upper chest move as you breathe.',
+ steps:['Sit comfortably and let your shoulders soften.','Breathe in gently through your nose. Feel your belly expand first, then your ribs, then your upper chest.','Breathe out easily through your nose. Let your upper chest, ribs, and belly settle in that order.','Repeat for a few comfortable breaths, then go back to breathing normally.'],
+ caution:['Keep the breath easy. Return to normal breathing if you feel strained or lightheaded.'],
+ src:'Kripalu, How to Do Three-Part Breath.'},
 {id:'onemin',cat:'breath',gentle:true,name:'One-minute breath',sk:'',limb:'Pranayama',freq:'Any time',time:'1 min',when:'Whenever everything feels like too much',
  why:'The smallest practice in Prana, for days when even three minutes feels like a lot. Six slow breaths take about a minute, and a long exhale tells your body it is safe to settle. It still counts.',
  steps:['Sit or lie however you are.','Breathe in through the nose for about 4 counts.','Breathe out slowly for about 6 counts.','Do this six times. That\'s it.'],
@@ -103,12 +108,20 @@ PRANA.practices = [
  caution:['Never force the breath. If your nose is blocked, try neti first, or skip it today.'],
  timer:{phases:[['In through the left',4],['Out through the right',6],['In through the right',4],['Out through the left',6]],minutes:5},
  src:'Hatha Yoga Pradipika 2.7–2.10.'},
-{id:'kapal',cat:'breath',name:'Skull-shining breath',sk:'Kapalabhati',limb:'Niyama · Saucha (shatkarma)',freq:'Most mornings',time:'3 min',when:'Morning, on an empty stomach',
- why:'One of the six classical cleansings. Short, forceful exhales through the nose clear the airways and warm and wake the body. Many people notice their head feels light and clear afterward.',
- steps:['Sit tall with your hands on your knees. Take a small breath in.','Snap the belly in to push a short burst of air out through the nose. Let the inhale happen on its own.','Start slowly, about one exhale per second, for 20–30 breaths.','Rest with normal breathing for 30 seconds. Do 3 rounds.'],
- caution:['Avoid it if you have high blood pressure, heart disease, epilepsy, a hernia, or recent abdominal surgery, or if you are pregnant.','Avoid it during heavy menstrual days and within 2–3 hours after eating.','Stop if you feel dizzy, and build up slowly.'],
- timer:{phases:[['Quick exhales through the nose',30],['Rest. Breathe normally',30]],minutes:3},
- src:'Hatha Yoga Pradipika 2.35.'},
+{id:'kapal',cat:'breath',name:'Skull-shining breath',sk:'Kapalabhati',limb:'Niyama · Saucha (shatkarma)',level:'Advanced',freq:'Optional',time:'1 round to start',when:'On an empty stomach. Allow 3–4 hours after a meal.',
+ why:'In this traditional cleansing breath, the belly powers a short exhale. The next inhale comes on its own as the belly releases.',
+ preparation:{foundation:'fullbreath',text:'First get comfortable with abdominal breathing in Full Yogic Breath. Learn Kapalabhati with a qualified teacher before practicing on your own.'},
+ steps:[
+  'Sit tall with both hands on your knees. Take a small, easy breath in through your nose.',
+  'Draw your navel briskly inward toward your spine to send a short, firm puff out through your nose. Keep your face, chest, and shoulders relaxed.',
+  'Release your belly right away and let air come in through your nose on its own. Repeat, counting each puff out as one repetition.',
+  'Start with one round of up to 20 exhales. About one exhale per second is a guide if it feels steady and easy. Slow down or stop sooner whenever you need to.',
+  'After your last exhale, let your breathing return to normal on its own. Rest for about one minute, or longer if you need it.'
+ ],
+ progression:'With a qualified teacher, experienced practitioners may build gradually toward 50–100 exhales per round and later try two or three rounds, with a minute or two of normal breathing between rounds. Let your teacher guide any increase in pace.',
+ caution:['Skip this practice if you are pregnant or have high blood pressure, heart disease, epilepsy, a hernia, or recent abdominal surgery.','Skip it during heavy menstrual days.','Stop right away if you feel dizzy, lightheaded, short of breath, or uncomfortable. Return to normal breathing.'],
+ timer:{label:'Start rest timer',hint:'Count the exhales at your own pace. Start this timer after your last exhale and breathe normally while you rest.',phases:[['Rest and let your breathing settle',60]],once:true},
+ src:'Hatha Yoga Pradipika 2.35. Ministry of Ayush, Common Yoga Protocol. Banyan Botanicals, Kapalabhati Pranayama.'},
 {id:'bhramari',gentle:true,cat:'breath',name:'Humming bee breath',sk:'Bhramari',limb:'Pranayama',freq:'Evenings',time:'3 min',when:'Wind-down, before bed',
  why:'A long, soft hum on the exhale stretches out the breath and quiets a busy mind. It is one of the gentlest breath practices.',
  steps:['Sit comfortably and close your eyes.','Breathe in through the nose.','With lips closed, hum softly like a bee for the whole exhale.','Optional: rest your index fingers on the cartilage flaps of your ears and press gently.'],
@@ -208,11 +221,11 @@ PRANA.practices = [
 ];
 
 /* Which practices can appear as "Today's purification" (safe for most beginners). */
-PRANA.dailyPurifications = ['neti','kapal','agnisar','nadi','oilpull','abhyanga','drybrush','eyes','earth','tidy','input','speech','sweat','opposite','gratitude','study'];
+PRANA.dailyPurifications = ['neti','agnisar','nadi','oilpull','abhyanga','drybrush','eyes','earth','tidy','input','speech','sweat','opposite','gratitude','study'];
 /* What Today can offer for each practice step when someone taps Swap. The wind-down list stays calming. */
 PRANA.practiceSlots = {
   purif: PRANA.dailyPurifications,
-  breath: ['slowbreath','onemin','release','nadi','bhramari','kapal'],
+  breath: ['slowbreath','onemin','release','nadi','bhramari'],
   twist: ['twist','catcow','windrelief'],
   wind: ['sit','trataka','bhramari','legsup','rest','slowbreath','release','gratitude']
 };

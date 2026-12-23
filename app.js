@@ -87,7 +87,12 @@ const durationText = t => {
   const minutes = Math.floor(seconds / 60);
   return [minutes && minutes + ' min', seconds % 60 && seconds % 60 + ' sec'].filter(Boolean).join(' ');
 };
-const startBtn = (id, k) => PR[id] && PR[id].timer ? `<button type="button" class="tbtn" data-t="${id}"${k ? ` data-k="${k}"` : ''}>▶ ${isPaced(PR[id].timer) ? 'Follow along' : 'Start timer'} · ${durationText(PR[id].timer)}</button>` : '';
+const startBtn = (id, k) => {
+  const timer = PR[id]?.timer;
+  if (!timer) return '';
+  const label = timer.label || (isPaced(timer) ? 'Follow along' : 'Start timer');
+  return `<button type="button" class="tbtn" data-t="${id}"${k ? ` data-k="${k}"` : ''}>▶ ${esc(label)} · ${durationText(timer)}</button>`;
+};
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const figureHTML = id => {
   const photo = P.photos?.[id], drawing = P.figures?.[id], demo = P.videos?.[id];
@@ -221,24 +226,31 @@ function practiceBody(p) {
   const directions = p.choices
     ? `<h4>Choose what fits today</h4><ul class="steps">${p.choices.map(([label, text]) => `<li><b>${esc(label)}</b><br>${esc(text)}</li>`).join('')}</ul>`
     : `<h4>How</h4><ol>${p.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`;
-  return (p.id === 'abhyanga' ? oilMassageDemo() : figureHTML(p.id)) + `<p>${esc(p.why)}</p>` +
-    (p.when && p.when !== '—' ? `<p class="small"><b>When:</b> ${esc(p.when)}</p>` : '') +
+  const when = p.when && p.when !== '—' ? `<p class="small"><b>When:</b> ${esc(p.when)}</p>` : '';
+  const caution = p.caution ? `<div class="caution"><b>Take care</b><ul>${p.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : '';
+  const preparation = p.preparation ? `<h4>Before you start</h4><p>${esc(p.preparation.text)}</p><p>${pracBtn(p.preparation.foundation, 'Learn Full Yogic Breath')}</p>${when}${caution}` : '';
+  const figure = p.id === 'abhyanga' ? oilMassageDemo() : figureHTML(p.id);
+  return preparation + figure + `<p>${esc(p.why)}</p>` + (p.preparation ? '' : when) +
     (p.use ? `<p class="small"><b>What to use:</b> ${esc(p.use)}</p>` : '') +
-    directions +
-    (p.caution ? `<div class="caution"><b>Take care</b><ul>${p.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : '') +
-    (p.timer ? `<div class="follow">${startBtn(p.id)}<p>${isPaced(p.timer) ? 'Tap <b>▶ Follow along</b> and follow the breath cue and phase countdown. A soft chime marks the end.' : 'Tap <b>▶ Start timer</b> and follow the words on screen. A soft chime marks the end.'}</p></div>` : '') +
+    directions + (p.preparation ? '' : caution) +
+    (p.timer ? `<div class="follow">${startBtn(p.id)}<p>${p.timer.hint ? esc(p.timer.hint) : isPaced(p.timer) ? 'Tap <b>▶ Follow along</b> and follow the breath cue and phase countdown. A soft chime marks the end.' : 'Tap <b>▶ Start timer</b> and follow the words on screen. A soft chime marks the end.'}</p></div>` : '') +
+    (p.progression ? `<h4>Building up with a teacher</h4><p>${esc(p.progression)}</p>` : '') +
     trapBox(P.trapLinks && P.trapLinks.practice[p.id]) +
-    (hiddenP().includes(p.id) ? `<p class="small">Not suggested on Today. <button type="button" class="mlink" data-unhide="${p.id}">Suggest it again</button></p>` : '') +
+    (hiddenSuggestions().includes(p.id) ? `<p class="small">Not suggested on Today. <button type="button" class="mlink" data-unhide="${p.id}">Suggest it again</button></p>` : '') +
     (p.src ? `<p class="src">Source: ${esc(p.src)}</p>` : '');
 }
 function practiceMeta(p) {
   return `<div class="meta"><span class="badge limb">${esc(p.limb)}</span>` +
+    (p.level ? `<span class="badge home">${esc(p.level)}</span>` : '') +
     `<span><b>${esc(p.freq)}</b></span>${p.time && p.time !== '—' ? `<span>${esc(p.time)}</span>` : ''}` + `</div>`;
 }
 function openPractice(id) {
   const p = PR[id]; if (!p) return;
-  $('sbody').innerHTML = `<button type="button" class="close" data-close>Close</button><h2 style="font-size:28px">${esc(p.name)}</h2>${p.sk ? `<div class="sk">${esc(p.sk)}</div>` : ''}${practiceMeta(p)}<div class="xb" style="padding:8px 0 0">${practiceBody(p)}</div>`;
-  $('sheet').showModal();
+  const sheet = $('sheet'), body = $('sbody');
+  body.innerHTML = `<button type="button" class="close" data-close>Close</button><h2 class="programmatic-focus" tabindex="-1" style="font-size:28px">${esc(p.name)}</h2>${p.sk ? `<div class="sk">${esc(p.sk)}</div>` : ''}${practiceMeta(p)}<div class="xb" style="padding:8px 0 0">${practiceBody(p)}</div>`;
+  body.scrollTop = 0;
+  if (sheet.open) body.querySelector('h2').focus({preventScroll:true});
+  else sheet.showModal();
 }
 
 /* ---------------- TODAY ---------------- */
@@ -249,6 +261,7 @@ $('prac').value = S.get('prac', '');
 /* Practice swaps on Today: each practice step has a pool (PRANA.practiceSlots). A swap lasts for today only;
    "Don't suggest it again" hides a practice from Today's rotation until the person brings it back. */
 const hiddenP = () => S.get('notforme', []);
+const hiddenSuggestions = () => hiddenP().filter(id => Object.values(P.practiceSlots).some(pool => pool.includes(id)));
 function rotatePick(list, start) {
   const hid = hiddenP();
   for (let i = 0; i < list.length; i++) { const id = list[(start + i) % list.length]; if (!hid.includes(id)) return id; }
@@ -1037,7 +1050,7 @@ function renderPractice() {
   const list = P.practices.filter(p => (pcat === 'all' || (pcat === 'gentle' ? p.gentle : p.cat === pcat)) && (!q || [p.name, p.sk, p.why, p.limb, p.when].join(' ').toLowerCase().includes(q)));
   let h = list.map(p => `<details class="x" id="p-${p.id}"><summary><h3>${esc(p.name)}</h3>${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}${practiceMeta(p)}</summary><div class="xb">${practiceBody(p)}</div></details>`).join('');
   if (pcat === 'gentle') h = `<p class="small">The gentlest practices, for days when energy or motivation is low. Each one takes a few minutes or less. Tip: on Today, tap <b>Low energy</b> for a whole gentle day.</p>` + h;
-  const hid = hiddenP().filter(id => PR[id]);
+  const hid = hiddenSuggestions().filter(id => PR[id]);
   const note = hid.length ? `<p class="small">Not suggested on Today: ${hid.map(id => `<button type="button" class="mlink" data-unhide="${id}">${esc(PR[id].name)}, suggest again</button>`).join(' · ')}</p>` : '';
   $('plist').innerHTML = note + (h || '<p class="small">No practice matches that search.</p>');
 }
