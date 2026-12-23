@@ -375,28 +375,27 @@ function renderToday() {
   watch = cands.length ? cands[dayOfYear() % cands.length] : null;
   const done = S.get('done-' + dayKey(), {});
   const featured = featuredMeal(it, done, {}, W);
+  const cutoff = todayMinute(W) - 45;
+  const next = it.find(x => !done[x.k] && x.m >= cutoff);
   let html = '', part = '';
   for (const x of it) {
     if (x.part !== part) { if (part) html += '</ul>'; part = x.part; html += `<div class="part"><h3>${PARTS[part][0]}</h3><span>${PARTS[part][1]}</span></div><ul class="tl">`; }
     const hasMealCard = x === featured;
     html += `<li class="${done[x.k] ? 'done' : ''}">
-      <time>${fmt(x.m)}</time><div><div class="t"><span class="k ${x.kind}">${x.kind === 'food' ? 'FOOD' : 'PRACTICE'}</span>${esc(x.t)}</div>${itemBody(x, pm, hasMealCard)}</div>
+      <time>${fmt(x.m)}</time><div><div class="t"><span class="k ${x.kind}">${x.kind === 'food' ? 'FOOD' : 'PRACTICE'}</span>${esc(x.t)}${x === next ? ' <span class="badge limb">Up next</span>' : ''}</div>${itemBody(x, pm, hasMealCard)}</div>
       <button type="button" class="tick" data-k="${x.k}" aria-pressed="${!!done[x.k]}" aria-label="Mark ${esc(x.t)} done">✓</button>
       ${hasMealCard ? featuredMealCard(x, false) : ''}
     </li>`;
   }
   $('tl').innerHTML = html + '</ul>';
-  const nowAdj = todayMinute(W);
-  const next = it.find(x => !done[x.k] && x.m >= nowAdj - 45);
-  let nh;
-  if (next) {
-    const what = next.meal ? mealBtn(next.meal) : next.pid ? pracBtn(next.pid) : `<span>${esc(next.d || '')}</span>`;
-    nh = `<small>Up next · ${fmt(next.m)}</small><b>${esc(next.t)}</b>${what}`;
-  } else if (it.some(x => !done[x.k])) nh = `<small>Later today</small><b>Pick up where you’d like</b><span>Today's steps are still available below.</span>`;
-  else nh = `<small>Day complete</small><b>Time to wind down</b>`;
-  if (plan.note && energy() !== 'low') nh += `<p class="small" style="color:var(--onleaf);opacity:.9">${esc(plan.note)}</p>`;
-  $('now').hidden = !nh;
-  $('now').innerHTML = nh;
+  const note = $('day-note');
+  note.hidden = !plan.note;
+  note.textContent = plan.note || '';
+  const status = $('day-status');
+  status.hidden = !!next;
+  status.textContent = next ? '' : it.some(x => !done[x.k])
+    ? "Today's steps are still available above."
+    : 'Day complete. Time to wind down.';
   renderEnergy();
   renderWeek();
 }
