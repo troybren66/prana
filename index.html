@@ -32,13 +32,14 @@
 <p class="lead">Your day from morning to evening. Tick each step off as you go. Anything in <span class="gold">gold</span> opens how to do it and why it helps. Don't want a meal? Tap <b>⇄ Swap meal</b> next to it.</p>
 <div class="card tip" id="howtip" hidden><b>Tip:</b> tap any gold name, like <button type="button" class="mlink" data-p="slowbreath">3-minute calming breath</button>, to see the steps, a picture and why it helps. Meals open their recipe. Breathing practices have a <b>▶ Follow along</b> button: just breathe with the circle.<br><button type="button" id="howtipok" style="margin-top:8px">Got it</button></div>
 <div class="card energy" id="energy"></div>
-<div class="card now" id="now" aria-live="polite"></div>
+<p class="card tip" id="day-note" hidden></p>
 <div class="set">
 <label for="wake">I wake up at<input type="time" id="wake" value="07:00"></label>
 <label for="prac">Yoga / meditation at (optional)<input type="time" id="prac"></label>
 <button id="noprac" type="button" hidden>Clear practice time</button>
 </div>
 <div id="tl"></div>
+<p id="day-status" class="small" role="status" hidden></p>
 <h3 style="margin-top:26px">This week's menu</h3>
 <p class="small">The same plan every week, and Monday is an optional light day. Tap a day, then <b>Swap</b> to change any meal.</p>
 <div class="week" id="week"></div>
