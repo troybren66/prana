@@ -175,6 +175,16 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden}
 .steps li{margin:6px 0}
 .install{background:var(--card);border-radius:14px;padding:12px 14px;margin:14px 0}
 .install>b:first-child{display:block;margin-bottom:4px}
+.guide-start{margin:12px 0 6px}
+.use-guide{display:grid;gap:7px;margin-top:12px}
+.use-guide-item{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.use-guide-item summary{cursor:pointer;min-height:48px;padding:9px 12px;color:var(--ink)}
+.use-guide-item summary::marker{color:var(--tur)}
+.use-guide-item summary small{display:inline-block;margin-left:6px;color:var(--mute);font-size:14px}
+.use-guide-item[open] summary{border-bottom:1px solid var(--line)}
+.use-guide-item .steps{margin:8px 12px 10px 5px}
+.use-guide-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 12px 5px;font-weight:700}
+.guide-install{margin-top:7px}
 #timer{max-width:100vw;max-height:100dvh;width:100vw;height:100dvh;border-radius:0;margin:0;background:var(--leaf);color:var(--onleaf)}
 #timer .tw{height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));text-align:center}
 .timer-top{text-align:left;margin-bottom:10px}
@@ -211,8 +221,62 @@ fieldset.styles input{width:20px;height:20px;min-height:0;margin-top:3px;accent-
 /* Energy check and gentle day */
 .energy{border:1px solid var(--line);background:var(--bg)}
 .energy .eh{font:400 22px Georgia,"Times New Roman",serif;display:block}
-.energy.quiet{padding:10px 16px}
-.energy.low{background:var(--turbg);border-color:transparent}
+.check-in-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.check-in-top button{flex:none}
+.check-in-greeting{font-weight:700;color:var(--tur);margin:0 0 4px;overflow-wrap:anywhere}
+.check-in-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.check-in-mood{margin:10px 0 0;font-size:14px;font-weight:700;color:var(--ok)}
+.check-in-actions{margin-top:8px}
+.check-in-map,.chakra-entry,.chakra-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700}
+.check-in-map{margin-top:4px}
+.chakra-entry{padding:8px 14px;margin:0 0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.chakra-view{max-width:550px;margin:auto}
+.chakra-back{margin:0 0 6px}
+.programmatic-focus:focus{outline:none}
+.chakra-figure{max-width:430px;margin:14px auto 0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#101b14;color:#e6eee4}
+.chakra-figure figcaption{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;padding:10px 15px;font-size:15px}
+.chakra-figure figcaption span:last-child{color:#9be3b5}
+.chakra-art{position:relative;overflow:hidden;isolation:isolate}
+.chakra-art img{display:block;width:100%;height:auto}
+.chakra-marker{
+ position:absolute;top:var(--position);left:50%;translate:-50% -50%;width:52px;height:min(6%,44px);
+ min-height:0;padding:0;border:0;border-radius:6px;background:transparent;display:grid;place-items:center
+}
+.chakra-marker:focus-visible{outline:2px solid #f0b43a;outline-offset:-2px}
+.chakra-marker>span{grid-area:1/1;width:clamp(12px,4.6vw,20px);aspect-ratio:1;border-radius:50%;pointer-events:none}
+.chakra-core{border:1px solid color-mix(in srgb,var(--center) 60%,transparent);background:color-mix(in srgb,var(--center) 15%,#142019)}
+.chakra-halo,.chakra-ring{opacity:0}
+.chakra-marker.lit .chakra-core{border-color:var(--center);background:radial-gradient(circle,#fff8eb 9%,var(--center) 65%);box-shadow:0 0 14px 3px var(--center)}
+.chakra-marker.lit .chakra-halo{background:radial-gradient(circle,var(--center),transparent 70%);opacity:.43;scale:4.8}
+.chakra-marker.new-light{z-index:1}
+.chakra-ring{border:1px solid var(--center)}
+@media (prefers-reduced-motion:no-preference){
+ .chakra-marker.new-light .chakra-core{animation:chakra-light 980ms cubic-bezier(.22,.61,.36,1) both}
+ .chakra-marker.new-light .chakra-halo{animation:chakra-halo 1.25s ease-out both}
+ .chakra-marker.new-light .chakra-ring{animation:chakra-ripple 1.25s ease-out both}
+}
+@keyframes chakra-light{0%{scale:.66;opacity:.55}30%{scale:1.2;opacity:1}100%{scale:1;opacity:1}}
+@keyframes chakra-halo{0%{scale:1;opacity:0}27%{scale:4;opacity:.75}100%{scale:4.8;opacity:.43}}
+@keyframes chakra-ripple{0%{scale:1;opacity:.76}100%{scale:7.5;opacity:0}}
+.chakra-post-sit{display:block;width:100%;max-width:430px;margin:12px auto 0}
+.chakra-practices{margin:24px 0 0}
+.chakra-list{overflow:hidden;border:1px solid var(--line);border-radius:16px}
+.chakra-list button{
+ display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:12px;
+ width:100%;min-height:58px;padding:8px 13px;border:0;border-radius:0;background:var(--card);text-align:left
+}
+.chakra-list button+button{border-top:1px solid var(--line)}
+.chakra-list button:focus-visible{outline-offset:-3px}
+.chakra-list small,.chakra-list strong{display:block}
+.chakra-list small,.chakra-state{color:var(--mute);font-size:14px}
+.chakra-state.lit{color:var(--ok)}
+.chakra-dot{display:inline-block;width:18px;height:18px;flex:none;border-radius:50%;border:1px solid var(--center);background:color-mix(in srgb,var(--center) 25%,var(--card))}
+.chakra-dot.lit{background:var(--center);box-shadow:0 0 10px color-mix(in srgb,var(--center) 45%,transparent)}
+.chakra-detail-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chakra-detail-top p{display:flex;align-items:center;gap:8px;color:var(--tur);font-weight:600}
+.chakra-description{margin:12px 0 20px;color:var(--mute)}
+.chakra-detail-action{width:100%;margin-top:12px}
+.chakra-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tiny{font-size:14px;color:var(--ok);margin-top:3px}
 .care{font-size:14px;margin-top:6px;padding:6px 10px;border-radius:10px;background:var(--turbg);color:var(--ink)}
 .care .mlink{font-size:14px}
