@@ -275,6 +275,7 @@ function itemBody(x, P_) {
   if (x.links) acts.push(...x.links.map(l => `<button type="button" class="how" data-p="${l}">ⓘ How &amp; why: ${esc(PR[l].name.toLowerCase())}</button>`));
   const tid = x.timer || x.pid;
   if (tid && PR[tid] && PR[tid].timer) acts.push(startBtn(tid, x.k));
+  if (x.meal && M[x.meal].steps.length >= 3) acts.push(`<button type="button" class="how" data-cook="${x.meal}" data-k="${x.k}">▶ Cook along</button>`);
   if (x.meal && energy() !== 'low') acts.push(`<button type="button" class="swap" data-swap="${todayName()}|${x.k}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap meal</button>`);
   if (watch && watch.k === x.k && energy() !== 'low') acts.push(`<button type="button" class="how watch" data-trap="${watch.id}">💡 Watch-out</button>`);
   if (x.slot) acts.push(`<button type="button" class="swap" data-pswap="${x.slot}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap</button>`);
@@ -304,6 +305,42 @@ function pastNotes() {
 }
 
 const PARTS = {m:['Morning','Light food, clear body'], d:['Midday','Main meal, steady energy'], e:['Evening','Light and early, then wind down']};
+let lastNext = null, justTicked = null;
+/* The Up next card: one step, with its main actions in reach. */
+function upNext(next, after, it, done, plan) {
+  const nd = it.filter(x => done[x.k]).length;
+  const prog = `<div class="uprog"><span class="ubar" aria-hidden="true"><i style="width:${Math.round(nd / it.length * 100)}%"></i></span><span>${nd} of ${it.length} done today</span></div>`;
+  if (!next) return `<small class="ulabel">Day complete</small><h3 class="uname plain">Rest now. The kitchen is closed.</h3><p class="umeta">Every step you took today counts. Your steps are folded below.</p>${prog}`;
+  let label = esc(next.t), name = `<h3 class="uname plain">${esc(next.t)}</h3>`, meta = '', acts = [];
+  if (next.meal) {
+    const m = M[next.meal];
+    label = esc(next.t.replace(/\s*\(.*\)\s*/, ''));
+    name = `<h3 class="uname"><button type="button" class="mlink" data-open="${next.meal}">${esc(m.name.replace(/\s*\(.*\)\s*/, ''))}</button></h3>`;
+    meta = `${timeText(m)}${next.meal !== basePlan(todayName())[next.k] ? ' · <span class="badge">swapped</span>' : ''}`;
+    acts.push(`<button type="button" class="primary" data-cook="${next.meal}" data-k="${next.k}">${m.steps.length >= 3 ? 'Start cooking' : 'Show me how'}</button>`);
+    acts.push(`<button type="button" class="swap" data-swap="${todayName()}|${next.k}" aria-label="Swap ${esc(label.toLowerCase())}">⇄ Swap meal</button>`);
+  } else if (next.pid) {
+    const p = PR[next.pid];
+    name = `<h3 class="uname">${pracBtn(next.pid)}</h3>`;
+    meta = esc(p.why.split('. ')[0].replace(/\.$/, '')) + '.';
+    if (p.timer) acts.push(startBtn(next.pid, next.k));
+    acts.push(`<button type="button" class="how" data-p="${next.pid}">ⓘ How &amp; why</button>`);
+    if (next.slot) acts.push(`<button type="button" class="swap" data-pswap="${next.slot}" aria-label="Swap ${esc(next.t.toLowerCase())}">⇄ Swap</button>`);
+  } else {
+    label = 'Next step';
+    meta = esc(next.d || (next.reflect ? 'Where did I feel clear and light today? Where heavy or rushed?' : ''));
+    if (next.timer) acts.push(startBtn(next.timer, next.k));
+    if (next.links) acts.push(...next.links.map(l => `<button type="button" class="how" data-p="${l}">ⓘ ${esc(PR[l].name)}</button>`));
+    if (next.reflect) acts.push(`<button type="button" class="primary" data-goto="${next.k}">Write tonight's line</button>`);
+  }
+  if (next.extra) meta += ` ${esc(next.extra)}`;
+  return `<small class="ulabel">${label} · Up next · ${fmt(next.m)}</small>${name}${meta ? `<p class="umeta">${meta}</p>` : ''}
+    ${careLine(next.timer || next.pid)}
+    ${acts.length ? `<div class="uacts">${acts.join('')}</div>` : ''}
+    ${after ? `<p class="uthen">Then, around ${fmt(after.m)}: ${esc(after.t)}</p>` : ''}
+    ${plan.note ? `<p class="uthen">${esc(plan.note)}</p>` : ''}
+    <div class="ufoot">${prog}<button type="button" class="udone" data-udone="${next.k}" aria-label="Mark ${esc(next.t)} done">✓ Done</button></div>`;
+}
 function renderToday() {
   const low = energy() === 'low';
   $('todayGentle').hidden = !low; $('todayFull').hidden = low;
@@ -314,25 +351,40 @@ function renderToday() {
   const cands = it.map(x => ({k: x.k, id: stepTrap(x)})).filter(c => c.id && TRAP[c.id]);
   watch = cands.length ? cands[dayOfYear() % cands.length] : null;
   const done = S.get('done-' + dayKey(), {});
-  let html = '', part = '';
-  for (const x of it) {
-    if (x.part !== part) { if (part) html += '</ul>'; part = x.part; html += `<div class="part"><h3>${PARTS[part][0]}</h3><span>${PARTS[part][1]}</span></div><ul class="tl">`; }
-    html += `<li class="${done[x.k] ? 'done' : ''}"><time>${fmt(x.m)}</time><div><div class="t"><span class="k ${x.kind}">${x.kind === 'food' ? 'FOOD' : 'PRACTICE'}</span>${esc(x.t)}</div>${itemBody(x, pm)}</div><button type="button" class="tick" data-k="${x.k}" aria-pressed="${!!done[x.k]}" aria-label="Mark ${esc(x.t)} done">✓</button></li>`;
-  }
-  $('tl').innerHTML = html + '</ul>';
   const d = new Date(), now = d.getHours() * 60 + d.getMinutes();
   const nowAdj = now < W - 120 ? now + 1440 : now;
-  const next = it.find(x => !done[x.k] && x.m >= nowAdj - 45);
-  let nh;
-  if (next) {
-    const what = next.meal ? mealBtn(next.meal) : next.pid ? pracBtn(next.pid) : `<span>${esc(next.d || '')}</span>`;
-    nh = `<small>Up next · ${fmt(next.m)}</small><b>${esc(next.t)}</b>${what}`;
-  } else nh = `<small>Day complete</small><b>Rest. The kitchen is closed.</b><span>Tomorrow's plan is ready below.</span>`;
-  if (plan.note && energy() !== 'low') nh += `<p class="small" style="color:var(--onleaf);opacity:.9">${esc(plan.note)}</p>`;
-  $('now').innerHTML = nh;
+  // The step whose time has most recently come (within 45 minutes), else the next one coming up.
+  let ni = -1;
+  it.forEach((x, i) => { if (!done[x.k] && x.m <= nowAdj && x.m >= nowAdj - 45) ni = i; });
+  if (ni < 0) ni = it.findIndex(x => !done[x.k] && x.m > nowAdj);
+  const next = it[ni], cut = ni < 0 ? it.length : ni;
+  const row = x => `<li id="s-${x.k}" class="${done[x.k] ? 'done' : ''}${x === next ? ' isnext' : ''}${justTicked === x.k ? ' pop' : ''}"><time>${fmt(x.m)}</time><div><div class="t"><span class="k ${x.kind}">${x.kind === 'food' ? 'FOOD' : 'PRACTICE'}</span>${esc(x.t)}</div>${itemBody(x, pm)}</div><button type="button" class="tick" data-k="${x.k}" aria-pressed="${!!done[x.k]}" aria-label="Mark ${esc(x.t)} done">✓</button></li>`;
+  let html = '';
+  const early = it.slice(0, cut);
+  if (early.length) html += `<details class="earlier"><summary>${next ? 'Earlier today' : 'Today\'s steps'} · ${early.filter(x => done[x.k]).length} of ${early.length} done</summary><ul class="tl">${early.map(row).join('')}</ul></details>`;
+  let part = '';
+  for (const x of it.slice(cut)) {
+    if (x.part !== part) { if (part) html += '</ul></section>'; part = x.part; html += `<section class="pbox p-${part}${part === next.part ? ' cur' : ''}"><div class="part"><h3>${PARTS[part][0]}</h3><span>${PARTS[part][1]}</span></div><ul class="tl">`; }
+    html += row(x);
+  }
+  if (part) html += '</ul></section>';
+  $('tl').innerHTML = html;
+  justTicked = null;
+  const card = $('now');
+  card.className = `card now upnext tone-${next ? next.part : 'e'}`;
+  card.innerHTML = upNext(next, next && it.slice(ni + 1).find(x => !done[x.k]), it, done, plan);
+  const nk = next ? next.k : '';
+  if (lastNext !== null && lastNext !== nk && !reduceMotion.matches) { void card.offsetWidth; card.classList.add('enter'); }
+  lastNext = nk;
   renderEnergy();
   renderWeek();
 }
+$('now').addEventListener('click', e => {
+  const u = e.target.closest('[data-udone]');
+  if (u) { const k = u.dataset.udone; markDone(k, true); justTicked = k; renderToday(); celebrate(tagFor(itemByKey(k))); return; }
+  const g = e.target.closest('[data-goto]');
+  if (g) { const el = $('s-' + g.dataset.goto); if (el) { el.closest('details')?.setAttribute('open', ''); el.scrollIntoView({block: 'center', behavior: reduceMotion.matches ? 'auto' : 'smooth'}); el.querySelector('textarea')?.focus({preventScroll: true}); } }
+});
 function renderEnergy() {
   const e = energy(), card = $('energy');
   card.className = 'card energy' + (e === 'steady' ? ' quiet' : '');
@@ -369,10 +421,18 @@ function renderGentle() {
   } else {
     h += `<div class="gnow"><small>That's everything for today</small><h3>${n ? 'Well done. Rest now.' : 'Rest now. Tomorrow is a new day.'}</h3><p>Taking care of yourself on a low day is real practice.</p></div>`;
   }
-  h += `<h3 class="glist-h">Your gentle day</h3><ol class="glist">${it.map(x => `<li class="${done[x.k] ? 'done' : skip[x.k] ? 'skipped' : ''}">
+  const meal = it.find(x => x.meal && !done[x.k] && !skip[x.k] && x !== next);
+  const prac = it.find(x => !x.meal && x !== next && !done[x.k] && !skip[x.k] && PR[x.pid || x.timer] && PR[x.pid || x.timer].timer);
+  if (meal || prac) {
+    h += `<div class="gtiles">`;
+    if (meal) { const m = M[meal.meal]; h += `<div class="gtile"><small>Your easy meal · around ${fmt(meal.m)}</small><b>${mealBtn(meal.meal)}</b><span class="small">${timeText(m)}</span><div class="row"><button type="button" class="primary" data-cook="${meal.meal}" data-k="${meal.k}">${m.steps.length >= 3 ? 'Start cooking' : 'Show me how'}</button></div></div>`; }
+    if (prac) { const id = prac.pid || prac.timer; h += `<div class="gtile"><small>If you feel like it</small><b>${pracBtn(id)}</b><span class="small">${esc(prac.tiny || '')}</span>${careLine(id)}<div class="row">${startBtn(id, prac.k)}</div></div>`; }
+    h += `</div>`;
+  }
+  h += `<details class="gall"><summary>See all ${it.length} small steps</summary><ol class="glist">${it.map(x => `<li class="${done[x.k] ? 'done' : skip[x.k] ? 'skipped' : ''}">
       <button type="button" class="tick" data-gtoggle="${x.k}" aria-pressed="${!!done[x.k]}" aria-label="Mark ${esc(x.t)} done">✓</button>
-      <div><b>${esc(x.t)}</b> <span class="small">${fmt(x.m)}</span>${what(x) ? `<div>${x.meal ? mealBtn(x.meal) : pracBtn(x.pid)}</div>` : ''}${x.tiny ? `<div class="gtiny">${esc(x.tiny)}</div>` : ''}<div class="acts">${x.meal ? '' : howBtn(x)}${timerBtn(x)}${skip[x.k] && !done[x.k] ? `<button type="button" class="mlink" data-gunskip="${x.k}">Bring it back</button>` : ''}</div></div></li>`).join('')}</ol>
-    <p style="margin-top:20px"><button type="button" data-energy="steady">I feel better: show my full day</button></p>`;
+      <div><b>${esc(x.t)}</b> <span class="small">${fmt(x.m)}</span>${what(x) ? `<div>${x.meal ? mealBtn(x.meal) : pracBtn(x.pid)}</div>` : ''}${x.tiny ? `<div class="gtiny">${esc(x.tiny)}</div>` : ''}<div class="acts">${x.meal ? '' : howBtn(x)}${timerBtn(x)}${skip[x.k] && !done[x.k] ? `<button type="button" class="mlink" data-gunskip="${x.k}">Bring it back</button>` : ''}</div></div></li>`).join('')}</ol></details>
+    <p style="margin-top:24px"><button type="button" data-energy="steady">I feel better: show my full day</button></p>`;
   $('todayGentle').innerHTML = h;
 }
 $('energy').addEventListener('click', e => {
@@ -483,7 +543,7 @@ function markDone(k, val) {
 }
 $('tl').addEventListener('click', e => {
   const b = e.target.closest('.tick');
-  if (b) { markDone(b.dataset.k); renderToday(); if (S.get('done-' + dayKey(), {})[b.dataset.k]) celebrate(tagFor(itemByKey(b.dataset.k))); return; }
+  if (b) { markDone(b.dataset.k); justTicked = b.dataset.k; renderToday(); if (S.get('done-' + dayKey(), {})[b.dataset.k]) celebrate(tagFor(itemByKey(b.dataset.k))); return; }
 });
 let noteT;
 $('tl').addEventListener('input', e => {
@@ -506,7 +566,7 @@ const SLOTS = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Snack & evening'];
 const DIETS = [['gf', 'Gluten-free'], ['vg', 'Vegan-friendly']];
 let slot = 'All', diet = S.get('diet', []);
 function mealCard(m) {
-  return `<details class="x" id="m-${m.id}"><summary><h3>${esc(m.name)}</h3><div class="meta"><span class="badge ${m.style === 'home' ? 'home' : 'limb'}">${m.style === 'home' ? 'Home cooking' : 'Quick'}</span><span>${esc(m.slot)}</span><span><b>${m.min} min</b></span>${m.serves ? `<span>Serves <b>${m.serves}</b></span>` : ''}<span>Dishes: <b>${esc(m.dishes)}</b></span>${(m.diet || []).map(d => `<span class="badge">${d === 'gf' ? 'GF' : 'Vegan-friendly'}</span>`).join('')}</div><div class="por"><b>Portion:</b> ${esc(m.portion)}</div></summary><div class="xb"><h4>Buy</h4><ul>${m.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><h4>Make</h4><ol>${m.steps.map(i => `<li>${esc(i)}</li>`).join('')}</ol>${m.caution ? `<div class="caution"><b>Take care</b><ul>${m.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}<p class="tip"><b>Why:</b> ${esc(m.why)}</p>${trapBox(P.trapLinks && P.trapLinks.slot[m.slot])}${m.serves > 1 ? '<p class="small">Cooking for one? Halve it, or refrigerate the rest and eat it within a day or two.</p>' : ''}</div></details>`;
+  return `<details class="x" id="m-${m.id}"><summary><h3>${esc(m.name)}</h3><div class="meta"><span class="badge ${m.style === 'home' ? 'home' : 'limb'}">${m.style === 'home' ? 'Home cooking' : 'Quick'}</span><span>${esc(m.slot)}</span><span><b>${timeText(m)}</b></span>${m.serves ? `<span>Serves <b>${m.serves}</b></span>` : ''}<span>Dishes: <b>${esc(m.dishes)}</b></span>${(m.diet || []).map(d => `<span class="badge">${d === 'gf' ? 'GF' : 'Vegan-friendly'}</span>`).join('')}</div><div class="por"><b>Portion:</b> ${esc(m.portion)}</div></summary><div class="xb">${m.steps.length >= 2 ? `<button type="button" class="primary cookbtn" data-cook="${m.id}">▶ Cook along, one step at a time</button>` : ''}<h4>Buy</h4><ul>${m.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><h4>Make</h4><ol>${m.steps.map(i => `<li>${esc(i)}</li>`).join('')}</ol>${m.caution ? `<div class="caution"><b>Take care</b><ul>${m.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}<p class="tip"><b>Why:</b> ${esc(m.why)}</p>${trapBox(P.trapLinks && P.trapLinks.slot[m.slot])}${m.serves > 1 ? '<p class="small">Cooking for one? Halve it, or refrigerate the rest and eat it within a day or two.</p>' : ''}</div></details>`;
 }
 function renderMeals() {
   $('stylechips').innerHTML = STYLES.map(([k, l]) => `<button type="button" data-style="${k}" aria-pressed="${k === style}">${l}</button>`).join('');
@@ -918,6 +978,132 @@ document.addEventListener('visibilitychange', () => {
   keepScreenOn(T);
   cancelAnimationFrame(T.frame); tick();
 });
+
+/* ---------------- COOK ALONG ---------------- */
+/* One step per screen, large text, the amounts that step uses beside it, and a timer on any step that
+   names a time. Works with the sound off: every cue is also shown on screen. */
+const timeText = m => m.hands && m.hands < m.min ? `${m.min} min total · about ${m.hands} min hands-on` : `${m.min} min`;
+const COOK_STOP = new Set('cup cups tbsp tsp teaspoon tablespoon pinch small large medium big handful about and the for each few some little into with plus fresh frozen whole ground grated chopped plain cooked dry dried split yellow white extra cut sliced inch salted ripe organic store brand piece pieces bunch can cans warm hot cold soaked any per meal top drizzle splash optional mix minced finely thin thick roasted toasted'.split(' '));
+const stem = w => w.replace(/(ies)$/, 'y').replace(/(oes|ses|shes|ches)$/, m => m.slice(0, -2)).replace(/s$/, '');
+const words = s => (s.toLowerCase().match(/[a-z]{3,}/g) || []).filter(w => !COOK_STOP.has(w)).map(stem);
+const AMT = /[\d½¼¾⅓⅔⅛]/;
+function cookLines(m) {
+  // Use the shopping lines when they carry amounts; otherwise the portion line, which does.
+  const items = m.items.map(i => i.replace(/\s*\([^)]*\)/g, '').trim());
+  const withAmt = items.filter(i => AMT.test(i)).length;
+  const src = withAmt >= items.length / 2 ? items : (m.portion || '').split(/\s*·\s*/).filter(p => AMT.test(p));
+  return src.map(t => { const g = t.match(/^([A-Z][\w -]{1,20}):\s*/); return {t, label: g ? stem(g[1].toLowerCase()) : '', keys: words(t)}; });
+}
+const GROUPS = {vegetable: 'carrot pea bean broccoli zucchini cauliflower potato squash celery fennel cucumber', spice: 'turmeric cumin cinnamon cardamom coriander nutmeg clove ajwain fennel hing ginger', herb: 'parsley mint cilantro basil rosemary oregano', green: 'chard kale spinach'};
+const GROUPW = Object.fromEntries(Object.entries(GROUPS).map(([k, v]) => [k, new Set(v.split(' '))]));
+const COMMON = new Set('water salt ghee oil cumin turmeric lemon cilantro ginger hing pepper sugar honey milk seed juice leave'.split(' '));
+function cookPlan(m) {
+  const lines = cookLines(m), used = new Set();
+  return m.steps.map(s => {
+    const sw = new Set(words(s)), first = stem((s.toLowerCase().match(/^([a-z]+):/) || [])[1] || '');
+    for (const [g, set] of Object.entries(GROUPW)) if (sw.has(g)) set.forEach(w => sw.add(w));
+    const all = /\beverything\b/i.test(s) && !/until everything/i.test(s), need = [];
+    lines.forEach((l, i) => {
+      if (used.has(i)) return;
+      const keys = [...new Set(l.keys)], hits = keys.filter(k => sw.has(k));
+      const hit = all || (l.label && (l.label === first || sw.has(l.label))) || hits.some(k => !COMMON.has(k)) || (hits.length && hits.length >= keys.length / 2);
+      if (hit) { used.add(i); need.push(l.t); }
+    });
+    const timers = [], seen = new Set();
+    for (const r of s.matchAll(/(\d+)(?:\s*[–-]\s*(\d+))?\s*(minutes?|mins?|seconds?)\b/gi)) {
+      const a = +r[1], sec = /^s/i.test(r[3]), secs = sec ? a : a * 60;
+      if (!secs || secs > 3600 || seen.has(secs)) continue;
+      seen.add(secs);
+      const unit = sec ? ' sec' : ' min';
+      timers.push({secs, label: a + unit, btn: r[2] ? `⏱ Start timer · rings at ${a}${unit}, then check` : `⏱ Start ${a}${unit} timer`});
+    }
+    return {s, need, timers: timers.slice(0, 3)};
+  });
+}
+let C = null, CT = null, cookLock = null;
+function openCook(id, k) {
+  const m = M[id]; if (!m) return;
+  if ($('sheet').open) $('sheet').close();
+  C = {id, k, m, plan: cookPlan(m), step: 0, have: {}};
+  renderCook();
+  $('cook').showModal();
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
+  (async () => { try { if (navigator.wakeLock) cookLock = await navigator.wakeLock.request('screen'); } catch (e) {} })();
+}
+function cookTimerBar() {
+  if (!CT) return '';
+  const left = CT.done ? 0 : Math.max(0, CT.paused ? CT.left : (CT.endAt - Date.now()) / 1000);
+  return `<div class="ctimer${CT.done ? ' up' : ''}" role="timer"><span class="ct-t">${CT.done ? 'Time\'s up' : mmss(Math.ceil(left))}</span><span class="ct-l">${CT.done ? esc(CT.label) + ' timer finished' : esc(CT.label) + ' · from step ' + CT.step}</span>
+    ${CT.done ? '<button type="button" data-ct="clear">OK</button>' : `<button type="button" data-ct="pause">${CT.paused ? 'Resume' : 'Pause'}</button><button type="button" data-ct="clear" aria-label="Stop timer">Stop</button>`}</div>`;
+}
+function renderCook() {
+  const {m, plan, step} = C, n = plan.length;
+  let body;
+  if (step === 0) {
+    body = `<p class="cstep-k">Get ready</p><h2 class="cbig">${esc(m.name)}</h2>
+      <p class="cmeta">${timeText(m)}${m.serves ? ` · serves ${m.serves}` : ''} · ${esc(m.dishes)}</p>
+      <p class="cmeta"><b>Portion:</b> ${esc(m.portion)}</p>
+      <h3 class="cneed-h">Set these out</h3>
+      <ul class="cget">${m.items.map((it, i) => `<li><label><input type="checkbox" data-have="${i}"${C.have[i] ? ' checked' : ''}><span>${esc(it)}</span></label></li>`).join('')}</ul>`;
+  } else {
+    const p = plan[step - 1];
+    body = `<p class="cstep-k">Step ${step} of ${n}</p><p class="cbig">${esc(p.s)}</p>
+      ${p.need.length ? `<div class="cneed"><h3 class="cneed-h">For this step</h3><ul>${p.need.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${p.timers.length ? `<div class="ctbtns">${p.timers.map(t => `<button type="button" class="primary" data-cts="${t.secs}" data-ctl="${esc(t.label)}">${esc(t.btn)}</button>`).join('')}</div>` : ''}`;
+  }
+  const last = step === n;
+  $('cbody').innerHTML = `<div class="ctop"><button type="button" class="cx2" data-cclose aria-label="Close cook along">×</button>
+      <span class="cdots" aria-hidden="true">${Array.from({length: n + 1}, (_, i) => `<i class="${i === step ? 'on' : i < step ? 'past' : ''}"></i>`).join('')}</span><span class="cname">Cook along</span></div>
+    <div id="ctbar">${cookTimerBar()}</div>
+    <div class="cmain" aria-live="polite">${body}</div>
+    <div class="cnav">${step ? '<button type="button" data-cgo="-1">‹ Back</button>' : '<span></span>'}
+      ${last ? `<button type="button" class="primary" data-cfinish>✓ ${C.k ? 'Done, mark it eaten' : 'Done'}</button>` : `<button type="button" class="primary" data-cgo="1">${step ? 'Next step ›' : 'Start cooking ›'}</button>`}</div>`;
+}
+function cookGo(d) { if (!C) return; const n = C.plan.length; C.step = Math.max(0, Math.min(n, C.step + d)); renderCook(); $('cbody').querySelector('.cmain')?.scrollTo?.(0, 0); }
+function cookTick() {
+  if (!CT || CT.done || CT.paused) return;
+  if (Date.now() >= CT.endAt) {
+    CT.done = true;
+    chime(660); setTimeout(() => chime(528), 350); setTimeout(() => chime(660), 700);
+    if (navigator.vibrate) navigator.vibrate([80, 80, 80, 80, 160]);
+  }
+  const bar = $('ctbar'); if (bar) bar.innerHTML = cookTimerBar();
+  if (!CT.done) CT.raf = setTimeout(cookTick, 250);
+}
+function closeCook() {
+  clearTimeout(CT && CT.raf); CT = null; C = null;
+  cookLock?.release().catch(() => {}); cookLock = null;
+  if ($('cook').open) $('cook').close();
+}
+$('cook').addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('[data-cclose]')) { closeCook(); return; }
+  const g = t.closest('[data-cgo]'); if (g) { cookGo(+g.dataset.cgo); return; }
+  const s = t.closest('[data-cts]');
+  if (s) { clearTimeout(CT && CT.raf); CT = {label: s.dataset.ctl, endAt: Date.now() + s.dataset.cts * 1000, step: C.step}; chime(528); cookTick(); return; }
+  const c = t.closest('[data-ct]');
+  if (c && CT) {
+    if (c.dataset.ct === 'clear') { clearTimeout(CT.raf); CT = null; $('ctbar').innerHTML = ''; return; }
+    if (CT.paused) { CT.paused = false; CT.endAt = Date.now() + CT.left * 1000; cookTick(); }
+    else { CT.paused = true; CT.left = (CT.endAt - Date.now()) / 1000; clearTimeout(CT.raf); $('ctbar').innerHTML = cookTimerBar(); }
+    return;
+  }
+  if (t.closest('[data-cfinish]')) {
+    const k = C.k; closeCook();
+    if (k) { const was = S.get('done-' + dayKey(), {})[k]; markDone(k, true); renderToday(); if (!was) setTimeout(() => celebrate(tagFor(itemByKey(k))), 200); }
+  }
+});
+$('cook').addEventListener('change', e => { const h = e.target.closest('[data-have]'); if (h && C) C.have[h.dataset.have] = h.checked; });
+$('cook').addEventListener('cancel', e => { e.preventDefault(); closeCook(); });
+$('cook').addEventListener('keydown', e => { if (e.key === 'ArrowRight') cookGo(1); if (e.key === 'ArrowLeft') cookGo(-1); });
+let cx0 = null;
+$('cook').addEventListener('touchstart', e => { const t = e.touches[0]; cx0 = [t.clientX, t.clientY]; }, {passive: true});
+$('cook').addEventListener('touchend', e => {
+  if (!cx0 || e.target.closest('input,button,label')) { cx0 = null; return; }
+  const t = e.changedTouches[0], dx = t.clientX - cx0[0], dy = t.clientY - cx0[1]; cx0 = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) cookGo(dx < 0 ? 1 : -1);
+}, {passive: true});
+document.addEventListener('click', e => { const b = e.target.closest('[data-cook]'); if (b) openCook(b.dataset.cook, b.dataset.k); });
 
 /* ---------------- WELCOME & INSTALL ---------------- */
 let deferred = null;

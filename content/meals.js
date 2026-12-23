@@ -1,6 +1,6 @@
 /* Meals and the weekly menu.
    Each meal: id, style ('quick'), diet (gf = gluten-free, vg = vegan or easy vegan swap), slot, name,
-   min (minutes), dishes, portion, items (what to buy), steps, why. Fuller recipes live in meals-home.js.
+   min (total minutes), hands (hands-on minutes, only when much less than min), dishes, portion, items (what to buy), steps, why. Fuller recipes live in meals-home.js.
    Brands are suggestions available nationally; any clean-label equivalent works. */
 window.PRANA = window.PRANA || {};
 
@@ -31,7 +31,7 @@ PRANA.meals = [
  steps:['Warm the milk in a mug for 60 seconds.','Blend it with the pitted dates, almond butter and spices for 30 seconds.','Drink from the cup, then rinse it right away.'],
  why:'Warm, sweet and steadying. Ayurveda keeps banana and most fruit out of milk; dates are the traditional exception. Vent the blender lid with warm milk.'},
 
-{id:'l1',style:'quick',diet:['gf','vg'],slot:'Lunch',name:'One-pot kitchari (makes lunch + dinner)',min:35,dishes:'1 pot + 1 bowl',
+{id:'l1',style:'quick',diet:['gf','vg'],slot:'Lunch',name:'One-pot kitchari (makes lunch + dinner)',min:35,hands:10,dishes:'1 pot + 1 bowl',
  portion:'About 2 cups per meal, plus 1 tsp ghee on top',
  items:['½ cup split yellow moong dal (Indian grocery) or a rice-and-dal kitchari blend','½ cup white basmati rice (Lundberg, Royal, or Indian grocery)','2 tsp kitchari spice mix, or ½ tsp each cumin seed, turmeric, coriander, dry ginger + a pinch of hing','1 tbsp ghee + ½ tsp salt','2 cups frozen vegetables: broccoli, green beans, peas or spinach','Lemon and cilantro to finish'],
  steps:['Rinse the rice and dal in the pot: cover with water, swirl and pour off 3 times.','On medium heat (or Sauté on an Instant Pot), stir the ghee and spices for 1 minute.','Add 4½ cups water, the salt and the frozen vegetables. Pressure cook 12 minutes and release naturally for 10, or simmer covered on the stove for 30–35 minutes, stirring now and then.','Scoop half into your bowl and finish with lemon, cilantro and ghee.','Cool the rest and refrigerate it for tonight.'],
