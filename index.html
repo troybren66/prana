@@ -28,6 +28,7 @@
 <div id="todayGentle" hidden></div>
 <div id="todayFull">
 <h2>Today</h2>
+<p id="today-date" class="today-date"></p>
 <p class="lead">Your day from morning to evening. Tick each step off as you go. Anything in <span class="gold">gold</span> opens how to do it and why it helps. Don't want a meal? Tap <b>⇄ Swap meal</b> next to it.</p>
 <div class="card tip" id="howtip" hidden><b>Tip:</b> tap any gold name, like <button type="button" class="mlink" data-p="slowbreath">3-minute calming breath</button>, to see the steps, a picture and why it helps. Meals open their recipe. Breathing practices have a <b>▶ Follow along</b> button: just breathe with the circle.<br><button type="button" id="howtipok" style="margin-top:8px">Got it</button></div>
 <div class="card energy" id="energy"></div>
@@ -103,7 +104,7 @@
 <div class="cheer" id="cheer" role="status" aria-live="polite" hidden><button type="button" class="cx" id="cheerx" aria-label="Close">×</button><small id="cheerh"></small><p id="cheerq"></p><span id="cheerby"></span></div>
 <dialog id="welcome" aria-labelledby="wtitle"><div class="dlg" id="wbody"></div></dialog>
 <dialog id="sheet" aria-label="Practice"><div class="dlg" id="sbody"></div></dialog>
-<dialog id="cook-dialog" aria-labelledby="cook-title"><div class="dlg cook-body" id="cook-body"></div></dialog>
+<dialog id="cook-dialog" aria-labelledby="cook-title"><div class="cook-body" id="cook-body"></div></dialog>
 <dialog id="timer" aria-label="Practice timer"><div class="tw">
 <div><div class="timer-top"><button type="button" data-back-today>← Back to Today</button></div><h2 id="tname"></h2><div class="left" id="tleft"></div></div>
 <div class="stage"><div class="orb" id="orb"></div><div class="phase" id="tphase" aria-live="polite"></div><p class="thint" id="thint"></p></div>

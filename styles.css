@@ -311,23 +311,53 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 .gready{background:var(--card);border-radius:12px;padding:10px 12px;margin:12px auto 0;max-width:34ch;font-size:16px!important}
 
 /* The day's meal and its cooking guide use Prana's existing theme colors. */
-.featured-meal{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin:14px 0}
+.today-date{color:var(--mute);margin:0 0 10px}
+.featured-meal{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:14px 0}
 .meal-photo{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:270px;object-fit:cover}
-.xb .meal-photo,.cook-body .meal-photo{border-radius:12px;margin:10px 0 14px}
-.cook-body .meal-photo{max-height:180px}
+.featured-meal .meal-photo{aspect-ratio:2/1}
+.xb .meal-photo{border-radius:12px;margin:10px 0 14px}
 .featured-meal-copy{padding:16px}
-.featured-meal-slot{color:var(--tur);font-weight:700;font-size:14px;margin:0 0 4px}
-.featured-meal h3{font-size:clamp(25px,5vw,36px)}
-.featured-meal-actions{margin-top:12px}
-.featured-meal button.swap{min-height:44px}
+.featured-meal-slot,.cook-step-label{color:var(--tur);font-weight:700;font-size:15px;margin:0 0 4px}
+.featured-meal h3{font-size:clamp(26px,7vw,36px)}
+.featured-meal-summary,.cook-summary{color:var(--mute);margin:4px 0}
+.featured-meal-meta{margin:4px 0;font-weight:600}
+.featured-meal-actions,.cook-actions{display:flex;align-items:stretch;gap:8px}
+.featured-meal-actions{margin-top:10px}
+.featured-meal-actions button,.cook-actions button,.cook-time button{min-height:48px;border-radius:12px;line-height:1.25}
+.featured-meal-actions .primary,.cook-actions .primary{flex:1}
 .featured-meal .gtiny{margin-top:10px}
-.cook-body{max-height:min(85vh,85dvh);padding:20px}
-.cook-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
-.cook-body progress{width:100%;height:8px;accent-color:var(--leaf2);margin:12px 0}
-.cook-step{font-size:21px;line-height:1.5;margin-bottom:16px}
-.cook-time{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-#cook-countdown{font-size:22px;font-variant-numeric:tabular-nums}
-.cook-actions{margin-top:18px}
+
+#cook-dialog{height:min(844px,calc(100dvh - 32px));max-height:none;overflow:hidden}
+.cook-body{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.cook-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:calc(8px + env(safe-area-inset-top)) 20px 8px;border-bottom:1px solid var(--line)}
+.cook-top button{border:0;background:transparent;padding:4px 8px;color:var(--tur);text-align:left;min-height:48px}
+.cook-top span,.cook-context{color:var(--mute);font-weight:600}
+.cook-content{padding:20px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.cook-content h2{font-size:clamp(28px,8.5vw,34px);margin:0 0 4px}
+.cook-content h3{font-size:23px;margin:12px 0 4px}
+.cook-content .meal-photo{aspect-ratio:2/1;border-radius:16px;margin-bottom:14px}
+.cook-content ul,.cook-content ol{margin:4px 0 12px;padding-left:20px}
+.cook-content li + li{margin-top:3px}
+.recipe-metrics{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.recipe-metrics div{display:flex;flex:1 1 100px;flex-direction:column-reverse;line-height:1.25;gap:2px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.recipe-metrics dt{color:var(--mute);font-size:14px}
+.recipe-metrics dd{margin:0;font-size:18px;font-weight:700}
+.recipe-directions{border-top:1px solid var(--line);padding-top:8px;margin-top:14px}
+.recipe-directions summary{min-height:44px;padding:8px 0;color:var(--tur);font-weight:600;cursor:pointer}
+.cook-actions{padding:16px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.cook-context{margin:0 0 4px}
+.cook-progress{display:flex;gap:5px;margin:4px 0 20px}
+.cook-progress span{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.cook-progress .active{background:var(--tur)}
+.cook-step{font-size:20px;line-height:1.35;margin:10px 0 18px}
+.cook-time,.cook-prep{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px;margin-top:16px}
+.cook-time{display:grid;gap:8px}
+.cook-time p,.cook-prep b{color:var(--tur);font-size:15px;font-weight:700;margin:0}
+.cook-time [role=status]:empty{display:none}
+#cook-countdown{font:400 36px/1.2 Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums}
+@media (max-width:600px){
+ #cook-dialog{width:100%;max-width:none;height:100dvh;inset:0;margin:0;border-radius:0}
+}
 @media (min-width:650px){
  .featured-meal.has-photo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
  .featured-meal.has-photo .meal-photo{height:100%;max-height:none;min-height:180px}

@@ -31,7 +31,9 @@ PRANA.meals = [
  steps:['Warm the milk in a mug for 60 seconds.','Blend it with the pitted dates, almond butter and spices for 30 seconds.','Drink from the cup, then rinse it right away.'],
  why:'Warm, sweet and steadying. Ayurveda keeps banana and most fruit out of milk; dates are the traditional exception. Vent the blender lid with warm milk.'},
 
-{id:'l1',style:'quick',diet:['gf','vg'],slot:'Lunch',name:'One-pot kitchari (makes lunch + dinner)',min:35,handsOn:10,photo:'kitchari',stepTimers:{1:60},dishes:'1 pot + 1 bowl',
+{id:'l1',style:'quick',diet:['gf','vg'],slot:'Lunch',name:'One-pot kitchari (makes lunch + dinner)',shortName:'One-pot kitchari',summary:'Makes lunch + dinner',min:35,handsOn:10,photo:'kitchari',stepTimers:{1:60},dishes:'1 pot + 1 bowl',
+ stepTitles:['Rinse the rice and dal','Warm the spices','Cook the kitchari','Serve lunch','Save the rest for dinner'],
+ stepIngredients:{0:'½ cup basmati rice · ½ cup split yellow moong dal'},
  portion:'About 2 cups per meal, plus 1 tsp ghee on top',
  items:['4½ cups water','½ cup split yellow moong dal (Indian grocery) or a rice-and-dal kitchari blend','½ cup white basmati rice (Lundberg, Royal, or Indian grocery)','2 tsp kitchari spice mix, or ½ tsp each cumin seed, turmeric, coriander, dry ginger + a pinch of hing','1 tbsp ghee + ½ tsp salt','2 cups frozen vegetables: broccoli, green beans, peas or spinach','Lemon and cilantro to finish'],
  steps:['Rinse ½ cup rice and ½ cup split yellow moong dal: cover with water, swirl and pour off 3 times.','Set the rinsed rice and dal aside. On medium heat (or Sauté on an Instant Pot), stir 1 tbsp ghee and 2 tsp spice mix for 1 minute.','Add the rinsed rice and dal, 4½ cups water, ½ tsp salt and 2 cups frozen vegetables. Pressure cook 12 minutes and release naturally for 10, or simmer covered on the stove for 30–35 minutes, stirring now and then.','Scoop half into your bowl and finish with lemon, cilantro and ghee.','Cool the rest and refrigerate it for tonight.'],
@@ -73,6 +75,7 @@ PRANA.meals = [
  steps:['Microwave the sweet potato in your bowl for 6–8 minutes.','Pile the spinach on top and microwave 1 minute to wilt it.','Add ghee, salt and cinnamon, plus lentils if you\'re hungry.'],
  why:'Comforting and easy to digest, so sleep comes easily after it.'},
 {id:'d4',style:'quick',diet:['gf','vg'],slot:'Dinner',name:'Lentil-spinach mug soup',min:5,photo:'lentil-spinach',stepTimers:{1:60},dishes:'1 big mug',
+ stepTitles:['Fill the mug','Heat the soup','Season and serve'],
  portion:'¾ cup lentils · 1 cup water · 1 handful spinach · 1 tsp ghee',
  items:['¾ cup cooked lentils','1 handful frozen spinach','1 tsp kitchari spice mix, or cumin and turmeric','1 cup water','1 tsp ghee, salt and lemon'],
  steps:['Put ¾ cup cooked lentils, a handful of spinach and 1 tsp spice in a large microwave-safe mug.','Pour over 1 cup boiling water and microwave for 1–2 minutes.','Add 1 tsp ghee, salt and lemon.'],

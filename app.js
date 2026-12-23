@@ -339,6 +339,8 @@ function featuredMeal(items, done, skip, wake) {
   return meals.find(x => x.m >= now - 45) || meals[meals.length - 1];
 }
 
+const mealTitle = meal => meal.shortName || meal.name;
+const todayDate = new Intl.DateTimeFormat('en', {weekday:'long', month:'long', day:'numeric'});
 const cookBtn = id => M[id].stepTimers ? `<button type="button" class="primary" data-cook="${id}">Start cooking</button>` : '';
 
 function mealPhoto(meal) {
@@ -348,21 +350,22 @@ function mealPhoto(meal) {
 function featuredMealCard(item, gentle, extra = '') {
   const meal = M[item.meal];
   const meta = [`${meal.min} min total`, meal.handsOn && `about ${meal.handsOn} min hands-on`, meal.serves && `serves ${meal.serves}`].filter(Boolean).join(' · ');
-  const actions = cookBtn(meal.id) || `<button type="button" class="primary" data-open="${meal.id}">View recipe</button>`;
   const swap = gentle ? `data-gmeal-swap="${item.k}"` : `data-swap="${todayName()}|${item.k}"`;
   return `<article class="featured-meal${meal.photo ? ' has-photo' : ''}">
     ${mealPhoto(meal)}
     <div class="featured-meal-copy">
       <p class="featured-meal-slot">${esc(SLOTKEY[item.k])} · ${fmt(item.m)}</p>
-      <h3>${esc(meal.name)}</h3>
-      <p class="small">${esc(meta)}</p>
-      <div class="row featured-meal-actions">${actions}<button type="button" class="swap" ${swap}>Swap meal</button></div>
+      <h3>${esc(mealTitle(meal))}</h3>
+      ${meal.summary ? `<p class="featured-meal-summary">${esc(meal.summary)}</p>` : ''}
+      <p class="featured-meal-meta">${esc(meta)}</p>
+      <div class="featured-meal-actions"><button type="button" class="primary" data-open="${meal.id}">View recipe →</button><button type="button" ${swap}>Swap meal</button></div>
       ${extra}
     </div></article>`;
 }
 
 function renderToday() {
   const low = energy() === 'low';
+  $('today-date').textContent = todayDate.format(logicalNow());
   $('todayGentle').hidden = !low; $('todayFull').hidden = low;
   document.body.classList.toggle('gentle-mode', low);
   if (low) { renderGentle(); return; }
@@ -596,8 +599,12 @@ $('howtipok').addEventListener('click', () => { S.set('tip-how', true); $('howti
 const SLOTS = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Snack & evening'];
 const DIETS = [['gf', 'Gluten-free'], ['vg', 'Vegan-friendly']];
 let slot = 'All', diet = S.get('diet', []);
+const mealList = (items, tag) => `<${tag}>${items.map(item => `<li>${esc(item)}</li>`).join('')}</${tag}>`;
+const mealCaution = meal => meal.caution ? `<div class="caution"><b>Take care</b>${mealList(meal.caution, 'ul')}</div>` : '';
+const mealNotes = meal => `<p class="tip"><b>Why:</b> ${esc(meal.why)}</p>${trapBox(P.trapLinks?.slot[meal.slot])}${meal.serves > 1 ? '<p class="small">Cooking for one? Halve it, or refrigerate the rest and eat it within a day or two.</p>' : ''}`;
+
 function mealCard(m) {
-  return `<details class="x" id="m-${m.id}"><summary><h3>${esc(m.name)}</h3><div class="meta"><span class="badge ${m.style === 'home' ? 'home' : 'limb'}">${m.style === 'home' ? 'Home cooking' : 'Quick'}</span><span>${esc(m.slot)}</span><span><b>${m.min} min</b></span>${m.serves ? `<span>Serves <b>${m.serves}</b></span>` : ''}<span>Dishes: <b>${esc(m.dishes)}</b></span>${(m.diet || []).map(d => `<span class="badge">${d === 'gf' ? 'GF' : 'Vegan-friendly'}</span>`).join('')}</div><div class="por"><b>Portion:</b> ${esc(m.portion)}</div></summary><div class="xb">${mealPhoto(m)}${cookBtn(m.id)}<h4>Buy</h4><ul>${m.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><h4>Make</h4><ol>${m.steps.map(i => `<li>${esc(i)}</li>`).join('')}</ol>${m.caution ? `<div class="caution"><b>Take care</b><ul>${m.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}<p class="tip"><b>Why:</b> ${esc(m.why)}</p>${trapBox(P.trapLinks && P.trapLinks.slot[m.slot])}${m.serves > 1 ? '<p class="small">Cooking for one? Halve it, or refrigerate the rest and eat it within a day or two.</p>' : ''}</div></details>`;
+  return `<details class="x" id="m-${m.id}"><summary><h3>${esc(m.name)}</h3><div class="meta"><span class="badge ${m.style === 'home' ? 'home' : 'limb'}">${m.style === 'home' ? 'Home cooking' : 'Quick'}</span><span>${esc(m.slot)}</span><span><b>${m.min} min</b></span>${m.serves ? `<span>Serves <b>${m.serves}</b></span>` : ''}<span>Dishes: <b>${esc(m.dishes)}</b></span>${(m.diet || []).map(d => `<span class="badge">${d === 'gf' ? 'GF' : 'Vegan-friendly'}</span>`).join('')}</div><div class="por"><b>Portion:</b> ${esc(m.portion)}</div></summary><div class="xb">${mealPhoto(m)}<h4>Buy</h4>${mealList(m.items, 'ul')}${mealCaution(m)}${cookBtn(m.id)}<h4>Make</h4>${mealList(m.steps, 'ol')}${mealNotes(m)}</div></details>`;
 }
 function renderMeals() {
   $('stylechips').innerHTML = STYLES.map(([k, l]) => `<button type="button" data-style="${k}" aria-pressed="${k === style}">${l}</button>`).join('');
@@ -867,16 +874,11 @@ document.addEventListener('click', e => {
   const demo = e.target.closest('[data-demo]');
   if (demo) { toggleDemo(demo); return; }
   const cook = e.target.closest('[data-cook]');
-  if (cook) { openCook(cook.dataset.cook); return; }
+  if (cook) { openRecipe(cook.dataset.cook, 0); return; }
   const gentleSwap = e.target.closest('[data-gmeal-swap]');
   if (gentleSwap) { openGentleMealSwap(gentleSwap.dataset.gmealSwap); return; }
   const m = e.target.closest('[data-open]');
-  if (m) {
-    if ($('sheet').open) $('sheet').close();
-    slot = 'All'; if (diet.length) { diet = []; S.set('diet', diet); } renderMeals(); location.hash = 'meals'; show('meals');
-    const d = $('m-' + m.dataset.open); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({block: 'start'}), 30); }
-    return;
-  }
+  if (m) { openRecipe(m.dataset.open); return; }
   const tr = e.target.closest('[data-trap]'); if (tr) { openTrap(tr.dataset.trap); return; }
   if (e.target.closest('[data-alltraps]')) { $('sheet').close(); ltab = 'traps'; renderLearn(); location.hash = 'learn'; return; }
   const p = e.target.closest('[data-p]'); if (p) { openPractice(p.dataset.p); return; }
@@ -905,41 +907,74 @@ const cookBody = $('cook-body');
 let cooking = null;
 let cookClock = null;
 
-function openCook(id) {
+function openRecipe(id, step = -1) {
   const meal = M[id];
-  if (!meal?.stepTimers) return;
+  if (!meal) return;
+  if ($('sheet').open) $('sheet').close();
   stopCookClock();
-  cooking = {meal, step: -1};
+  const returnLabel = !$('v-today').hidden ? '← Today' : !$('v-meals').hidden ? '← Meals' : 'Close recipe';
+  cooking = {meal, step: meal.stepTimers ? step : -1, returnLabel};
   renderCook();
   if (!cookDialog.open) cookDialog.showModal();
-  $('cook-title').focus();
+  $('cook-title').focus({preventScroll: true});
+}
+
+function recipeOverview(meal) {
+  const metrics = [
+    [`${meal.min} min`, 'Total time'],
+    meal.handsOn && [`About ${meal.handsOn} min`, 'Hands-on'],
+    meal.serves && [meal.serves, 'Servings']
+  ].filter(Boolean);
+  return `${mealPhoto(meal)}<h2 id="cook-title" tabindex="-1">${esc(mealTitle(meal))}</h2>
+    ${meal.summary ? `<p class="cook-summary">${esc(meal.summary)}</p>` : ''}
+    <dl class="recipe-metrics">${metrics.map(([value, label]) => `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+    <h3>Ingredients</h3>${mealList(meal.items, 'ul')}${mealCaution(meal)}
+    <details class="recipe-directions"${meal.stepTimers ? '' : ' open'}>
+      <summary>Written directions</summary>
+      ${mealList(meal.steps, 'ol')}
+      <p><b>Portion:</b> ${esc(meal.portion)}</p>
+      <p><b>Dishes:</b> ${esc(meal.dishes)}</p>
+      ${mealNotes(meal)}
+    </details>`;
 }
 
 function renderCook() {
-  const {meal, step} = cooking;
+  const {meal, step, returnLabel} = cooking;
   const overview = step < 0;
   const finished = step === meal.steps.length;
-  const seconds = meal.stepTimers[step];
-  const label = overview ? 'Cook along' : finished ? 'Cook along complete' : `Step ${step + 1} of ${meal.steps.length}`;
-  const caution = meal.caution ? `<div class="caution"><b>Take care</b><ul>${meal.caution.map(line => `<li>${esc(line)}</li>`).join('')}</ul></div>` : '';
-  let body;
+  const seconds = meal.stepTimers?.[step];
+  const back = overview
+    ? `<button type="button" data-close>${esc(returnLabel)}</button>`
+    : '<button type="button" data-back-today>← Back to Today</button>';
+  let body, actions = '';
   if (overview) {
-    body = `${mealPhoto(meal)}<h3>Ingredients</h3><ul>${meal.items.map(item => `<li>${esc(item)}</li>`).join('')}</ul>${caution}`;
+    body = recipeOverview(meal);
+    if (meal.stepTimers) actions = '<button type="button" class="primary" data-cook-next>Start cooking →</button>';
   } else if (finished) {
-    body = '<p>Your recipe steps are complete.</p>';
+    body = `<p class="cook-context">${esc(mealTitle(meal))}</p><h2 id="cook-title" tabindex="-1">Cook Along complete</h2><p>Your recipe steps are complete.</p>`;
+    actions = '<button type="button" data-cook-back>← Previous</button><button type="button" class="primary" data-close>Done</button>';
   } else {
-    body = `<progress value="${step + 1}" max="${meal.steps.length}" aria-label="Recipe progress"></progress>
+    const label = `Step ${step + 1} of ${meal.steps.length}`;
+    const progress = meal.steps.map((_, i) => `<span${i <= step ? ' class="active"' : ''}></span>`).join('');
+    const timer = seconds ? `<div class="cook-time">
+      <p>Optional timer</p>
+      <span id="cook-countdown" role="timer">${mmss(seconds)}</span>
+      <button type="button" data-cook-time>Start ${seconds / 60}-minute timer</button>
+      <span class="small" id="cook-timer-status" role="status"></span>
+    </div>` : '';
+    body = `<p class="cook-context">${esc(mealTitle(meal))}</p>
+      <p class="cook-step-label" id="cook-step-label">${label}</p>
+      <div class="cook-progress" aria-hidden="true">${progress}</div>
+      <h2 id="cook-title" tabindex="-1" aria-describedby="cook-step-label">${esc(meal.stepTitles?.[step] || label)}</h2>
       <p class="cook-step">${esc(meal.steps[step])}</p>
-      ${seconds ? `<div class="cook-time"><button type="button" class="how" data-cook-time>Start ${seconds / 60}-minute timer</button><span id="cook-countdown" role="timer"></span><span class="small" id="cook-timer-status" role="status"></span></div>` : ''}`;
+      ${meal.stepIngredients?.[step] ? `<div class="cook-prep"><b>For this step</b><p>${esc(meal.stepIngredients[step])}</p></div>` : ''}
+      ${step === 0 ? mealCaution(meal) : ''}${timer}`;
+    actions = `<button type="button" data-cook-back>${step === 0 ? 'Recipe' : '← Previous'}</button>
+      <button type="button" class="primary" data-cook-next>${step === meal.steps.length - 1 ? 'Finish' : 'Next step →'}</button>`;
   }
-  cookBody.innerHTML = `<div class="cook-top"><button type="button" data-back-today>← Back to Today</button><button type="button" data-close>Close</button></div>
-    <p class="featured-meal-slot">${label}</p>
-    <h2 id="cook-title" tabindex="-1">${esc(meal.name)}</h2>${body}
-    <div class="row cook-actions">
-      ${finished ? '<button type="button" class="primary" data-close>Done</button>' : `<button type="button" class="primary" data-cook-next>${overview ? 'Begin recipe' : step === meal.steps.length - 1 ? 'Finish' : 'Next step'}</button>`}
-      ${step >= 0 ? '<button type="button" data-cook-back>Back</button>' : ''}
-    </div>`;
-  cookBody.scrollTop = 0;
+  cookBody.innerHTML = `<div class="cook-top">${back}<span>${overview ? 'Recipe' : 'Cook Along'}</span></div>
+    <div class="cook-content">${body}</div>
+    ${actions ? `<div class="cook-actions">${actions}</div>` : ''}`;
 }
 
 function stopCookClock() {
@@ -964,7 +999,7 @@ cookDialog.addEventListener('click', e => {
   if (timer) {
     if (cookClock) {
       stopCookClock();
-      $('cook-countdown').textContent = '';
+      $('cook-countdown').textContent = mmss(cooking.meal.stepTimers[cooking.step]);
       $('cook-timer-status').textContent = 'Timer stopped';
       timer.textContent = 'Restart timer';
       return;
@@ -987,10 +1022,10 @@ cookDialog.addEventListener('click', e => {
     stopCookClock();
     cooking.step += next ? 1 : -1;
     renderCook();
-    $('cook-title').focus();
+    $('cook-title').focus({preventScroll: true});
   }
 });
-cookDialog.addEventListener('close', stopCookClock);
+cookDialog.addEventListener('close', () => { if (!cookDialog.open) stopCookClock(); });
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && cookDialog.open) updateCookClock();
 });
