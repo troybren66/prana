@@ -324,13 +324,17 @@ function featuredMeal(items, done, skip, wake) {
 
 const cookBtn = id => M[id].stepTimers ? `<button type="button" class="primary" data-cook="${id}">Start cooking</button>` : '';
 
+function mealPhoto(meal) {
+  return meal.photo ? `<img class="meal-photo" src="img/meals/${esc(meal.photo)}.webp" width="850" height="480" alt="" loading="lazy" decoding="async">` : '';
+}
+
 function featuredMealCard(item, gentle, extra = '') {
   const meal = M[item.meal];
   const meta = [`${meal.min} min total`, meal.handsOn && `about ${meal.handsOn} min hands-on`, meal.serves && `serves ${meal.serves}`].filter(Boolean).join(' · ');
   const actions = cookBtn(meal.id) || `<button type="button" class="primary" data-open="${meal.id}">View recipe</button>`;
   const swap = gentle ? `data-gmeal-swap="${item.k}"` : `data-swap="${todayName()}|${item.k}"`;
   return `<article class="featured-meal${meal.photo ? ' has-photo' : ''}">
-    ${meal.photo ? `<img src="img/meals/${meal.photo}.webp" width="850" height="480" alt="" decoding="async">` : ''}
+    ${mealPhoto(meal)}
     <div class="featured-meal-copy">
       <p class="featured-meal-slot">${esc(SLOTKEY[item.k])} · ${fmt(item.m)}</p>
       <h3>${esc(meal.name)}</h3>
@@ -572,7 +576,7 @@ const SLOTS = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Snack & evening'];
 const DIETS = [['gf', 'Gluten-free'], ['vg', 'Vegan-friendly']];
 let slot = 'All', diet = S.get('diet', []);
 function mealCard(m) {
-  return `<details class="x" id="m-${m.id}"><summary><h3>${esc(m.name)}</h3><div class="meta"><span class="badge ${m.style === 'home' ? 'home' : 'limb'}">${m.style === 'home' ? 'Home cooking' : 'Quick'}</span><span>${esc(m.slot)}</span><span><b>${m.min} min</b></span>${m.serves ? `<span>Serves <b>${m.serves}</b></span>` : ''}<span>Dishes: <b>${esc(m.dishes)}</b></span>${(m.diet || []).map(d => `<span class="badge">${d === 'gf' ? 'GF' : 'Vegan-friendly'}</span>`).join('')}</div><div class="por"><b>Portion:</b> ${esc(m.portion)}</div></summary><div class="xb">${cookBtn(m.id)}<h4>Buy</h4><ul>${m.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><h4>Make</h4><ol>${m.steps.map(i => `<li>${esc(i)}</li>`).join('')}</ol>${m.caution ? `<div class="caution"><b>Take care</b><ul>${m.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}<p class="tip"><b>Why:</b> ${esc(m.why)}</p>${trapBox(P.trapLinks && P.trapLinks.slot[m.slot])}${m.serves > 1 ? '<p class="small">Cooking for one? Halve it, or refrigerate the rest and eat it within a day or two.</p>' : ''}</div></details>`;
+  return `<details class="x" id="m-${m.id}"><summary><h3>${esc(m.name)}</h3><div class="meta"><span class="badge ${m.style === 'home' ? 'home' : 'limb'}">${m.style === 'home' ? 'Home cooking' : 'Quick'}</span><span>${esc(m.slot)}</span><span><b>${m.min} min</b></span>${m.serves ? `<span>Serves <b>${m.serves}</b></span>` : ''}<span>Dishes: <b>${esc(m.dishes)}</b></span>${(m.diet || []).map(d => `<span class="badge">${d === 'gf' ? 'GF' : 'Vegan-friendly'}</span>`).join('')}</div><div class="por"><b>Portion:</b> ${esc(m.portion)}</div></summary><div class="xb">${mealPhoto(m)}${cookBtn(m.id)}<h4>Buy</h4><ul>${m.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><h4>Make</h4><ol>${m.steps.map(i => `<li>${esc(i)}</li>`).join('')}</ol>${m.caution ? `<div class="caution"><b>Take care</b><ul>${m.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}<p class="tip"><b>Why:</b> ${esc(m.why)}</p>${trapBox(P.trapLinks && P.trapLinks.slot[m.slot])}${m.serves > 1 ? '<p class="small">Cooking for one? Halve it, or refrigerate the rest and eat it within a day or two.</p>' : ''}</div></details>`;
 }
 function renderMeals() {
   $('stylechips').innerHTML = STYLES.map(([k, l]) => `<button type="button" data-style="${k}" aria-pressed="${k === style}">${l}</button>`).join('');
@@ -899,7 +903,7 @@ function renderCook() {
   const caution = meal.caution ? `<div class="caution"><b>Take care</b><ul>${meal.caution.map(line => `<li>${esc(line)}</li>`).join('')}</ul></div>` : '';
   let body;
   if (overview) {
-    body = `<h3>Ingredients</h3><ul>${meal.items.map(item => `<li>${esc(item)}</li>`).join('')}</ul>${caution}`;
+    body = `${mealPhoto(meal)}<h3>Ingredients</h3><ul>${meal.items.map(item => `<li>${esc(item)}</li>`).join('')}</ul>${caution}`;
   } else if (finished) {
     body = '<p>Your recipe steps are complete.</p>';
   } else {
