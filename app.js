@@ -268,6 +268,14 @@ function buildDay() {
 
 /* A timer can start straight from Today, so any practice with cautions shows the first one beside it. */
 const careLine = id => { const p = PR[id]; return p && p.timer && p.caution && p.caution.length ? `<div class="care"><b>Take care:</b> ${esc(p.caution[0])} <button type="button" class="mlink" data-p="${id}">All cautions</button></div>` : ''; };
+function guideButton(label, action, id) {
+  return `<button type="button" class="guide-button" data-${action}="${esc(id)}">
+    <span class="guide-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span>
+    <span>${esc(label)}</span>
+    <svg class="guide-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+  </button>`;
+}
+
 function itemBody(x, P_) {
   let h = '';
   if (x.meal) h += `${mealBtn(x.meal)}${x.meal !== basePlan(todayName())[x.k] ? ' <span class="badge">swapped</span>' : ''}<div class="d">${esc(M[x.meal].portion)}${x.extra ? '. ' + esc(x.extra) : ''}</div>`;
@@ -278,13 +286,19 @@ function itemBody(x, P_) {
   const tid0 = x.timer || x.pid;
   if (tid0) h += careLine(tid0);
   const acts = [];
-  if (x.links) acts.push(...x.links.map(l => `<button type="button" class="how" data-p="${l}">ⓘ How &amp; why: ${esc(PR[l].name.toLowerCase())}</button>`));
   const tid = x.timer || x.pid;
   if (tid && PR[tid] && PR[tid].timer) acts.push(startBtn(tid, x.k));
   if (x.meal && energy() !== 'low') acts.push(`<button type="button" class="swap" data-swap="${todayName()}|${x.k}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap meal</button>`);
-  if (watch && watch.k === x.k && energy() !== 'low') acts.push(`<button type="button" class="how watch" data-trap="${watch.id}">💡 Watch-out</button>`);
+  if (watch && watch.k === x.k && energy() !== 'low') acts.push(guideButton('Watch-out', 'trap', watch.id));
   if (x.slot) acts.push(`<button type="button" class="swap" data-pswap="${x.slot}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap</button>`);
   if (acts.length) h += `<div class="acts">${acts.join('')}</div>`;
+  if (x.links?.length) {
+    const links = x.links.map(id => guideButton(id === 'water' ? 'Warm water on waking' : PR[id].name, 'p', id));
+    h += `<div class="guidance" role="group" aria-label="How &amp; why">
+      <div class="guidance-label" aria-hidden="true">How &amp; why</div>
+      <div class="guidance-list">${links.join('')}</div>
+    </div>`;
+  }
   if (x.tiny) h += `<div class="tiny"><b>Smallest version:</b> ${esc(x.tiny)}</div>`;
   if (x.reflect) {
     const note = S.get('note-' + dayKey(), '');
@@ -399,7 +413,11 @@ function renderGentle() {
   const meal = featuredMeal(it, done, skip, W);
   const what = x => x.meal ? `${esc(M[x.meal].name)}` : x.pid ? esc(PR[x.pid].name) : '';
   const desc = x => x.meal ? esc(M[x.meal].portion) : x.pid ? esc(PR[x.pid].why.split('. ')[0].replace(/\.$/, '')) + '.' : esc(x.d || '');
-  const howBtn = x => x.meal ? `<button type="button" class="how" data-open="${x.meal}">ⓘ Recipe</button>` : (x.pid || (x.links && x.links[0])) ? `<button type="button" class="how" data-p="${x.pid || x.links[0]}">ⓘ How &amp; why</button>` : '';
+  const howBtn = x => {
+    if (x.meal) return guideButton('Recipe', 'open', x.meal);
+    const id = x.pid || x.links?.[0];
+    return id ? guideButton('How & why', 'p', id) : '';
+  };
   const timerBtn = x => { const t = x.pid || x.timer; return t && PR[t] && PR[t].timer ? startBtn(t, x.k) : ''; };
   const sun = `<svg viewBox="0 0 120 70" aria-hidden="true"><circle cx="60" cy="62" r="30" fill="#f6c766"/><circle cx="60" cy="62" r="22" fill="#fbe0a2"/><g stroke="#f0b43a" stroke-width="3" stroke-linecap="round"><path d="M60 18v-10M30 30l-7-7M90 30l7-7M18 56H8M102 56h10"/></g><path d="M0 62h120" stroke="#c9b48a" stroke-width="2"/></svg>`;
   let h = `<div class="ghero">${sun}<h2>A gentle day</h2>

@@ -74,7 +74,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .tl .k{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:1px}
 .k.food{background:var(--okbg);color:var(--ok)}
 .k.prac{background:var(--turbg);color:var(--tur)}
-.tl li.done .t,.tl li.done .d,.tl li.done .acts{opacity:.5}
+.tl li.done .t,.tl li.done .d,.tl li.done .acts > :not(.guide-button){opacity:.5}
 .tl li.done .t{text-decoration:line-through}
 .acts{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:4px}
 .tick{width:40px;height:40px;border-radius:50%;padding:0;font-size:20px;line-height:1}
@@ -229,7 +229,19 @@ fieldset.styles input{width:20px;height:20px;min-height:0;margin-top:3px;accent-
 .wnav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;position:sticky;bottom:-18px;background:var(--bg);padding:10px 0 2px}
 .wnav .primary{min-width:140px}
 
-/* How & why buttons, tip */
+/* Today guidance */
+.guidance{margin-top:10px;max-width:26rem}
+.guidance-label{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--mute)}
+.guidance-list{border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.guide-button{display:grid;grid-template-columns:26px minmax(0,1fr) 14px;align-items:center;gap:8px;min-height:44px;padding:6px 8px;border-radius:10px;background:var(--card);text-align:left;line-height:1.25;overflow-wrap:anywhere}
+.guidance-list .guide-button{width:100%;border:0;background:transparent}
+.guidance-list .guide-button + .guide-button{border-top:1px solid var(--line);border-top-left-radius:0;border-top-right-radius:0}
+.guide-button svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.guide-icon{width:26px;height:26px;display:grid;place-items:center;border-radius:7px;background:var(--turbg);color:var(--tur)}
+.guide-button .guide-arrow{width:14px;color:var(--mute)}
+@media (hover:hover){.guide-button:hover,.guidance-list .guide-button:hover{background:var(--okbg)}}
+
+/* Tips and secondary actions */
 .gold{color:var(--tur);font-weight:700}
 .how{min-height:40px;padding:4px 14px;font-size:14px;color:var(--tur);border-color:var(--turbg);background:var(--turbg)}
 .tip{background:var(--turbg)}
