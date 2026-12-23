@@ -813,13 +813,17 @@ const mealList = (items, tag) => `<${tag}>${items.map(item => `<li>${esc(item)}<
 const mealCaution = meal => meal.caution ? `<div class="caution"><b>Take care</b>${mealList(meal.caution, 'ul')}</div>` : '';
 const mealNotes = meal => `<p class="tip"><b>Why:</b> ${esc(meal.why)}</p>${trapBox(P.trapLinks?.slot[meal.slot])}${meal.serves > 1 ? '<p class="small">Cooking for one? Halve it, or refrigerate the rest and eat it within a day or two.</p>' : ''}`;
 
+function ingredientPhoto(ingredient) {
+  return ingredient?.photo ? `<img class="ingredient-photo" src="img/ingredients/${esc(ingredient.photo)}.webp" width="400" height="300" alt="${esc(ingredient.alt)}" loading="lazy" decoding="async">` : '';
+}
+
 function ingredientNotes(meal) {
   const ingredients = meal.items.join('\n');
   const notes = Object.values(P.ingredientNotes || {}).filter(({match}) => match.test(ingredients));
   if (!notes.length) return '';
   return `<details class="recipe-directions ingredient-notes">
     <summary>Get to know the ingredients</summary>
-    <dl>${notes.map(({name, note}) => `<dt>${esc(name)}</dt><dd>${esc(note)}</dd>`).join('')}</dl>
+    <dl>${notes.map(ingredient => `<dt>${esc(ingredient.name)}</dt><dd>${esc(ingredient.note)}${ingredientPhoto(ingredient)}</dd>`).join('')}</dl>
   </details>`;
 }
 
@@ -882,8 +886,8 @@ function renderShop() {
     return `<div class="store"><h3>${esc(c.cat)}<small>${items.length} items</small></h3>` + items.map(i => {
       const k = itemKey(c, i); total++; if (got[k]) have++;
       const at = i.at.map(a => P.stores[a].short).join(' · ');
-      const note = P.ingredientNotes?.[i.id]?.note;
-      return `<label class="item ${got[k] ? 'got' : ''}"><input type="checkbox" data-k="${esc(k)}" ${got[k] ? 'checked' : ''}><span><span class="n">${esc(i.n)}</span><span class="tag">${i.f === 'w' ? 'weekly' : i.f === 'm' ? 'monthly' : 'one-time'}</span>${note ? `<span class="shop-ingredient-note">${esc(note)}</span>` : '<br>'}<span class="q">${esc(i.size)}${i.rec ? ' · ' + esc(i.rec) : ''}</span><br><span class="at">Find it at: ${esc(at)}</span>${need ? (() => { const f = [...need[i.id]]; return `<br><span class="for">For: ${esc(f.slice(0, 3).join(', '))}${f.length > 3 ? ` and ${f.length - 3} more` : ''}</span>`; })() : ''}</span></label>`;
+      const ingredient = P.ingredientNotes?.[i.id];
+      return `<label class="item ${got[k] ? 'got' : ''}"><input type="checkbox" data-k="${esc(k)}" ${got[k] ? 'checked' : ''}><span><span class="n">${esc(i.n)}</span><span class="tag">${i.f === 'w' ? 'weekly' : i.f === 'm' ? 'monthly' : 'one-time'}</span>${ingredient ? `<span class="shop-ingredient-note">${esc(ingredient.note)}</span>${ingredientPhoto(ingredient)}` : '<br>'}<span class="q">${esc(i.size)}${i.rec ? ' · ' + esc(i.rec) : ''}</span><br><span class="at">Find it at: ${esc(at)}</span>${need ? (() => { const f = [...need[i.id]]; return `<br><span class="for">For: ${esc(f.slice(0, 3).join(', '))}${f.length > 3 ? ` and ${f.length - 3} more` : ''}</span>`; })() : ''}</span></label>`;
     }).join('') + '</div>';
   }).join('');
   $('shop').innerHTML = html || '<p class="small">Nothing on the list for this store. Try "All stores".</p>';
