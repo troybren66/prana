@@ -431,9 +431,6 @@ function renderGentle() {
     <p class="gready"><b>You don't have to feel ready.</b> Motivation usually comes after you start, not before. Begin with the smallest step below.</p></div>
     <div class="gprog"><span class="gdots">${it.map(x => `<i class="${done[x.k] ? 'on' : skip[x.k] ? 'sk' : ''}"></i>`).join('')}</span>
     <span>${n ? `${n} of ${it.length} done. That counts.` : 'Nothing done yet, and that\'s OK. Start with the smallest thing.'}</span></div>`;
-  if (meal) h += featuredMealCard(meal, true, meal === next ? `
-    ${next.tiny ? `<p class="gtiny"><b>Even smaller:</b> ${esc(next.tiny)}</p>` : ''}
-    <div class="row"><button type="button" data-gdone="${next.k}">Done</button><button type="button" class="mlink" data-gskip="${next.k}">Not today</button></div>` : '');
   if (next && next !== meal) {
     h += `<div class="gnow"><small>Your next small step · around ${fmt(next.m)}</small>
       <h3>${esc(next.t)}</h3>${figureHTML(next.pid || next.links?.[0])}${what(next) ? `<p class="gwhat">${what(next)}</p>` : ''}<p>${desc(next)}</p>${careLine(next.pid || next.timer)}
@@ -443,6 +440,9 @@ function renderGentle() {
   } else if (!next) {
     h += `<div class="gnow"><small>That's everything for today</small><h3>${n ? 'Well done. Rest now.' : 'Rest now. Tomorrow is a new day.'}</h3><p>Taking care of yourself on a low day is real practice.</p></div>`;
   }
+  if (meal) h += featuredMealCard(meal, true, meal === next ? `
+    ${next.tiny ? `<p class="gtiny"><b>Even smaller:</b> ${esc(next.tiny)}</p>` : ''}
+    <div class="row"><button type="button" data-gdone="${next.k}">Done</button><button type="button" class="mlink" data-gskip="${next.k}">Not today</button></div>` : '');
   h += `<h3 class="glist-h">Your gentle day</h3><ol class="glist">${it.map(x => `<li class="${done[x.k] ? 'done' : skip[x.k] ? 'skipped' : ''}">
       <button type="button" class="tick" data-gtoggle="${x.k}" aria-pressed="${!!done[x.k]}" aria-label="Mark ${esc(x.t)} done">✓</button>
       <div><b>${esc(x.t)}</b> <span class="small">${fmt(x.m)}</span>${what(x) ? `<div>${x.meal ? mealBtn(x.meal) : pracBtn(x.pid)}</div>` : ''}${x.tiny ? `<div class="gtiny">${esc(x.tiny)}</div>` : ''}<div class="acts">${x.meal ? '' : howBtn(x)}${timerBtn(x)}${skip[x.k] && !done[x.k] ? `<button type="button" class="mlink" data-gunskip="${x.k}">Bring it back</button>` : ''}</div></div></li>`).join('')}</ol>

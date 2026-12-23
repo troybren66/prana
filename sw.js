@@ -1,6 +1,6 @@
 /* Prana service worker: network first, always asking the server for the latest copy (so updates show right away), cache fallback (so it works offline,
    e.g. in a store with no signal). Bump VERSION only if you need to force-clear old caches. */
-const VERSION = 'prana-v16';
+const VERSION = 'prana-v17';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'content/meals.js', 'content/meals-home.js', 'content/shop.js', 'content/practices.js', 'content/learn.js', 'content/quotes.js', 'content/figures.js',
   'img/poses/sit.webp', 'img/poses/nadi.webp', 'img/poses/bhramari.webp', 'img/poses/vajrasana.webp', 'img/poses/twist.webp', 'img/poses/cat.webp', 'img/poses/cow.webp', 'img/poses/windrelief.webp', 'img/poses/legsup.webp', 'img/poses/rest.webp', 'img/poses/agnisar.webp', 'img/poses/trataka.webp', 'img/poses/walk.webp', 'img/poses/earth.webp', 'img/poses/neti.webp',
   'img/meals/kitchari.webp', 'img/meals/lentil-spinach.webp',
