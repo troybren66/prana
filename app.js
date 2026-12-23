@@ -169,10 +169,13 @@ function stepTrap(x) {
 let watch = null; // today's single watch-out: {k, id}
 
 function practiceBody(p) {
+  const directions = p.choices
+    ? `<h4>Choose what fits today</h4><ul class="steps">${p.choices.map(([label, text]) => `<li><b>${esc(label)}</b><br>${esc(text)}</li>`).join('')}</ul>`
+    : `<h4>How</h4><ol>${p.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`;
   return figureHTML(p.id) + `<p>${esc(p.why)}</p>` +
     (p.when && p.when !== '—' ? `<p class="small"><b>When:</b> ${esc(p.when)}</p>` : '') +
     (p.use ? `<p class="small"><b>What to use:</b> ${esc(p.use)}</p>` : '') +
-    `<h4>How</h4><ol>${p.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` +
+    directions +
     (p.caution ? `<div class="caution"><b>Take care</b><ul>${p.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : '') +
     (p.timer ? `<div class="follow">${startBtn(p.id)}<p>${isPaced(p.timer) ? 'Tap <b>▶ Follow along</b> and follow the breath cue and phase countdown. A soft chime marks the end.' : 'Tap <b>▶ Start timer</b> and follow the words on screen. A soft chime marks the end.'}</p></div>` : '') +
     trapBox(P.trapLinks && P.trapLinks.practice[p.id]) +
@@ -223,7 +226,7 @@ function buildLowDay(W, plan) {
     return [swaps[k], id, {b: 'b1', l: 'l2', d: 'd4'}[k]].find(choice => options.some(m => m.id === choice));
   };
   return [
-    {k:'lwake',m:W,kind:'prac',t:'Warm water and a little daylight',d:'Open the curtains, then slowly drink a mug of warm water by the window or outside. Morning light lifts energy and helps you sleep tonight.',tiny:'A few sips by a window counts.',links:['water','earth']},
+    {k:'lwake',m:W,kind:'prac',t:'Warm water and a little daylight',d:'Drink your warm water by a bright window or outside. If it’s still dark, have your water now and catch the daylight later.',tiny:'A few sips by a window count.',links:['earth','water']},
     {k:'lbreath',m:W+15,kind:'prac',t:'One minute of breathing',pid:'onemin',tiny:'Three slow breaths counts.'},
     {k:'b',m:W+60,kind:'food',t:'Breakfast (warm and easy)',meal:easy('b', plan.b),tiny:'A piece of fruit and a few nuts is fine today.'},
     {k:'l',m:W+330,kind:'food',t:'Lunch (warm and simple)',meal:easy('l', plan.l),tiny:'A few bites of something warm is enough.'},
@@ -243,7 +246,7 @@ function buildDay() {
     return {it, W, Pm: null, plan};
   }
   const it = [
-    {k:'wake',m:W,kind:'prac',t:'Wake: tongue, teeth, warm water',d:'Scrape your tongue, brush, then slowly drink a mug of warm water.',links:['tongue','water']},
+    {k:'wake',m:W,kind:'prac',t:'Wake: tongue, teeth, warm water',d:'Scrape your tongue, brush, then slowly drink a mug of warm water.',links:['tongue','water','earth']},
     {k:'purif',m:W+15,kind:'prac',t:'Today\'s purification',pid:slotPick('purif'),slot:'purif'},
     {k:'breath',m:W+30,kind:'prac',t:'Morning breath',pid:slotPick('breath'),slot:'breath'},
     {k:'b',m:W+60,kind:'food',t:'Breakfast (light)',meal:plan.b},
@@ -430,7 +433,7 @@ function renderGentle() {
     <div class="row"><button type="button" data-gdone="${next.k}">Done</button><button type="button" class="mlink" data-gskip="${next.k}">Not today</button></div>` : '');
   if (next && next !== meal) {
     h += `<div class="gnow"><small>Your next small step · around ${fmt(next.m)}</small>
-      <h3>${esc(next.t)}</h3>${figureHTML(next.pid || (next.links && next.links[1]) || (next.links && next.links[0]))}${what(next) ? `<p class="gwhat">${what(next)}</p>` : ''}<p>${desc(next)}</p>${careLine(next.pid || next.timer)}
+      <h3>${esc(next.t)}</h3>${figureHTML(next.pid || next.links?.[0])}${what(next) ? `<p class="gwhat">${what(next)}</p>` : ''}<p>${desc(next)}</p>${careLine(next.pid || next.timer)}
       ${next.tiny ? `<p class="gtiny"><b>Even smaller:</b> ${esc(next.tiny)}</p>` : ''}
       ${next.reflect ? `<label for="note" class="small">One thing that went OK today (stays on this phone)</label><textarea id="note" rows="2" placeholder="However small…">${esc(S.get('note-' + dayKey(), ''))}</textarea>` : ''}
       <div class="row" style="margin-top:12px"><button type="button" class="primary" data-gdone="${next.k}">✓ Done</button>${timerBtn(next)}${howBtn(next)}<button type="button" class="mlink" data-gskip="${next.k}">Not today</button></div></div>`;
