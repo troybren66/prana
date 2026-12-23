@@ -5,6 +5,23 @@
    Brands are suggestions. A clean-label equivalent is always fine. */
 window.PRANA = window.PRANA || {};
 
+/* Shared by the grocery list and the notes under recipe ingredients. */
+PRANA.ingredientNotes = {
+ bread:{name:'Chapati (roti)', match:/\b(?:chapatis?|rotis?)\b/i, note:'A thin, soft flatbread usually made from whole-wheat flour. Look for plain chapatis or rotis in the freezer at an Indian grocery.'},
+ atta:{name:'Atta', match:/\batta\b/i, note:'Finely milled whole-wheat flour used to make chapati. Look for bags labeled whole-wheat atta.'},
+ paneer:{name:'Paneer', match:/\bpaneer\b/i, note:'A fresh, mild Indian cheese that holds its shape when cooked. Look for a chilled block you can cut into cubes.'},
+ ghee:{name:'Ghee', match:/\bghee\b/i, note:'Clarified butter with a nutty flavor. It comes in a jar and is made from milk.'},
+ semolina:{name:'Fine semolina (sooji or rava)', match:/\b(?:semolina|sooji|rava)\b/i, note:'Ground wheat used to make upma. Look for a fine grind labeled sooji, rava, or fine semolina.'},
+ poha:{name:'Poha', match:/\bpoha\b/i, note:'Rice pressed into thin flakes. Look for thick poha for this recipe, so the flakes stay intact after rinsing.'},
+ besan:{name:'Besan', match:/\b(?:besan|chickpea flour)\b/i, note:'Flour made from ground chickpeas. Look for besan or gram flour.'},
+ millet:{name:'Millet', match:/\bmillet\b/i, note:'A small, round grain with a mild flavor. It softens into porridge as it cooks.'},
+ moong:{name:'Split yellow moong dal', match:/\b(?:moong|mung) dal\b/i, note:'Split, hulled mung beans that cook soft. Look for a bag of small yellow halves. Whole green mung beans are sold separately.'},
+ toor:{name:'Toor dal', match:/\btoor(?: dal)?\b/i, note:'Split pigeon peas. Look for a bag labeled toor or arhar dal.'},
+ hing:{name:'Hing (asafoetida)', match:/\b(?:hing|asafoetida)\b/i, note:'A strong savory seasoning used by the pinch. Some blends contain wheat. If you avoid gluten, look for one labeled gluten-free.'},
+ polenta:{name:'Polenta', match:/\b(?:polenta|cornmeal)\b/i, note:'Cornmeal that cooks into a thick porridge. Buy dry polenta or cornmeal for this recipe.'},
+ makhana:{name:'Makhana (fox nuts)', match:/\b(?:makhana|fox nuts)\b/i, note:'Small white puffs with a popcorn-like crunch when toasted. Look for plain makhana in an Indian grocery.'}
+};
+
 PRANA.stores = {
  any:{name:'Any supermarket',short:'Any store'},
  wf:{name:'Whole Foods',short:'Whole Foods',q:'Whole Foods Market'},
@@ -95,7 +112,7 @@ PRANA.shop = [
  ]},
  {cat:'Spices & oils',items:[
   {id:'spices',n:'Cumin seed, ground coriander, turmeric, cardamom, cinnamon, fennel seed, ground ginger',rec:'Indian grocery is a fraction of the supermarket price',size:'1 each',f:'m',at:['in','any','sp']},
-  {id:'hing',n:'Hing (asafoetida): the classic swap for onion and garlic',rec:'Most hing is mixed with wheat flour. Choose a gluten-free one if you avoid gluten.',size:'1 small jar',f:'m',at:['in','on']},
+  {id:'hing',n:'Hing (asafoetida): the classic swap for onion and garlic',size:'1 small jar',f:'m',at:['in','on']},
   {id:'kitchari',n:'Kitchari spice mix (optional)',rec:'Banyan Botanicals',size:'1 bag',f:'m',at:['on']},
   {id:'salt',n:'Pink or sea salt',size:'1 jar',f:'m',at:['any']},
   {id:'pepper',n:'Black pepper',size:'1 jar',f:'m',at:['any']},

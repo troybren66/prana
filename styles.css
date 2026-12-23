@@ -117,6 +117,7 @@ details.x>summary h3{display:inline}
 .item{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start;color:var(--ink);font-size:17px}
 .item input{width:24px;height:24px;min-height:0;margin-top:3px;accent-color:var(--leaf2)}
 .item .q{color:var(--mute);font-size:14px}
+.shop-ingredient-note{display:block;color:var(--mute);font-size:14px;margin:2px 0}
 .item .at{color:var(--mute);font-size:13px}
 .item.got{opacity:.5}
 .item.got .n{text-decoration:line-through}
@@ -408,6 +409,10 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 .featured-meal-slot,.cook-step-label{color:var(--tur);font-weight:700;font-size:15px;margin:0 0 4px}
 .featured-meal h3{font-size:clamp(26px,7vw,36px)}
 .featured-meal-summary,.cook-summary{color:var(--mute);margin:4px 0}
+.meal-description{color:var(--mute);font-size:15px;margin:4px 0}
+.ingredient-notes dl{margin:4px 0 0}
+.ingredient-notes dt{font-weight:700;margin-top:8px}
+.ingredient-notes dd{margin:0 0 8px;color:var(--mute)}
 .featured-meal-meta{margin:4px 0;font-weight:600}
 .featured-meal-actions,.cook-actions{display:flex;align-items:stretch;gap:8px}
 .featured-meal-actions{margin-top:10px}
