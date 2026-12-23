@@ -211,11 +211,17 @@ function slotPick(slot) {
 function windDown() { return ['sit', 'trataka', 'bhramari', 'sit', 'legsup', 'trataka', 'sit'][logicalNow().getDay()]; }
 
 const energy = () => S.get('energy-' + dayKey(), '');
+const gentleMealOptions = k => ALL.filter(m => m.slot === SLOTKEY[k] && m.min <= 10 && m.id !== 'd1');
+const gentleMealSwaps = () => S.get('gentle-meal-swaps', {})[dayKey()] || {};
 /* A pared-back day for low energy: the smallest helpful steps, the easiest meals. */
 function buildLowDay(W, plan) {
   // Keep the planned meal if it takes 10 minutes or less; otherwise use the easiest one. The kitchari dinner
   // depends on a kitchari lunch, which is never easy enough for a low day, so it is swapped too.
-  const easy = (k, id) => (M[id] && M[id].min <= 10 && id !== 'd1') ? id : {b: 'b1', l: 'l2', d: 'd4'}[k];
+  const swaps = gentleMealSwaps();
+  const easy = (k, id) => {
+    const options = gentleMealOptions(k);
+    return [swaps[k], id, {b: 'b1', l: 'l2', d: 'd4'}[k]].find(choice => options.some(m => m.id === choice));
+  };
   return [
     {k:'lwake',m:W,kind:'prac',t:'Warm water and a little daylight',d:'Open the curtains, then slowly drink a mug of warm water by the window or outside. Morning light lifts energy and helps you sleep tonight.',tiny:'A few sips by a window counts.',links:['water','earth']},
     {k:'lbreath',m:W+15,kind:'prac',t:'One minute of breathing',pid:'onemin',tiny:'Three slow breaths counts.'},
@@ -304,6 +310,36 @@ function pastNotes() {
 }
 
 const PARTS = {m:['Morning','Light food, clear body'], d:['Midday','Main meal, steady energy'], e:['Evening','Light and early, then wind down']};
+function todayMinute(wake) {
+  const now = new Date();
+  const minute = now.getHours() * 60 + now.getMinutes();
+  return minute < Math.max(0, wake - 180) ? minute + 1440 : minute;
+}
+
+function featuredMeal(items, done, skip, wake) {
+  const meals = items.filter(x => x.meal && ['b', 'l', 'd'].includes(x.k) && !done[x.k] && !skip[x.k]);
+  const now = todayMinute(wake);
+  return meals.find(x => x.m >= now - 45) || meals[meals.length - 1];
+}
+
+const cookBtn = id => M[id].stepTimers ? `<button type="button" class="primary" data-cook="${id}">Start cooking</button>` : '';
+
+function featuredMealCard(item, gentle, extra = '') {
+  const meal = M[item.meal];
+  const meta = [`${meal.min} min total`, meal.handsOn && `about ${meal.handsOn} min hands-on`, meal.serves && `serves ${meal.serves}`].filter(Boolean).join(' · ');
+  const actions = cookBtn(meal.id) || `<button type="button" class="primary" data-open="${meal.id}">View recipe</button>`;
+  const swap = gentle ? `data-gmeal-swap="${item.k}"` : `data-swap="${todayName()}|${item.k}"`;
+  return `<article class="featured-meal${meal.photo ? ' has-photo' : ''}">
+    ${meal.photo ? `<img src="img/meals/${meal.photo}.webp" width="850" height="480" alt="" decoding="async">` : ''}
+    <div class="featured-meal-copy">
+      <p class="featured-meal-slot">${esc(SLOTKEY[item.k])} · ${fmt(item.m)}</p>
+      <h3>${esc(meal.name)}</h3>
+      <p class="small">${esc(meta)}</p>
+      <div class="row featured-meal-actions">${actions}<button type="button" class="swap" ${swap}>Swap meal</button></div>
+      ${extra}
+    </div></article>`;
+}
+
 function renderToday() {
   const low = energy() === 'low';
   $('todayGentle').hidden = !low; $('todayFull').hidden = low;
@@ -320,15 +356,21 @@ function renderToday() {
     html += `<li class="${done[x.k] ? 'done' : ''}"><time>${fmt(x.m)}</time><div><div class="t"><span class="k ${x.kind}">${x.kind === 'food' ? 'FOOD' : 'PRACTICE'}</span>${esc(x.t)}</div>${itemBody(x, pm)}</div><button type="button" class="tick" data-k="${x.k}" aria-pressed="${!!done[x.k]}" aria-label="Mark ${esc(x.t)} done">✓</button></li>`;
   }
   $('tl').innerHTML = html + '</ul>';
-  const d = new Date(), now = d.getHours() * 60 + d.getMinutes();
-  const nowAdj = now < W - 120 ? now + 1440 : now;
+  const nowAdj = todayMinute(W);
+  const meal = featuredMeal(it, done, {}, W);
+  const featured = $('featured-meal');
+  featured.hidden = !meal;
+  featured.innerHTML = meal ? featuredMealCard(meal, false) : '';
   const next = it.find(x => !done[x.k] && x.m >= nowAdj - 45);
   let nh;
-  if (next) {
+  if (next && next !== meal) {
     const what = next.meal ? mealBtn(next.meal) : next.pid ? pracBtn(next.pid) : `<span>${esc(next.d || '')}</span>`;
     nh = `<small>Up next · ${fmt(next.m)}</small><b>${esc(next.t)}</b>${what}`;
-  } else nh = `<small>Day complete</small><b>Rest. The kitchen is closed.</b><span>Tomorrow's plan is ready below.</span>`;
+  } else if (next) nh = '';
+  else if (it.some(x => !done[x.k])) nh = `<small>Later today</small><b>Pick up where you’d like</b><span>Today's steps are still available below.</span>`;
+  else nh = `<small>Day complete</small><b>Time to wind down</b>`;
   if (plan.note && energy() !== 'low') nh += `<p class="small" style="color:var(--onleaf);opacity:.9">${esc(plan.note)}</p>`;
+  $('now').hidden = !nh;
   $('now').innerHTML = nh;
   renderEnergy();
   renderWeek();
@@ -346,10 +388,11 @@ function renderEnergy() {
 }
 /* The gentle day: its own page, one small step at a time. */
 function renderGentle() {
-  const {it} = buildDay();
+  const {it, W} = buildDay();
   const done = S.get('done-' + dayKey(), {}), skip = S.get('gskip-' + dayKey(), {});
   const n = it.filter(x => done[x.k]).length;
   const next = it.find(x => !done[x.k] && !skip[x.k]);
+  const meal = featuredMeal(it, done, skip, W);
   const what = x => x.meal ? `${esc(M[x.meal].name)}` : x.pid ? esc(PR[x.pid].name) : '';
   const desc = x => x.meal ? esc(M[x.meal].portion) : x.pid ? esc(PR[x.pid].why.split('. ')[0].replace(/\.$/, '')) + '.' : esc(x.d || '');
   const howBtn = x => x.meal ? `<button type="button" class="how" data-open="${x.meal}">ⓘ Recipe</button>` : (x.pid || (x.links && x.links[0])) ? `<button type="button" class="how" data-p="${x.pid || x.links[0]}">ⓘ How &amp; why</button>` : '';
@@ -360,13 +403,16 @@ function renderGentle() {
     <p class="gready"><b>You don't have to feel ready.</b> Motivation usually comes after you start, not before. Begin with the smallest step below.</p></div>
     <div class="gprog"><span class="gdots">${it.map(x => `<i class="${done[x.k] ? 'on' : skip[x.k] ? 'sk' : ''}"></i>`).join('')}</span>
     <span>${n ? `${n} of ${it.length} done. That counts.` : 'Nothing done yet, and that\'s OK. Start with the smallest thing.'}</span></div>`;
-  if (next) {
+  if (meal) h += featuredMealCard(meal, true, meal === next ? `
+    ${next.tiny ? `<p class="gtiny"><b>Even smaller:</b> ${esc(next.tiny)}</p>` : ''}
+    <div class="row"><button type="button" data-gdone="${next.k}">Done</button><button type="button" class="mlink" data-gskip="${next.k}">Not today</button></div>` : '');
+  if (next && next !== meal) {
     h += `<div class="gnow"><small>Your next small step · around ${fmt(next.m)}</small>
       <h3>${esc(next.t)}</h3>${figureHTML(next.pid || (next.links && next.links[1]) || (next.links && next.links[0]))}${what(next) ? `<p class="gwhat">${what(next)}</p>` : ''}<p>${desc(next)}</p>${careLine(next.pid || next.timer)}
       ${next.tiny ? `<p class="gtiny"><b>Even smaller:</b> ${esc(next.tiny)}</p>` : ''}
       ${next.reflect ? `<label for="note" class="small">One thing that went OK today (stays on this phone)</label><textarea id="note" rows="2" placeholder="However small…">${esc(S.get('note-' + dayKey(), ''))}</textarea>` : ''}
       <div class="row" style="margin-top:12px"><button type="button" class="primary" data-gdone="${next.k}">✓ Done</button>${timerBtn(next)}${howBtn(next)}<button type="button" class="mlink" data-gskip="${next.k}">Not today</button></div></div>`;
-  } else {
+  } else if (!next) {
     h += `<div class="gnow"><small>That's everything for today</small><h3>${n ? 'Well done. Rest now.' : 'Rest now. Tomorrow is a new day.'}</h3><p>Taking care of yourself on a low day is real practice.</p></div>`;
   }
   h += `<h3 class="glist-h">Your gentle day</h3><ol class="glist">${it.map(x => `<li class="${done[x.k] ? 'done' : skip[x.k] ? 'skipped' : ''}">
@@ -409,6 +455,26 @@ function openSwap(day, k) {
   $('sheet').showModal();
 }
 document.addEventListener('click', e => { const sw = e.target.closest('[data-swap]'); if (sw) { const [d, k] = sw.dataset.swap.split('|'); openSwap(d, k); } });
+function openGentleMealSwap(k) {
+  const item = buildDay().it.find(x => x.k === k && x.meal);
+  if (!item) return;
+  const choices = gentleMealOptions(k);
+  $('sbody').innerHTML = `<button type="button" class="close" data-close>Close</button>
+    <h2>Swap ${esc(SLOTKEY[k].toLowerCase())}</h2><p class="small">This choice is for your gentle day today.</p>
+    <div class="picks">${choices.map(m => `<button type="button" class="pick${m.id === item.meal ? ' on' : ''}" data-gmeal-pick="${k}|${m.id}"><b>${esc(m.name)}</b><span>${m.min} min</span></button>`).join('')}</div>`;
+  $('sheet').showModal();
+  $('sbody').scrollTop = 0;
+}
+$('sheet').addEventListener('click', e => {
+  const pick = e.target.closest('[data-gmeal-pick]');
+  if (!pick) return;
+  const [k, id] = pick.dataset.gmealPick.split('|');
+  if (!gentleMealOptions(k).some(m => m.id === id)) return;
+  S.set('gentle-meal-swaps', {[dayKey()]: {...gentleMealSwaps(), [k]: id}});
+  $('sheet').close();
+  renderToday();
+  document.querySelector(`[data-gmeal-swap="${k}"]`)?.focus();
+});
 function openPSwap(slot) {
   const x = buildDay().it.find(i => i.slot === slot); if (!x) return;
   const def = slotDefault(slot), hid = hiddenP(), pool = P.practiceSlots[slot].filter(id => PR[id]);
@@ -506,7 +572,7 @@ const SLOTS = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Snack & evening'];
 const DIETS = [['gf', 'Gluten-free'], ['vg', 'Vegan-friendly']];
 let slot = 'All', diet = S.get('diet', []);
 function mealCard(m) {
-  return `<details class="x" id="m-${m.id}"><summary><h3>${esc(m.name)}</h3><div class="meta"><span class="badge ${m.style === 'home' ? 'home' : 'limb'}">${m.style === 'home' ? 'Home cooking' : 'Quick'}</span><span>${esc(m.slot)}</span><span><b>${m.min} min</b></span>${m.serves ? `<span>Serves <b>${m.serves}</b></span>` : ''}<span>Dishes: <b>${esc(m.dishes)}</b></span>${(m.diet || []).map(d => `<span class="badge">${d === 'gf' ? 'GF' : 'Vegan-friendly'}</span>`).join('')}</div><div class="por"><b>Portion:</b> ${esc(m.portion)}</div></summary><div class="xb"><h4>Buy</h4><ul>${m.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><h4>Make</h4><ol>${m.steps.map(i => `<li>${esc(i)}</li>`).join('')}</ol>${m.caution ? `<div class="caution"><b>Take care</b><ul>${m.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}<p class="tip"><b>Why:</b> ${esc(m.why)}</p>${trapBox(P.trapLinks && P.trapLinks.slot[m.slot])}${m.serves > 1 ? '<p class="small">Cooking for one? Halve it, or refrigerate the rest and eat it within a day or two.</p>' : ''}</div></details>`;
+  return `<details class="x" id="m-${m.id}"><summary><h3>${esc(m.name)}</h3><div class="meta"><span class="badge ${m.style === 'home' ? 'home' : 'limb'}">${m.style === 'home' ? 'Home cooking' : 'Quick'}</span><span>${esc(m.slot)}</span><span><b>${m.min} min</b></span>${m.serves ? `<span>Serves <b>${m.serves}</b></span>` : ''}<span>Dishes: <b>${esc(m.dishes)}</b></span>${(m.diet || []).map(d => `<span class="badge">${d === 'gf' ? 'GF' : 'Vegan-friendly'}</span>`).join('')}</div><div class="por"><b>Portion:</b> ${esc(m.portion)}</div></summary><div class="xb">${cookBtn(m.id)}<h4>Buy</h4><ul>${m.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul><h4>Make</h4><ol>${m.steps.map(i => `<li>${esc(i)}</li>`).join('')}</ol>${m.caution ? `<div class="caution"><b>Take care</b><ul>${m.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}<p class="tip"><b>Why:</b> ${esc(m.why)}</p>${trapBox(P.trapLinks && P.trapLinks.slot[m.slot])}${m.serves > 1 ? '<p class="small">Cooking for one? Halve it, or refrigerate the rest and eat it within a day or two.</p>' : ''}</div></details>`;
 }
 function renderMeals() {
   $('stylechips').innerHTML = STYLES.map(([k, l]) => `<button type="button" data-style="${k}" aria-pressed="${k === style}">${l}</button>`).join('');
@@ -775,6 +841,10 @@ $('lbody').addEventListener('click', e => { const b = e.target.closest('[data-fv
 document.addEventListener('click', e => {
   const demo = e.target.closest('[data-demo]');
   if (demo) { toggleDemo(demo); return; }
+  const cook = e.target.closest('[data-cook]');
+  if (cook) { openCook(cook.dataset.cook); return; }
+  const gentleSwap = e.target.closest('[data-gmeal-swap]');
+  if (gentleSwap) { openGentleMealSwap(gentleSwap.dataset.gmealSwap); return; }
   const m = e.target.closest('[data-open]');
   if (m) {
     if ($('sheet').open) $('sheet').close();
@@ -789,6 +859,101 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-close]')) { e.target.closest('dialog').close(); }
 });
 for (const d of [$('sheet'), $('welcome')]) d.addEventListener('click', e => { if (e.target === d) d.close(); });
+
+/* ---------------- COOK ALONG ---------------- */
+const cookDialog = $('cook-dialog');
+const cookBody = $('cook-body');
+let cooking = null;
+let cookClock = null;
+
+function openCook(id) {
+  const meal = M[id];
+  if (!meal?.stepTimers) return;
+  stopCookClock();
+  cooking = {meal, step: -1};
+  renderCook();
+  if (!cookDialog.open) cookDialog.showModal();
+  $('cook-title').focus();
+}
+
+function renderCook() {
+  const {meal, step} = cooking;
+  const overview = step < 0;
+  const finished = step === meal.steps.length;
+  const seconds = meal.stepTimers[step];
+  const label = overview ? 'Cook along' : finished ? 'Cook along complete' : `Step ${step + 1} of ${meal.steps.length}`;
+  const caution = meal.caution ? `<div class="caution"><b>Take care</b><ul>${meal.caution.map(line => `<li>${esc(line)}</li>`).join('')}</ul></div>` : '';
+  let body;
+  if (overview) {
+    body = `<h3>Ingredients</h3><ul>${meal.items.map(item => `<li>${esc(item)}</li>`).join('')}</ul>${caution}`;
+  } else if (finished) {
+    body = '<p>Your recipe steps are complete.</p>';
+  } else {
+    body = `<progress value="${step + 1}" max="${meal.steps.length}" aria-label="Recipe progress"></progress>
+      <p class="cook-step">${esc(meal.steps[step])}</p>
+      ${seconds ? `<div class="cook-time"><button type="button" class="how" data-cook-time>Start ${seconds / 60}-minute timer</button><span id="cook-countdown" role="timer"></span><span class="small" id="cook-timer-status" role="status"></span></div>` : ''}`;
+  }
+  cookBody.innerHTML = `<div class="cook-top"><p class="featured-meal-slot">${label}</p><button type="button" data-close>Close</button></div>
+    <h2 id="cook-title" tabindex="-1">${esc(meal.name)}</h2>${body}
+    <div class="row cook-actions">
+      ${finished ? '<button type="button" class="primary" data-close>Done</button>' : `<button type="button" class="primary" data-cook-next>${overview ? 'Begin recipe' : step === meal.steps.length - 1 ? 'Finish' : 'Next step'}</button>`}
+      ${step >= 0 ? '<button type="button" data-cook-back>Back</button>' : ''}
+    </div>`;
+  cookBody.scrollTop = 0;
+}
+
+function stopCookClock() {
+  if (!cookClock) return;
+  clearInterval(cookClock.interval);
+  cookClock = null;
+}
+
+function updateCookClock() {
+  if (!cookClock) return;
+  const remaining = Math.max(0, Math.ceil((cookClock.ends - Date.now()) / 1000));
+  $('cook-countdown').textContent = mmss(remaining);
+  if (remaining > 0) return;
+  stopCookClock();
+  $('cook-timer-status').textContent = 'Timer complete';
+  cookBody.querySelector('[data-cook-time]').textContent = 'Restart timer';
+  chime();
+}
+
+cookDialog.addEventListener('click', e => {
+  const timer = e.target.closest('[data-cook-time]');
+  if (timer) {
+    if (cookClock) {
+      stopCookClock();
+      $('cook-countdown').textContent = '';
+      $('cook-timer-status').textContent = 'Timer stopped';
+      timer.textContent = 'Restart timer';
+      return;
+    }
+    const seconds = cooking.meal.stepTimers[cooking.step];
+    if (!seconds) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      audio.resume().catch(() => {});
+    } catch (error) { /* Countdown stays usable without sound. */ }
+    $('cook-timer-status').textContent = '';
+    timer.textContent = 'Stop timer';
+    cookClock = {ends: Date.now() + seconds * 1000, interval: setInterval(updateCookClock, 250)};
+    updateCookClock();
+    return;
+  }
+  const next = e.target.closest('[data-cook-next]');
+  const back = e.target.closest('[data-cook-back]');
+  if (next || back) {
+    stopCookClock();
+    cooking.step += next ? 1 : -1;
+    renderCook();
+    $('cook-title').focus();
+  }
+});
+cookDialog.addEventListener('close', stopCookClock);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && cookDialog.open) updateCookClock();
+});
 
 /* ---------------- TIMER ---------------- */
 let T = null, audio = null, wakeLock = null;
@@ -986,7 +1151,7 @@ function refreshToday() {
   const v = $('v-today');
   if (v.hidden || document.hidden || document.activeElement?.matches('textarea,input')) return;
   const day = dayKey();
-  const busy = v.querySelector('details[open]') || [...v.querySelectorAll('video')].some(x => !x.paused) || energy() === 'low';
+  const busy = $('cook-dialog').open || $('sheet').open || v.querySelector('details[open]') || [...v.querySelectorAll('video')].some(x => !x.paused) || energy() === 'low';
   if (day === shownDay && busy) return;
   if (day !== shownDay) { selDay = todayName(); renderWeek(); }
   shownDay = day; renderToday();

@@ -295,3 +295,25 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 .trapbox p{margin:4px 0 0;font-size:15px}
 .sheet .trapbox,#sheet .trapbox{background:var(--turbg)}
 .gready{background:var(--card);border-radius:12px;padding:10px 12px;margin:12px auto 0;max-width:34ch;font-size:16px!important}
+
+/* The day's meal and its cooking guide use Prana's existing theme colors. */
+.featured-meal{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin:14px 0}
+.featured-meal img{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:270px;object-fit:cover}
+.featured-meal-copy{padding:16px}
+.featured-meal-slot{color:var(--tur);font-weight:700;font-size:14px;margin:0 0 4px}
+.featured-meal h3{font-size:clamp(25px,5vw,36px)}
+.featured-meal-actions{margin-top:12px}
+.featured-meal button.swap{min-height:44px}
+.featured-meal .gtiny{margin-top:10px}
+.cook-body{max-height:min(85vh,85dvh);padding:20px}
+.cook-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.cook-body progress{width:100%;height:8px;accent-color:var(--leaf2);margin:12px 0}
+.cook-step{font-size:21px;line-height:1.5;margin-bottom:16px}
+.cook-time{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+#cook-countdown{font-size:22px;font-variant-numeric:tabular-nums}
+.cook-actions{margin-top:18px}
+@media (min-width:650px){
+ .featured-meal.has-photo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+ .featured-meal.has-photo img{height:100%;max-height:none;min-height:180px}
+ .featured-meal-copy{padding:22px}
+}
