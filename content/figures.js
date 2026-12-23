@@ -56,7 +56,7 @@ window.PRANA = window.PRANA || {};
 
   // Walking.
   F.walk = svg(`<path ${S} d="M100 56L96 92"/><path ${S} d="M96 92L80 108L74 126"/><path ${S} d="M96 92L114 110L124 126"/><path ${S} d="M98 62L84 82M98 62L114 80"/>${head(102, 40)}<circle cx="164" cy="34" r="10" fill="var(--tur)" opacity=".8"/>`, 'Walking easily, outdoors if you can');
-  F.earth = F.walk.replace('Walking easily, outdoors if you can', 'Step outside in the morning light. Stand or walk on grass, soil or sand if you can.');
+  F.earth = F.walk.replace('Walking easily, outdoors if you can', 'A person walking outside in daylight');
 
   // Nasal rinse: head tilted over a sink, pouring from a neti pot.
   F.neti = `<svg viewBox="0 0 200 140" role="img" aria-label="A neti pot: a small pot with a long spout for rinsing the nose with salt water">` +
@@ -79,7 +79,7 @@ window.PRANA = window.PRANA || {};
     rest: {f: 'rest', cap: 'Lie flat, arms a little away from your body, palms up. Let everything go.'}, sleep: null,
     agnisar: {f: 'agnisar', cap: 'Knees bent, hands on thighs. Breathe all the way out, hold, and pump the belly in and out.'},
     trataka: {f: 'trataka', cap: 'Sit tall with a candle at eye level, about an arm\'s length away, and gaze softly at the flame.'},
-    earth: {f: 'earth', cap: 'Step outside in the morning light. Stand or walk on grass, soil or sand if you can.'},
+    earth: {f: 'earth', cap: 'Take a moment in the daylight outdoors or by a bright window.'},
     walk: {f: 'walk', cap: 'An easy walk after eating, outside if you can.'},
     neti: {f: 'neti', cap: 'Tilt your head over the sink and pour into the upper nostril, so the water flows out of the lower one.'}
   };

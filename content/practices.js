@@ -61,10 +61,14 @@ PRANA.practices = [
  why:'Sweating with heat is an old way to cleanse, found in Ayurveda and many other traditions. Some studies link regular sauna use with heart and brain health, and most people feel calm and clear afterward.',
  steps:['Drink water first.','Sit 10–20 minutes, leaving sooner if you feel unwell.','Cool off slowly, rest, and drink water or coconut water.'],
  caution:['Check with a doctor first if you have a heart condition, low or high blood pressure, are pregnant, or take medications that affect heat or heart rate.','No alcohol before or during.','Leave right away if you feel dizzy, sick or faint.']},
-{id:'earth',gentle:true,cat:'body',name:'Sun, air and bare earth',sk:'',limb:'Niyama · Saucha',freq:'Daily',time:'10 min',when:'Morning light is best',
- why:'Fresh air, early daylight and bare feet on grass or sand are among the simplest ways to feel refreshed. Morning light also helps set your sleep rhythm.',
- steps:['Step outside within an hour of waking.','Stand or walk barefoot on grass, soil or sand for a few minutes if you can.','Breathe slowly through the nose.'],
- caution:['Watch where you step. Sunscreen for longer stays.']},
+{id:'earth',gentle:true,cat:'body',name:'Morning daylight',sk:'',limb:'Niyama · Saucha',freq:'Daily',time:'A few minutes',when:'After waking, once it’s light outside',
+ why:'Daylight helps cue your sleep–wake rhythm. A cloudy sky still gives you daylight.',
+ choices:[
+  ['Cloudy or lightly raining','Spend a few minutes outside or under a covered porch. If the ground is dry and safe, you can go barefoot if you like.'],
+  ['Staying indoors','Open the curtains and have your warm water by the brightest window. That counts as the indoor version.'],
+  ['Still dark when you wake','Have your warm water as usual and catch some daylight later when it fits.']
+ ],
+ caution:['Wear shoes on wet or uneven ground. Use sun protection for longer stays.']},
 {id:'walk',gentle:true,cat:'posture',name:'Walk after meals',sk:'Shatapavali',limb:'Asana · movement',freq:'Daily',time:'10 min',when:'After lunch and dinner',
  why:'Ayurveda recommends about a hundred easy steps after a meal. Modern research agrees that a short walk after eating helps digestion and steadies blood sugar. Movement also eases stiffness.',
  steps:['Within 15 minutes of finishing, walk at an easy pace for 10 minutes.','Breathe through your nose. Leave the phone in your pocket.']},

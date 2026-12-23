@@ -74,7 +74,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .tl .k{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:1px}
 .k.food{background:var(--okbg);color:var(--ok)}
 .k.prac{background:var(--turbg);color:var(--tur)}
-.tl li.done .t,.tl li.done .d,.tl li.done .acts{opacity:.5}
+.tl li.done .t,.tl li.done .d,.tl li.done .acts > :not(.guide-button){opacity:.5}
 .tl li.done .t{text-decoration:line-through}
 .acts{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:4px}
 .tick{width:40px;height:40px;border-radius:50%;padding:0;font-size:20px;line-height:1}
@@ -179,13 +179,15 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden}
 .install>b:first-child{display:block;margin-bottom:4px}
 #timer{max-width:100vw;max-height:100dvh;width:100vw;height:100dvh;border-radius:0;margin:0;background:var(--leaf);color:var(--onleaf)}
 #timer .tw{height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));text-align:center}
+.timer-top{text-align:left;margin-bottom:10px}
+[data-back-today]{min-height:44px}
 #timer h2{font-size:26px}
 #timer .stage{display:grid;place-items:center;gap:22px;align-content:center}
-#timer .orb{width:min(62vw,280px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 45%,#ffe7a3,#f0b43a 55%,#c98a12);transform:scale(.55);box-shadow:0 0 60px rgba(240,180,58,.35)}
+#timer .orb{width:min(62vw,32dvh,280px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 45%,#ffe7a3,#f0b43a 55%,#c98a12);transform:scale(.55);box-shadow:0 0 60px rgba(240,180,58,.35)}
 #timer .phase{font:400 clamp(24px,6.5vw,34px) Georgia,"Times New Roman",serif;min-height:2.4em;display:grid;place-items:center;max-width:22ch}
 #timer .left{font-size:15px;opacity:.85}
 #timer .ctl{display:flex;gap:10px;justify-content:center}
-#timer .ctl button{background:rgba(255,255,255,.12);color:var(--onleaf);border-color:rgba(255,255,255,.3);min-width:110px}
+#timer .ctl button,#timer [data-back-today]{background:rgba(255,255,255,.12);color:var(--onleaf);border-color:rgba(255,255,255,.3);min-width:110px}
 @media (prefers-reduced-motion: reduce){#timer .orb{transform:scale(.78)!important}}
 @media (prefers-reduced-motion: no-preference){.view{animation:in .22s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 @media (min-width:640px){.tl li{grid-template-columns:96px minmax(0,1fr) 44px}.tl time{font-size:20px}}
@@ -227,7 +229,19 @@ fieldset.styles input{width:20px;height:20px;min-height:0;margin-top:3px;accent-
 .wnav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;position:sticky;bottom:-18px;background:var(--bg);padding:10px 0 2px}
 .wnav .primary{min-width:140px}
 
-/* How & why buttons, tip */
+/* Today guidance */
+.guidance{margin-top:10px;max-width:26rem}
+.guidance-label{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--mute)}
+.guidance-list{border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.guide-button{display:grid;grid-template-columns:26px minmax(0,1fr) 14px;align-items:center;gap:8px;min-height:44px;padding:6px 8px;border-radius:10px;background:var(--card);text-align:left;line-height:1.25;overflow-wrap:anywhere}
+.guidance-list .guide-button{width:100%;border:0;background:transparent}
+.guidance-list .guide-button + .guide-button{border-top:1px solid var(--line);border-top-left-radius:0;border-top-right-radius:0}
+.guide-button svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.guide-icon{width:26px;height:26px;display:grid;place-items:center;border-radius:7px;background:var(--turbg);color:var(--tur)}
+.guide-button .guide-arrow{width:14px;color:var(--mute)}
+@media (hover:hover){.guide-button:hover,.guidance-list .guide-button:hover{background:var(--okbg)}}
+
+/* Tips and secondary actions */
 .gold{color:var(--tur);font-weight:700}
 .how{min-height:40px;padding:4px 14px;font-size:14px;color:var(--tur);border-color:var(--turbg);background:var(--turbg)}
 .tip{background:var(--turbg)}
@@ -295,3 +309,57 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 .trapbox p{margin:4px 0 0;font-size:15px}
 .sheet .trapbox,#sheet .trapbox{background:var(--turbg)}
 .gready{background:var(--card);border-radius:12px;padding:10px 12px;margin:12px auto 0;max-width:34ch;font-size:16px!important}
+
+/* The day's meal and its cooking guide use Prana's existing theme colors. */
+.today-date{color:var(--mute);margin:0 0 10px}
+.featured-meal{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:14px 0}
+.meal-photo{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:270px;object-fit:cover}
+.featured-meal .meal-photo{aspect-ratio:2/1}
+.xb .meal-photo{border-radius:12px;margin:10px 0 14px}
+.featured-meal-copy{padding:16px}
+.featured-meal-slot,.cook-step-label{color:var(--tur);font-weight:700;font-size:15px;margin:0 0 4px}
+.featured-meal h3{font-size:clamp(26px,7vw,36px)}
+.featured-meal-summary,.cook-summary{color:var(--mute);margin:4px 0}
+.featured-meal-meta{margin:4px 0;font-weight:600}
+.featured-meal-actions,.cook-actions{display:flex;align-items:stretch;gap:8px}
+.featured-meal-actions{margin-top:10px}
+.featured-meal-actions button,.cook-actions button,.cook-time button{min-height:48px;border-radius:12px;line-height:1.25}
+.featured-meal-actions .primary,.cook-actions .primary{flex:1}
+.featured-meal .gtiny{margin-top:10px}
+
+#cook-dialog{height:min(844px,calc(100dvh - 32px));max-height:none;overflow:hidden}
+.cook-body{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.cook-top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:calc(8px + env(safe-area-inset-top)) 20px 8px;border-bottom:1px solid var(--line)}
+.cook-top button{border:0;background:transparent;padding:4px 8px;color:var(--tur);text-align:left;min-height:48px}
+.cook-top span,.cook-context{color:var(--mute);font-weight:600}
+.cook-content{padding:20px;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+.cook-content h2{font-size:clamp(28px,8.5vw,34px);margin:0 0 4px}
+.cook-content h3{font-size:23px;margin:12px 0 4px}
+.cook-content .meal-photo{aspect-ratio:2/1;border-radius:16px;margin-bottom:14px}
+.cook-content ul,.cook-content ol{margin:4px 0 12px;padding-left:20px}
+.cook-content li + li{margin-top:3px}
+.recipe-metrics{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.recipe-metrics div{display:flex;flex:1 1 100px;flex-direction:column-reverse;line-height:1.25;gap:2px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.recipe-metrics dt{color:var(--mute);font-size:14px}
+.recipe-metrics dd{margin:0;font-size:18px;font-weight:700}
+.recipe-directions{border-top:1px solid var(--line);padding-top:8px;margin-top:14px}
+.recipe-directions summary{min-height:44px;padding:8px 0;color:var(--tur);font-weight:600;cursor:pointer}
+.cook-actions{padding:16px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.cook-context{margin:0 0 4px}
+.cook-progress{display:flex;gap:5px;margin:4px 0 20px}
+.cook-progress span{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.cook-progress .active{background:var(--tur)}
+.cook-step{font-size:20px;line-height:1.35;margin:10px 0 18px}
+.cook-time,.cook-prep{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px;margin-top:16px}
+.cook-time{display:grid;gap:8px}
+.cook-time p,.cook-prep b{color:var(--tur);font-size:15px;font-weight:700;margin:0}
+.cook-time [role=status]:empty{display:none}
+#cook-countdown{font:400 36px/1.2 Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums}
+@media (max-width:600px){
+ #cook-dialog{width:100%;max-width:none;height:100dvh;inset:0;margin:0;border-radius:0}
+}
+@media (min-width:650px){
+ .featured-meal.has-photo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+ .featured-meal.has-photo .meal-photo{height:100%;max-height:none;min-height:180px}
+ .featured-meal-copy{padding:22px}
+}
