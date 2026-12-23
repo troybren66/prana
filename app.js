@@ -279,9 +279,9 @@ function guideButton(label, action, id) {
   </button>`;
 }
 
-function itemBody(x, P_) {
+function itemBody(x, P_, hasMealCard) {
   let h = '';
-  if (x.meal) h += `${mealBtn(x.meal)}${x.meal !== basePlan(todayName())[x.k] ? ' <span class="badge">swapped</span>' : ''}<div class="d">${esc(M[x.meal].portion)}${x.extra ? '. ' + esc(x.extra) : ''}</div>`;
+  if (x.meal) h += `${hasMealCard ? '' : mealBtn(x.meal)}${x.meal !== basePlan(todayName())[x.k] ? ' <span class="badge">swapped</span>' : ''}<div class="d">${esc(M[x.meal].portion)}${x.extra ? '. ' + esc(x.extra) : ''}</div>`;
   else if (x.pid) {
     const p = PR[x.pid];
     h += `${pracBtn(x.pid, p.name === x.t ? 'How and why' : p.name)}${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}${x.slot && x.pid !== slotDefault(x.slot) ? ' <span class="badge">swapped</span>' : ''}<div class="d">${esc(p.why.split('. ')[0].replace(/\.$/, ''))}.</div>`;
@@ -291,7 +291,7 @@ function itemBody(x, P_) {
   const acts = [];
   const tid = x.timer || x.pid;
   if (tid && PR[tid] && PR[tid].timer) acts.push(startBtn(tid, x.k));
-  if (x.meal && energy() !== 'low') acts.push(`<button type="button" class="swap" data-swap="${todayName()}|${x.k}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap meal</button>`);
+  if (x.meal && !hasMealCard && energy() !== 'low') acts.push(`<button type="button" class="swap" data-swap="${todayName()}|${x.k}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap meal</button>`);
   if (watch && watch.k === x.k && energy() !== 'low') acts.push(guideButton('Watch-out', 'trap', watch.id));
   if (x.slot) acts.push(`<button type="button" class="swap" data-pswap="${x.slot}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap</button>`);
   if (acts.length) h += `<div class="acts">${acts.join('')}</div>`;
@@ -374,24 +374,25 @@ function renderToday() {
   const cands = it.map(x => ({k: x.k, id: stepTrap(x)})).filter(c => c.id && TRAP[c.id]);
   watch = cands.length ? cands[dayOfYear() % cands.length] : null;
   const done = S.get('done-' + dayKey(), {});
+  const featured = featuredMeal(it, done, {}, W);
   let html = '', part = '';
   for (const x of it) {
     if (x.part !== part) { if (part) html += '</ul>'; part = x.part; html += `<div class="part"><h3>${PARTS[part][0]}</h3><span>${PARTS[part][1]}</span></div><ul class="tl">`; }
-    html += `<li class="${done[x.k] ? 'done' : ''}"><time>${fmt(x.m)}</time><div><div class="t"><span class="k ${x.kind}">${x.kind === 'food' ? 'FOOD' : 'PRACTICE'}</span>${esc(x.t)}</div>${itemBody(x, pm)}</div><button type="button" class="tick" data-k="${x.k}" aria-pressed="${!!done[x.k]}" aria-label="Mark ${esc(x.t)} done">✓</button></li>`;
+    const hasMealCard = x === featured;
+    html += `<li class="${done[x.k] ? 'done' : ''}">
+      <time>${fmt(x.m)}</time><div><div class="t"><span class="k ${x.kind}">${x.kind === 'food' ? 'FOOD' : 'PRACTICE'}</span>${esc(x.t)}</div>${itemBody(x, pm, hasMealCard)}</div>
+      <button type="button" class="tick" data-k="${x.k}" aria-pressed="${!!done[x.k]}" aria-label="Mark ${esc(x.t)} done">✓</button>
+      ${hasMealCard ? featuredMealCard(x, false) : ''}
+    </li>`;
   }
   $('tl').innerHTML = html + '</ul>';
   const nowAdj = todayMinute(W);
-  const meal = featuredMeal(it, done, {}, W);
-  const featured = $('featured-meal');
-  featured.hidden = !meal;
-  featured.innerHTML = meal ? featuredMealCard(meal, false) : '';
   const next = it.find(x => !done[x.k] && x.m >= nowAdj - 45);
   let nh;
-  if (next && next !== meal) {
+  if (next) {
     const what = next.meal ? mealBtn(next.meal) : next.pid ? pracBtn(next.pid) : `<span>${esc(next.d || '')}</span>`;
     nh = `<small>Up next · ${fmt(next.m)}</small><b>${esc(next.t)}</b>${what}`;
-  } else if (next) nh = '';
-  else if (it.some(x => !done[x.k])) nh = `<small>Later today</small><b>Pick up where you’d like</b><span>Today's steps are still available below.</span>`;
+  } else if (it.some(x => !done[x.k])) nh = `<small>Later today</small><b>Pick up where you’d like</b><span>Today's steps are still available below.</span>`;
   else nh = `<small>Day complete</small><b>Time to wind down</b>`;
   if (plan.note && energy() !== 'low') nh += `<p class="small" style="color:var(--onleaf);opacity:.9">${esc(plan.note)}</p>`;
   $('now').hidden = !nh;

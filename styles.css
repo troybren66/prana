@@ -314,6 +314,7 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 .today-date{color:var(--mute);margin:0 0 10px}
 .featured-meal{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:14px 0}
 .meal-photo{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:270px;object-fit:cover}
+.tl .featured-meal{grid-column:1/-1;margin:0}
 .featured-meal .meal-photo{aspect-ratio:2/1}
 .xb .meal-photo{border-radius:12px;margin:10px 0 14px}
 .featured-meal-copy{padding:16px}
