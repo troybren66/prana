@@ -176,7 +176,7 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden}
 .steps{margin:6px 0;padding-left:22px}
 .steps li{margin:6px 0}
 .install{background:var(--card);border-radius:14px;padding:12px 14px;margin:14px 0}
-.install b{display:block;margin-bottom:4px}
+.install>b:first-child{display:block;margin-bottom:4px}
 #timer{max-width:100vw;max-height:100dvh;width:100vw;height:100dvh;border-radius:0;margin:0;background:var(--leaf);color:var(--onleaf)}
 #timer .tw{height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));text-align:center}
 #timer h2{font-size:26px}
