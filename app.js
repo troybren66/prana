@@ -38,6 +38,7 @@ function setStyle(v) { style = v; S.set('style', v); renderMeals(); renderShop()
 const PR = Object.fromEntries(P.practices.map(p => [p.id, p]));
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isAndroid = /Android/i.test(navigator.userAgent);
+const isSamsung = /SamsungBrowser/i.test(navigator.userAgent);
 const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
 /* ---------------- routing ---------------- */
@@ -925,8 +926,9 @@ window.addEventListener('appinstalled', () => { deferred = null; });
 function installHTML() {
   if (standalone()) return `<div class="install"><b>You're using the installed app.</b>Prana works offline, so the shopping list is ready even with no signal in the store.</div>`;
   if (deferred) return `<div class="install"><b>Add Prana to your home screen</b>It opens full screen like an app and works offline.<p><button type="button" class="primary" id="installbtn">Install Prana</button></p></div>`;
-  if (isIOS) return `<div class="install"><b>Add Prana to your home screen</b><ol class="steps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow pointing up).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>Prana then opens full screen from its own icon and works offline.</div>`;
-  if (isAndroid) return `<div class="install"><b>Add Prana to your home screen</b><ol class="steps"><li>Tap the <b>⋮</b> menu in Chrome.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>Prana then opens full screen from its own icon and works offline.</div>`;
+  if (isIOS) return `<div class="install"><b>Add Prana to your home screen</b><ol class="steps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow pointing up). Don't see it? Tap the <b>⋯</b> or <b>☰</b> button by the web address first.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>Prana then opens full screen from its own icon and works offline.</div>`;
+  if (isSamsung) return `<div class="install"><b>Add Prana to your home screen</b><ol class="steps"><li>Tap the <b>☰</b> menu at the bottom right of Samsung Internet.</li><li>Tap <b>Add page to</b>, then <b>Home screen</b>.</li></ol>Prana then opens full screen from its own icon and works offline.</div>`;
+  if (isAndroid) return `<div class="install"><b>Add Prana to your home screen</b><ol class="steps"><li>Tap the <b>⋮</b> menu at the top right of Chrome.</li><li>Tap <b>Install app</b> or <b>Add to home screen</b>. If it asks, choose <b>Install</b>.</li></ol>Using another browser? Look for <b>Add to home screen</b> in its menu.<p class="small" style="margin:6px 0 0">Prana then opens full screen from its own icon and works offline.</p></div>`;
   return `<div class="install"><b>Best on your phone</b>Open this page on your phone and add it to your home screen. On a computer, look for the install icon in the address bar.</div>`;
 }
 const WSTEPS = [
