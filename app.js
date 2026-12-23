@@ -916,7 +916,12 @@ function openRecipe(id, step = -1) {
   cooking = {meal, step: meal.stepTimers ? step : -1, returnLabel};
   renderCook();
   if (!cookDialog.open) cookDialog.showModal();
+  focusCookTitle();
+}
+
+function focusCookTitle() {
   $('cook-title').focus({preventScroll: true});
+  cookBody.querySelector('.cook-content').scrollTop = 0;
 }
 
 function recipeOverview(meal) {
@@ -1022,7 +1027,7 @@ cookDialog.addEventListener('click', e => {
     stopCookClock();
     cooking.step += next ? 1 : -1;
     renderCook();
-    $('cook-title').focus({preventScroll: true});
+    focusCookTitle();
   }
 });
 cookDialog.addEventListener('close', () => { if (!cookDialog.open) stopCookClock(); });
