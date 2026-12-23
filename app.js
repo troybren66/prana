@@ -856,6 +856,20 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-alltraps]')) { $('sheet').close(); ltab = 'traps'; renderLearn(); location.hash = 'learn'; return; }
   const p = e.target.closest('[data-p]'); if (p) { openPractice(p.dataset.p); return; }
   const t = e.target.closest('[data-t]'); if (t) { resetActiveDemos(document); if ($('sheet').open) $('sheet').close(); startTimer(t.dataset.t, t.dataset.k); return; }
+  const backToday = e.target.closest('[data-back-today]');
+  if (backToday) {
+    const dialog = backToday.closest('dialog');
+    if (dialog.id === 'timer') {
+      stopTimer();
+    } else {
+      stopCookClock();
+      dialog.close();
+    }
+    location.hash = 'today';
+    show('today');
+    $('v-today').focus({preventScroll: true});
+    return;
+  }
   if (e.target.closest('[data-close]')) { e.target.closest('dialog').close(); }
 });
 for (const d of [$('sheet'), $('welcome')]) d.addEventListener('click', e => { if (e.target === d) d.close(); });
@@ -893,7 +907,8 @@ function renderCook() {
       <p class="cook-step">${esc(meal.steps[step])}</p>
       ${seconds ? `<div class="cook-time"><button type="button" class="how" data-cook-time>Start ${seconds / 60}-minute timer</button><span id="cook-countdown" role="timer"></span><span class="small" id="cook-timer-status" role="status"></span></div>` : ''}`;
   }
-  cookBody.innerHTML = `<div class="cook-top"><p class="featured-meal-slot">${label}</p><button type="button" data-close>Close</button></div>
+  cookBody.innerHTML = `<div class="cook-top"><button type="button" data-back-today>← Back to Today</button><button type="button" data-close>Close</button></div>
+    <p class="featured-meal-slot">${label}</p>
     <h2 id="cook-title" tabindex="-1">${esc(meal.name)}</h2>${body}
     <div class="row cook-actions">
       ${finished ? '<button type="button" class="primary" data-close>Done</button>' : `<button type="button" class="primary" data-cook-next>${overview ? 'Begin recipe' : step === meal.steps.length - 1 ? 'Finish' : 'Next step'}</button>`}

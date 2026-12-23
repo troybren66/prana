@@ -179,13 +179,15 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden}
 .install>b:first-child{display:block;margin-bottom:4px}
 #timer{max-width:100vw;max-height:100dvh;width:100vw;height:100dvh;border-radius:0;margin:0;background:var(--leaf);color:var(--onleaf)}
 #timer .tw{height:100%;display:grid;grid-template-rows:auto 1fr auto;padding:calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));text-align:center}
+.timer-top{text-align:left;margin-bottom:10px}
+[data-back-today]{min-height:44px}
 #timer h2{font-size:26px}
 #timer .stage{display:grid;place-items:center;gap:22px;align-content:center}
-#timer .orb{width:min(62vw,280px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 45%,#ffe7a3,#f0b43a 55%,#c98a12);transform:scale(.55);box-shadow:0 0 60px rgba(240,180,58,.35)}
+#timer .orb{width:min(62vw,32dvh,280px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 45%,#ffe7a3,#f0b43a 55%,#c98a12);transform:scale(.55);box-shadow:0 0 60px rgba(240,180,58,.35)}
 #timer .phase{font:400 clamp(24px,6.5vw,34px) Georgia,"Times New Roman",serif;min-height:2.4em;display:grid;place-items:center;max-width:22ch}
 #timer .left{font-size:15px;opacity:.85}
 #timer .ctl{display:flex;gap:10px;justify-content:center}
-#timer .ctl button{background:rgba(255,255,255,.12);color:var(--onleaf);border-color:rgba(255,255,255,.3);min-width:110px}
+#timer .ctl button,#timer [data-back-today]{background:rgba(255,255,255,.12);color:var(--onleaf);border-color:rgba(255,255,255,.3);min-width:110px}
 @media (prefers-reduced-motion: reduce){#timer .orb{transform:scale(.78)!important}}
 @media (prefers-reduced-motion: no-preference){.view{animation:in .22s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 @media (min-width:640px){.tl li{grid-template-columns:96px minmax(0,1fr) 44px}.tl time{font-size:20px}}

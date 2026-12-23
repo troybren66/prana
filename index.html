@@ -24,7 +24,7 @@
 </header>
 
 <main>
-<section class="view" id="v-today">
+<section class="view" id="v-today" tabindex="-1" aria-label="Today">
 <div id="todayGentle" hidden></div>
 <div id="todayFull">
 <h2>Today</h2>
@@ -105,7 +105,7 @@
 <dialog id="sheet" aria-label="Practice"><div class="dlg" id="sbody"></div></dialog>
 <dialog id="cook-dialog" aria-labelledby="cook-title"><div class="dlg cook-body" id="cook-body"></div></dialog>
 <dialog id="timer" aria-label="Practice timer"><div class="tw">
-<div><h2 id="tname"></h2><div class="left" id="tleft"></div></div>
+<div><div class="timer-top"><button type="button" data-back-today>← Back to Today</button></div><h2 id="tname"></h2><div class="left" id="tleft"></div></div>
 <div class="stage"><div class="orb" id="orb"></div><div class="phase" id="tphase" aria-live="polite"></div><p class="thint" id="thint"></p></div>
 <div class="ctl"><button type="button" id="tpause">Pause</button><button type="button" id="tstop">Done</button></div>
 </div></dialog>
