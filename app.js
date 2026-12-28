@@ -2014,8 +2014,8 @@ function openOnboarding(step = 0) {
   dialog.classList.add('first-run');
   if (!question) {
     body.innerHTML = `<div class="welcome-intro">${welcomeLogo}<p class="welcome-brand">Prana</p>
-      <h2 id="wtitle" class="programmatic-focus" tabindex="-1">A steadier day, one small habit at a time.</h2>
-      <p>A warm drink, a few quiet breaths, and something good for lunch. Build a daily rhythm that fits your life.</p>
+      <h2 id="wtitle" class="programmatic-focus" tabindex="-1">A steady and balanced day, one small habit at a time.</h2>
+      <p>Prana helps you build a daily rhythm that fits your life.</p>
       <div class="welcome-actions">
         <div><button type="button" class="primary" id="wbegin" aria-describedby="welcome-begin-description">Find my rhythm</button>
           <p class="welcome-action-description" id="welcome-begin-description">Answer four quick questions to tailor your first week.</p></div>
