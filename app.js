@@ -605,8 +605,8 @@ function renderProgression(rhythm, plan, pickerOpen) {
       `<button type="button" data-rhythm-focus="${id}" aria-pressed="${id === rhythm.focus}">${option.label}</button>`).join('')}</div></details>`;
   if (rhythm.dietSince == null) return `<section class="rhythm-milestone">
     <h4>Next up · Your Sattvic menu</h4>
-    <p>Aim for 12 of your first 21 anchor check-ins to add breakfast, dinner, and one optional practice. Your check-ins carry forward if you need more time.</p>
-    ${progressBar('anchor check-ins', rhythm.anchors, ANCHOR_TARGET)}
+    <p>Complete ${ANCHOR_TARGET} daily check-ins to unlock more meals. Each habit you check off counts once. Your progress carries forward.</p>
+    ${progressBar('daily check-ins', rhythm.anchors, ANCHOR_TARGET)}
     <ul class="rhythm-locked" aria-label="Upcoming meals and practice">
       <li><b>Breakfast</b><span>${esc(mealTitle(M[plan.b]))}</span></li>
       <li><b>Light dinner</b><span>${esc(mealTitle(M[plan.d]))}</span></li>
@@ -645,7 +645,7 @@ function renderStarter(items, done, rhythm, plan) {
   const caption = rhythm.simple ? 'Simplified for today' : hasMeals ? 'Full diet rhythm'
     : day <= 7 ? `First week · Day ${day} of 7` : 'Building your rhythm';
   const intro = day === 1 && !hasMeals && !rhythm.simple
-    ? `${STARTER_GOALS[setup.goal]?.dayOne || STARTER_GOALS.calm.dayOne} Complete 12 anchor check-ins to unlock your next step.`
+    ? `${STARTER_GOALS[setup.goal]?.dayOne || STARTER_GOALS.calm.dayOne} Complete ${ANCHOR_TARGET} daily check-ins to unlock more meals.`
     : hasMeals ? 'Keep the three anchors, with breakfast and a light dinner when they fit.' : 'Start with whichever anchor fits today.';
   section.innerHTML = `<div class="starter-intro">
     <p class="starter-caption">${caption}</p>
@@ -677,7 +677,7 @@ function renderToday() {
   if (prior.practiceSince == null && rhythm.practiceSince != null) {
     $('rhythm-announcement').textContent = 'You reached the meal milestone. Your full daily plan is ready.';
   } else if (prior.dietSince == null && rhythm.dietSince != null) {
-    $('rhythm-announcement').textContent = 'You reached 12 anchor check-ins. Breakfast and dinner are ready.';
+    $('rhythm-announcement').textContent = `You completed ${ANCHOR_TARGET} daily check-ins. Breakfast and dinner are ready.`;
   }
   const low = energy() === 'low';
   const starter = !low && (!rhythm.full || rhythm.simple);
@@ -2213,7 +2213,7 @@ document.addEventListener('change', async e => {
 
 const USE_GUIDE = [
   ['today', 'Today', 'Plan your day and check in', [
-    'Start with warm water, a short breath practice, and lunch. After 12 anchor check-ins, breakfast and dinner join Today. Use <b>Swap meal</b> to change the plan.',
+    `Start with warm water, a short breath practice, and lunch. After ${ANCHOR_TARGET} daily check-ins, breakfast and dinner join Today. Each completed habit counts as one check-in. Use <b>Swap meal</b> to change the plan.`,
     'Log 15 of 21 meals in seven days to reach the full daily plan. You can open it at any time using the shortcut in the starter plan, or simplify back to three anchors for today.',
     'Check in at the top of Today. On the full plan, choosing <b>Restless</b> or <b>Unsure</b> offers Gentle Day. To keep just your three anchors today, use <b>Busy day? Simplify to 3 core anchors</b>.',
     'At the end of the day, use the energy choices and optional reflection to notice how it went.'
