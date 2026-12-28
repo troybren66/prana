@@ -77,10 +77,13 @@ function show(v) {
   if (v === 'practice') renderPractice();
   if (v === 'chakra') {
     const highlight = nextChakraLight;
+    const celebrate = nextChakraCelebrationDay === dayKey();
     nextChakraLight = '';
-    renderChakras(highlight);
+    nextChakraCelebrationDay = '';
+    renderChakras(highlight, celebrate);
     $('chakra-title').focus({preventScroll: true});
-    $('chakra-status').textContent = highlight ? `${chakraById[highlight].name} lit up.` : '';
+    $('chakra-status').textContent = celebrate ? 'All seven chakras lit today.' :
+      highlight ? `${chakraById[highlight].name} lit up.` : '';
   }
   window.scrollTo(0, 0);
   if (v === 'today' && focusPostSit) {
@@ -824,6 +827,7 @@ const chakraById = Object.fromEntries(P.chakras.map(center => [center.id, center
 const chakraDialog = $('chakra-dialog');
 const chakraBody = $('chakra-dialog-body');
 let editCheckInDay = '', afterSitDay = '', nextChakraLight = '', focusPostSit = false;
+let nextChakraCelebrationDay = '';
 const afterSit = () => afterSitDay === dayKey();
 const pranaName = () => S.get('name', '').trim().slice(0, 40);
 
@@ -882,22 +886,25 @@ function chakraDone() {
   return saved.day === dayKey() && Array.isArray(saved.done) ? saved.done : [];
 }
 
-function renderChakras(highlight = '') {
+function renderChakras(highlight = '', celebrate = false) {
   const done = chakraDone();
   const total = P.chakras.filter(center => done.includes(center.id)).length;
+  const aligned = total === P.chakras.length;
   const map = $('chakra-map');
   map.dataset.day = dayKey();
   map.innerHTML = `<figure class="chakra-figure">
     <figcaption>
-      <span><strong>${total} of 7</strong> lit today</span>
-      <span>${highlight ? `${chakraById[highlight].name} lit up` : total === 7 ? 'All seven explored' : 'Tap a center to explore'}</span>
+      <span><strong>${total} of ${P.chakras.length}</strong> lit today</span>
+      <span>${aligned ? 'Daily alignment complete' : highlight ? `${chakraById[highlight].name} lit up` : 'Tap a center to explore'}</span>
     </figcaption>
-    <div class="chakra-art">
+    <div class="chakra-art${aligned ? ' chakra-aligned' : ''}${aligned && celebrate ? ' chakra-celebrating' : ''}">
       <img src="img/chakra-figure.webp" alt="" width="768" height="1152">
-      ${P.chakras.map(({id, name, color, position}) => `<button type="button"
-        class="chakra-marker${done.includes(id) ? ' lit' : ''}${id === highlight ? ' new-light' : ''}"
+      ${aligned ? '<span class="chakra-aura" aria-hidden="true"></span>' : ''}
+      ${aligned && celebrate ? '<span class="chakra-energy-pulse" aria-hidden="true"></span>' : ''}
+      ${P.chakras.map(({id, name, color, position}, index) => `<button type="button"
+        class="chakra-marker${done.includes(id) ? ' lit' : ''}${id === highlight && !celebrate ? ' new-light' : ''}"
         data-chakra-open="${id}" aria-label="${name}, ${done.includes(id) ? 'lit' : 'explore'}"
-        style="--center:${color};--position:${position}%"><span class="chakra-halo" aria-hidden="true"></span>
+        style="--center:${color};--position:${position}%;--sequence:${index}"><span class="chakra-halo" aria-hidden="true"></span>
         <span class="chakra-ring" aria-hidden="true"></span><span class="chakra-core" aria-hidden="true"></span></button>`).join('')}
     </div></figure>
     ${afterSit() ? '<button type="button" class="primary chakra-post-sit" data-post-sit>Check in after your sit</button>' : ''}
@@ -933,11 +940,17 @@ function postSitCheckIn() {
 }
 
 function completeChakra(id, sit) {
+  const day = dayKey();
   const done = chakraDone(), alreadyLit = done.includes(id);
-  if (sit) afterSitDay = dayKey();
+  if (sit) afterSitDay = day;
   chakraDialog.close();
   if (alreadyLit && sit) { postSitCheckIn(); return; }
-  S.set('chakra-progress', {day:dayKey(), done:alreadyLit ? done.filter(key => key !== id) : [...done, id]});
+  const saved = S.get('chakra-progress', {});
+  const updated = alreadyLit ? done.filter(key => key !== id) : [...done, id];
+  const celebrated = saved.day === day &&
+    (saved.celebrated === true || P.chakras.every(center => done.includes(center.id)));
+  const celebrate = !celebrated && P.chakras.every(center => updated.includes(center.id));
+  S.set('chakra-progress', {day, done:updated, celebrated:celebrated || celebrate});
   if (alreadyLit) {
     if (!$('v-chakra').hidden) {
       const origin = document.activeElement.closest('.chakra-marker') ? '.chakra-marker' : '.chakra-list button';
@@ -948,6 +961,7 @@ function completeChakra(id, sit) {
     return;
   }
   nextChakraLight = id;
+  nextChakraCelebrationDay = celebrate ? day : '';
   if (location.hash === '#chakra') show('chakra');
   else location.hash = 'chakra';
 }
@@ -2152,7 +2166,8 @@ const progressValidators = {
     optional(value.focus, id => string(id) && Object.hasOwn(RHYTHM_FOCUS, id)) &&
     optional(value.added, id => string(id) && !!PR[id] && Object.hasOwn(PRACTICE_OFFSETS, id)) &&
     optional(value.simpleDay, id => string(id) && dateKey(id)),
-  'chakra-progress': value => isRecord(value) && string(value.day) && dateKey(value.day) && idList(value.done, chakraById),
+  'chakra-progress': value => isRecord(value) && string(value.day) && dateKey(value.day) &&
+    idList(value.done, chakraById) && optional(value.celebrated, boolean),
   notforme: value => idList(value, PR),
   shop: checks,
   swaps: value => recordOf(value, key => P.days.includes(key), mealSwaps),
