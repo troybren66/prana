@@ -328,11 +328,14 @@ function windDown() { return ['sit', 'bhramari', 'bhramari', 'sit', 'legsup', 'b
 
 const energy = () => S.get('energy-' + dayKey(), '');
 const STARTER_GOALS = {
-  calm: {label:'A calmer mind', description:'Start with a short breathing practice and work toward a quiet pause you can add to your day.', focus:'calm'},
-  energy: {label:'More energy', description:'Build a simple morning rhythm and add a few minutes of daylight when you’re ready.', focus:'morning'},
-  meals: {label:'Help with a better diet and meal planning', description:'Start with a lunch you can swap, then add breakfast and dinner from the weekly menu.', focus:'meals'},
-  digestion: {focus:'meals'},
-  sleep: {focus:'calm'}
+  calm: {label:'A calmer mind', description:'Start with a short breathing practice and work toward a quiet pause you can add to your day.',
+    dayOne:'Make a little space for a calmer mind.', focus:'calm'},
+  energy: {label:'More energy', description:'Build a simple morning rhythm and add a few minutes of daylight when you’re ready.',
+    dayOne:'Build steadier morning energy with three small habits.', focus:'morning'},
+  meals: {label:'Help with a better diet and meal planning', description:'Start with a lunch you can swap, then add breakfast and dinner from the weekly menu.',
+    dayOne:'Make meal planning easier, starting with lunch.', focus:'meals'},
+  digestion: {dayOne:'Build a regular mealtime, starting with lunch.', focus:'meals'},
+  sleep: {dayOne:'Start with a daytime rhythm you can repeat.', focus:'calm'}
 };
 const RHYTHM_FOCUS = {
   morning: {label:'Slow mornings', practice:'earth', reason:'Use getting up as your cue to spend a few minutes in daylight, even when it’s cloudy.'},
@@ -635,18 +638,21 @@ function renderProgression(rhythm, plan, pickerOpen) {
   </section>`;
 }
 function renderStarter(items, done, rhythm, plan) {
-  const day = starterDay(starterPlan());
+  const setup = starterPlan(), day = starterDay(setup);
   const section = $('todayStarter');
   const pickerOpen = section.querySelector('#rhythm-focus-picker')?.open;
   const hasMeals = !rhythm.simple && rhythm.dietSince != null;
   const caption = rhythm.simple ? 'Simplified for today' : hasMeals ? 'Full diet rhythm'
     : day <= 7 ? `First week · Day ${day} of 7` : 'Building your rhythm';
+  const intro = day === 1 && !hasMeals && !rhythm.simple
+    ? `${STARTER_GOALS[setup.goal]?.dayOne || STARTER_GOALS.calm.dayOne} Complete 12 anchor check-ins to unlock your next step.`
+    : hasMeals ? 'Keep the three anchors, with breakfast and a light dinner when they fit.' : 'Start with whichever anchor fits today.';
   section.innerHTML = `<div class="starter-intro">
     <p class="starter-caption">${caption}</p>
     <h3 id="starter-title" class="programmatic-focus" tabindex="-1">${hasMeals ? 'Your daily anchors and meals' : 'Three small anchors'}</h3>
+    <p class="starter-intro-note">${intro}</p>
     ${rhythm.simple ? '<p><button type="button" class="mlink rhythm-shortcut" data-rhythm="resume">Return to my usual rhythm</button></p>'
       : '<p><button type="button" class="mlink rhythm-shortcut" data-rhythm="full">Already have a steady rhythm? Switch to the full daily plan.</button></p>'}
-    <p>${hasMeals ? 'Keep the three anchors, with breakfast and a light dinner when they fit.' : 'Start with whichever anchor fits today.'}</p>
   </div>
   <ul class="starter-list">${items.map(x => `<li${done[x.k] ? ' class="done"' : ''}>
     <div><time>${fmt(x.m)}</time><h4>${esc(x.t)}</h4>
@@ -804,9 +810,10 @@ function renderEnergy() {
   const greeting = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
   const center = mood && chakraById[mood.center];
   const title = recheck ? 'How do you feel after your sit?' : picking ? 'How are you feeling today?' : 'Your check-in';
-  const gentleAction = picking || value !== 'low'
+  const offerGentle = fullPlan() ? !picking && (value === 'restless' || value === 'unsure') : picking || value !== 'low';
+  const gentleAction = offerGentle
     ? `<div class="check-in-gentle"><button type="button" class="mlink" data-energy="low" aria-describedby="gentle-day-hint">${GENTLE_DAY_LABEL}</button>
-      <p class="small" id="gentle-day-hint">Simpler meals and smaller steps for today.</p></div>` : '';
+      <p class="small" id="gentle-day-hint">Try a gentler schedule with simpler meals and a shorter breath practice.</p></div>` : '';
   const content = `<div class="check-in-top">
     <div>${name ? `<p class="check-in-greeting">Good ${greeting}, ${esc(name)}.</p>` : ''}
     <h3 class="eh programmatic-focus" id="check-in-title" tabindex="-1">${title}</h3></div>
@@ -1484,7 +1491,7 @@ function renderPractice() {
       ${p.id === rhythm.added ? '<p class="small">Scheduled on Today.</p>'
         : canSchedulePractice(p.id, rhythm) ? `<button type="button" data-review-practice="${esc(p.id)}">${added ? 'Review and replace practice' : 'Add to Today'}</button>` : ''}
     </div></details>`).join('');
-  if (pcat === 'gentle') h = `<p class="small">The gentlest practices, for days when energy or motivation is low. Each one takes a few minutes or less. On Today, tap <b>${GENTLE_DAY_LABEL}</b> for a gentler routine.</p>` + h;
+  if (pcat === 'gentle') h = '<p class="small">The gentlest practices, for days when energy or motivation is low. Each one takes a few minutes or less. You can find Gentle Day in the check-in on Today.</p>' + h;
   const hid = hiddenSuggestions().filter(id => PR[id]);
   const note = hid.length ? `<p class="small">Not suggested on Today: ${hid.map(id => `<button type="button" class="mlink" data-unhide="${id}">${esc(PR[id].name)}, suggest again</button>`).join(' · ')}</p>` : '';
   const scheduled = added
@@ -2183,7 +2190,8 @@ const USE_GUIDE = [
   ['today', 'Today', 'Plan your day and check in', [
     'Start with warm water, a short breath practice, and lunch. After 12 anchor check-ins, breakfast and dinner join Today. Use <b>Swap meal</b> to change the plan.',
     'Log 15 of 21 meals in seven days to reach the full daily plan. You can open it at any time using the shortcut in the starter plan, or simplify back to three anchors for today.',
-    `Check in at the top of Today. <b>${GENTLE_DAY_LABEL}</b> opens a gentler routine. At the end of the day, use the energy choices and optional reflection to notice how it went.`
+    'Check in at the top of Today. On the full plan, choosing <b>Restless</b> or <b>Unsure</b> offers Gentle Day. To keep just your three anchors today, use <b>Busy day? Simplify to 3 core anchors</b>.',
+    'At the end of the day, use the energy choices and optional reflection to notice how it went.'
   ]],
   ['shop', 'Shop', 'Make a grocery list', [
     'Tap <b>Build my list from this week’s menu</b> for a list that follows your meal swaps, or use the full list. Tick off what you already have.',
@@ -2229,7 +2237,7 @@ const WSTEPS = [
     <p>Every habit comes with a short "why", so it makes sense instead of feeling like a rule.</p>`},
   {t: 'How to use it', h: howToUseGuide},
   {t: 'For low days', h: `<p>Some days you'll feel tired, flat or unmotivated. That's normal, and it's often when a little care helps most.</p>
-    <div class="install"><b>${GENTLE_DAY_LABEL}</b>Tap this at the top of Today for a shorter breath practice, simpler meals, and smaller steps.</div>
+    <div class="install"><b>${GENTLE_DAY_LABEL}</b>Find it in your check-in. On the full plan, it appears after you choose Restless or Unsure. Gentle Day offers a shorter breath practice and simpler meals.</div>
     <p class="small">Prana is a traditional lifestyle guide, not medical advice. If you're struggling for a while, please reach out to someone you trust or a doctor.</p>`}
 ];
 const welcomeLogo = '<svg class="wlogo" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 3C12 10 6 22 8 36c2 9 10 13 18 13s16-4 18-13C46 22 40 10 26 3z" fill="#3f8a58"/><path d="M26 6v42" stroke="#9fd0ad" stroke-width="1.5"/><circle cx="26" cy="30" r="9" fill="#f0b43a"/><path d="M26 21a9 9 0 0 1 0 18z" fill="#fff4d6"/></svg>';
@@ -2284,10 +2292,11 @@ function openOnboarding(step = 0) {
           <p class="welcome-action-description" id="welcome-begin-description">Answer four quick questions to tailor your first week.</p></div>
         <div><button type="button" class="mlink" id="wskip" aria-describedby="welcome-skip-description">Start with the default plan</button>
           <p class="welcome-action-description" id="welcome-skip-description">Skip the questions and get started right away.</p></div>
-        <div><button type="button" class="mlink welcome-full" id="wfull">Already have a steady rhythm? Switch to the full daily plan.</button></div>
         ${S.get('welcomed', false)
           ? '<div><button type="button" class="mlink" id="wcancel" aria-describedby="welcome-cancel-description">Keep my current routine</button><p class="welcome-action-description" id="welcome-cancel-description">Return to Today with the plan you’re already using.</p></div>'
-          : ''}</div></div>`;
+          : ''}
+        <div class="welcome-bypass"><button type="button" class="mlink" id="wfull">Already have a steady rhythm? Switch to the full daily plan.</button></div>
+      </div></div>`;
     $('wbegin').onclick = () => openOnboarding(1);
     $('wskip').onclick = () => {
       Object.assign(onboarding, {goal:'calm', budget:'3', style, wake:$('wake').value, name:pranaName()});
