@@ -7,17 +7,20 @@ const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'content/meals.js', '
   'img/poses/abhyanga-arm.webp', 'img/poses/abhyanga-knee.webp', 'img/poses/kapal.webp',
   'fonts/mukta-400.woff2', 'fonts/mukta-600.woff2', 'fonts/mukta-700.woff2', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'icons/icon-maskable-512.png', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
-const DEMOS = ['catcow', 'agnisar', 'walk', 'windrelief', 'vajrasana'].map(name => 'video/' + name + '.mp4');
+const ON_DEMAND_MEDIA = [
+  ...['catcow', 'agnisar', 'walk', 'windrelief', 'vajrasana'].map(name => 'video/' + name + '.mp4'),
+  'audio/rest-intro.mp3'
+];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(async cache => {
-    await cache.addAll(SHELL); // demo videos are cached on first play, not here, to save mobile data
+    await cache.addAll(SHELL); // Media is cached on first play to save mobile data.
   }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-async function demoResponse(req, e) {
+async function mediaResponse(req, e) {
   const cache = await caches.open(VERSION);
   const cached = await cache.match(req.url);
   if (!cached) {
@@ -37,7 +40,7 @@ async function demoResponse(req, e) {
     return new Response(null, {status: 416, headers: {'Content-Range': 'bytes */' + size}});
   }
   return new Response(bytes.slice(start, end + 1), {status: 206, headers: {
-    'Content-Type': cached.headers.get('Content-Type') || 'video/mp4',
+    'Content-Type': cached.headers.get('Content-Type') || (req.url.endsWith('.mp3') ? 'audio/mpeg' : 'video/mp4'),
     'Accept-Ranges': 'bytes',
     'Content-Range': `bytes ${start}-${end}/${size}`,
     'Content-Length': String(end - start + 1)
@@ -49,8 +52,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // store lookups, maps: straight to network
-  if (DEMOS.some(path => new URL(path, self.registration.scope).href === url.href)) {
-    e.respondWith(demoResponse(req, e));
+  if (ON_DEMAND_MEDIA.some(path => new URL(path, self.registration.scope).href === url.href)) {
+    e.respondWith(mediaResponse(req, e));
     return;
   }
   // App files: network first with a short timeout, then cache.

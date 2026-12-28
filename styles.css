@@ -196,6 +196,17 @@ html:has(dialog[open]),html:has(dialog[open]) body{overflow:hidden}
 #timer .orb{width:min(62vw,32dvh,280px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 45%,#ffe7a3,#f0b43a 55%,#c98a12);transform:scale(.55);box-shadow:0 0 60px rgba(240,180,58,.35)}
 #timer .phase{font:400 clamp(24px,6.5vw,34px) Georgia,"Times New Roman",serif;min-height:2.4em;display:grid;place-items:center;max-width:22ch}
 #timer .left{font-size:15px;opacity:.85}
+#timer .timer-cues:not([hidden]){display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:6px 0}
+#timer .timer-cues button{background:transparent;color:var(--onleaf);border-color:rgba(255,255,255,.4)}
+#timer .timer-cues button[aria-pressed="true"]{background:var(--onleaf);color:var(--leaf)}
+.demo-options:not([hidden]){display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px}
+.demo-options button{min-height:44px}
+.demo-options button[aria-pressed="true"]{background:var(--okbg);border-color:var(--ok)}
+@media (max-height:560px){
+  #timer .stage{gap:8px}
+  #timer .orb{width:min(58vw,20dvh,280px)}
+  #timer .tw{padding-block:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-bottom))}
+}
 #timer .ctl{display:flex;gap:10px;justify-content:center}
 #timer .ctl button,#timer [data-back-today]{background:rgba(255,255,255,.12);color:var(--onleaf);border-color:rgba(255,255,255,.3);min-width:110px}
 @media (prefers-reduced-motion: reduce){#timer .orb{transform:scale(.78)!important}}
@@ -390,6 +401,9 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 .gnow .fig{background:var(--bg)}
 .follow{background:var(--okbg);border-radius:12px;padding:10px 12px;margin-top:12px}
 .follow p{margin:6px 0 0;font-size:15px}
+.rest-audio audio{display:block;width:100%;margin:8px 0}
+.rest-audio summary{min-height:44px;display:list-item;padding:8px 0;cursor:pointer}
+.rest-audio [data-rest-audio-status]:empty{display:none}
 .tbtn{min-height:40px;font-size:15px}
 #timer .thint{margin:0;font-size:15px;opacity:.85;max-width:28ch}
 

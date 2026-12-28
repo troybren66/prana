@@ -55,6 +55,7 @@ const standalone = () => window.matchMedia('(display-mode: standalone)').matches
 const views = ['today', 'shop', 'meals', 'practice', 'chakra', 'learn'];
 function show(v) {
   resetActiveDemos(document);
+  pauseRestAudio(document);
   if (!views.includes(v)) v = 'today';
   for (const x of views) $('v-' + x).hidden = x !== v;
   for (const a of document.querySelectorAll('nav a')) {
@@ -119,7 +120,11 @@ const figureHTML = id => {
     <div data-pose-still>${visual}</div>
     ${photo && drawing ? `<template data-pose-fallback>${drawing}</template>` : ''}
     <figcaption>${esc(caption)}
-      ${demo ? `<p class="demo-control"><button type="button" class="mlink" data-demo>▶ ${esc(demo.label || 'Play demo')}</button><span data-demo-status role="status"></span></p>` : ''}
+      ${demo ? `<p class="demo-control"><button type="button" class="mlink" data-demo>▶ ${esc(demo.label || 'Play demo')}</button><span data-demo-status role="status"></span></p>
+        <div class="demo-options" data-demo-options hidden>
+          <button type="button" class="mlink" data-demo-repeat aria-pressed="false">Repeat demo</button>
+          <button type="button" class="mlink" data-demo-still>Back to illustration</button>
+        </div>` : ''}
     </figcaption></figure>`;
 };
 
@@ -156,10 +161,13 @@ function stopOilDemo(demo) {
 function resetDemo(video, message = '') {
   const figure = video.closest('figure');
   video.pause();
+  video.loop = false;
   if (video.readyState) video.currentTime = 0;
   video.hidden = true;
   const button = figure.querySelector('[data-demo]');
   button.textContent = button.dataset.label;
+  figure.querySelector('[data-demo-options]').hidden = true;
+  figure.querySelector('[data-demo-repeat]').setAttribute('aria-pressed', 'false');
   figure.querySelector('[data-pose-still]').hidden = false;
   figure.querySelector('[data-demo-status]').textContent = message;
 }
@@ -170,6 +178,29 @@ function resetActiveDemos(root) {
   });
   root.querySelectorAll('[data-oil-demo].is-playing').forEach(stopOilDemo);
 }
+
+function pauseRestAudio(root) {
+  root.querySelectorAll('[data-rest-audio]').forEach(player => player.pause());
+}
+
+function restAudioIntro() {
+  return `<section class="follow rest-audio" aria-label="Guided rest introduction">
+    <h4>Listen and settle in</h4>
+    <p>A 34-second introduction to get comfortable before you start the rest timer.</p>
+    <audio controls preload="none" src="audio/rest-intro.mp3" data-rest-audio aria-label="Play the guided rest introduction"></audio>
+    <p class="small" role="status" data-rest-audio-status></p>
+    <details><summary>Read the script</summary><p>Choose a position that feels comfortable and supported. Let your hands rest. Notice what’s holding you up. If it feels right, soften your jaw, then your shoulders. Let your breath come and go at its own pace. Stay here for a few more easy breaths, if you like.</p></details>
+  </section>`;
+}
+document.addEventListener('play', e => {
+  if (!e.target.matches?.('[data-rest-audio]')) return;
+  e.target.closest('.rest-audio').querySelector('[data-rest-audio-status]').textContent = '';
+  document.querySelectorAll('[data-rest-audio]').forEach(player => { if (player !== e.target) player.pause(); });
+}, true);
+document.addEventListener('error', e => {
+  if (!e.target.matches?.('[data-rest-audio]')) return;
+  e.target.closest('.rest-audio').querySelector('[data-rest-audio-status]').textContent = 'Audio unavailable. You can read the script below.';
+}, true);
 
 async function toggleDemo(button) {
   const figure = button.closest('figure');
@@ -190,6 +221,8 @@ async function toggleDemo(button) {
     if (video.paused) return;
     video.hidden = false;
     figure.querySelector('[data-pose-still]').hidden = true;
+    figure.querySelector('[data-demo-options]').hidden = false;
+    figure.querySelector('[data-demo-repeat]').hidden = reduceMotion.matches;
     status.textContent = video.getAttribute('aria-label');
   } catch (error) {
     if (error.name !== 'AbortError') resetDemo(video, 'Demo unavailable. Use the illustration.');
@@ -242,7 +275,7 @@ function practiceBody(p) {
   const figure = p.id === 'abhyanga' ? oilMassageDemo() : figureHTML(p.id);
   return preparation + figure + `<p>${esc(p.why)}</p>` + (p.preparation ? '' : when) +
     (p.use ? `<p class="small"><b>What to use:</b> ${esc(p.use)}</p>` : '') +
-    directions + (p.preparation ? '' : caution) +
+    directions + (p.preparation ? '' : caution) + (p.id === 'rest' ? restAudioIntro() : '') +
     (p.timer ? `<div class="follow">${startBtn(p.id)}<p>${p.timer.hint ? esc(p.timer.hint) : isPaced(p.timer) ? 'Tap <b>▶ Follow along</b> and follow the breath cue and phase countdown. A soft chime marks the end.' : 'Tap <b>▶ Start timer</b> and follow the words on screen. A soft chime marks the end.'}</p></div>` : '') +
     (p.progression ? `<h4>Building up with a teacher</h4><p>${esc(p.progression)}</p>` : '') +
     trapBox(P.trapLinks && P.trapLinks.practice[p.id]) +
@@ -257,6 +290,7 @@ function practiceMeta(p) {
 function openPractice(id) {
   const p = PR[id]; if (!p) return;
   const sheet = $('sheet'), body = $('sbody');
+  pauseRestAudio(document);
   body.innerHTML = `<button type="button" class="close" data-close>Close</button><h2 class="programmatic-focus" tabindex="-1" style="font-size:28px">${esc(p.name)}</h2>${p.sk ? `<div class="sk">${esc(p.sk)}</div>` : ''}${practiceMeta(p)}<div class="xb" style="padding:8px 0 0">${practiceBody(p)}</div>`;
   body.scrollTop = 0;
   if (sheet.open) body.querySelector('h2').focus({preventScroll:true});
@@ -1290,6 +1324,18 @@ $('lbody').addEventListener('click', e => { const b = e.target.closest('[data-fv
 
 /* ---------------- global clicks: meal links, practice sheets, timers, close ---------------- */
 document.addEventListener('click', e => {
+  const demoOption = e.target.closest('[data-demo-repeat],[data-demo-still]');
+  if (demoOption) {
+    const figure = demoOption.closest('figure'), video = figure.querySelector('video');
+    if (demoOption.hasAttribute('data-demo-still')) {
+      resetDemo(video);
+      figure.querySelector('[data-demo]').focus();
+    } else if (!reduceMotion.matches) {
+      video.loop = !video.loop;
+      demoOption.setAttribute('aria-pressed', String(video.loop));
+    }
+    return;
+  }
   const demo = e.target.closest('[data-demo]');
   if (demo) { toggleDemo(demo); return; }
   const oilMove = e.target.closest('[data-oil-move]');
@@ -1528,6 +1574,33 @@ document.addEventListener('visibilitychange', () => {
 
 /* ---------------- TIMER ---------------- */
 let T = null, audio = null, wakeLock = null;
+const timerCues = document.createElement('div');
+timerCues.className = 'timer-cues';
+timerCues.setAttribute('role', 'group');
+timerCues.setAttribute('aria-label', 'Breath cues');
+timerCues.hidden = true;
+timerCues.innerHTML = `<button type="button" data-timer-cue="sound" aria-pressed="false">Sound cues</button>
+  <button type="button" data-timer-cue="vibration" aria-pressed="false">Vibration cues</button>`;
+$('tleft').after(timerCues);
+const soundSupported = !!(window.AudioContext || window.webkitAudioContext);
+const vibrationSupported = typeof navigator.vibrate === 'function';
+timerCues.querySelector('[data-timer-cue="sound"]').hidden = !soundSupported;
+timerCues.querySelector('[data-timer-cue="vibration"]').hidden = !vibrationSupported;
+timerCues.addEventListener('click', e => {
+  const button = e.target.closest('[data-timer-cue]');
+  if (!button || !T?.paced || T.done) return;
+  const cue = button.dataset.timerCue;
+  T.cues[cue] = !T.cues[cue];
+  button.setAttribute('aria-pressed', String(T.cues[cue]));
+  S.set('timer-' + cue + '-cues', T.cues[cue]);
+  if (cue === 'sound' && T.cues.sound) unlockTimerSound();
+});
+function unlockTimerSound() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
+  } catch (error) {}
+}
 function chime(f = 528) {
   try {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
@@ -1538,6 +1611,11 @@ function chime(f = 528) {
   } catch (e) {}
 }
 const phaseKind = l => /^(breathe in|in through)/i.test(l) ? 'in' : /(breathe out|out through|hum out)/i.test(l) ? 'out' : 'hold';
+function signalBreath(kind, cues) {
+  if (document.hidden || kind === 'hold') return;
+  if (cues.sound) chime(kind === 'in' ? 600 : 390);
+  if (cues.vibration && vibrationSupported) navigator.vibrate(kind === 'in' ? 35 : [30, 55, 30]);
+}
 function tick() {
   if (!T || T.paused || T.done) return;
   const elapsed = T.elapsed + (Date.now() - T.startedAt) / 1000;
@@ -1554,9 +1632,13 @@ function tick() {
       phase++;
     }
     const [label, seconds] = T.phases[phase];
+    const kind = T.paced ? phaseKind(label) : null;
     if (phase !== T.phase) {
-      if (T.phase !== undefined && (seconds >= 15 || T.once)) chime();
-      if (T.phase !== undefined && seconds >= 15 && navigator.vibrate) navigator.vibrate(40);
+      if (T.paced) signalBreath(kind, T.cues);
+      else if (T.phase !== undefined) {
+        if (seconds >= 15 || T.once) chime();
+        if (seconds >= 15 && vibrationSupported) navigator.vibrate(40);
+      }
       T.phase = phase;
       $('tphase').textContent = label;
     }
@@ -1564,7 +1646,6 @@ function tick() {
     $('tleft').textContent = count + mmss(Math.ceil(T.total - elapsed)) + ' left';
     if (T.paced) {
       const progress = offset / seconds;
-      const kind = phaseKind(label);
       const scale = kind === 'in' ? .55 + .45 * progress : kind === 'out' ? 1 - .45 * progress : .78;
       $('orb').style.transform = `scale(${scale})`;
     }
@@ -1583,16 +1664,21 @@ async function keepScreenOn(timer) {
 }
 function startTimer(id, k) {
   const p = PR[id]; if (!p || !p.timer) return;
+  pauseRestAudio(document);
   const {phases, once} = p.timer;
   const timer = {id, k, phases, once, total: timerLen(p.timer), paced: isPaced(p.timer),
+    cues:{sound:soundSupported && S.get('timer-sound-cues', false), vibration:vibrationSupported && S.get('timer-vibration-cues', false)},
     cycle: phases.reduce((sum, [, seconds]) => sum + seconds, 0), elapsed: -3, startedAt: Date.now()};
   T = timer;
-  $('thint').textContent = (timer.paced ? 'Follow the breath cue and phase countdown.' : 'Follow the words on screen.') + (navigator.wakeLock ? '' : ' If your screen locks, the timer keeps counting.');
+  timerCues.hidden = !timer.paced || !(soundSupported || vibrationSupported);
+  timerCues.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(timer.cues[button.dataset.timerCue])));
+  const hint = timer.paced && soundSupported ? 'Sound cues use a higher tone to breathe in and a lower tone to breathe out.' : 'Follow the words on screen.';
+  $('thint').textContent = hint + (navigator.wakeLock ? '' : ' If your screen locks, the timer keeps counting.');
   $('orb').style.transform = timer.paced ? 'scale(.55)' : 'scale(.78)';
   $('tname').textContent = p.name; $('tpause').textContent = 'Pause'; $('tstop').textContent = 'Stop';
   $('timer').showModal();
   tick();
-  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {}
+  unlockTimerSound();
   keepScreenOn(timer);
 }
 function finishTimer() {
@@ -1601,6 +1687,7 @@ function finishTimer() {
   if (navigator.vibrate) navigator.vibrate([60, 80, 60]);
   $('tphase').textContent = 'Complete. Sit for a moment before you move on.';
   $('tleft').textContent = ''; $('orb').style.transform = 'scale(.78)';
+  timerCues.hidden = true;
   $('tstop').textContent = 'Done'; $('tpause').hidden = true;
   if (T.k) { const was = S.get('done-' + dayKey(), {})[T.k]; markDone(T.k, true); renderToday(); if (!was) setTimeout(() => celebrate(tagFor(itemByKey(T.k))), 200); }
 }
@@ -1639,10 +1726,12 @@ $('tstop').addEventListener('click', stopTimer);
 $('timer').addEventListener('cancel', e => { e.preventDefault(); stopTimer(); });
 $('sheet').addEventListener('close', () => {
   resetActiveDemos($('sheet'));
+  pauseRestAudio($('sheet'));
 });
 document.addEventListener('toggle', e => {
   if (e.target.matches?.('details:not([open])')) {
     resetActiveDemos(e.target);
+    pauseRestAudio(e.target);
   }
 }, true);
 /* The timer keeps wall-clock time while the phone is locked or the app is in the background,
@@ -1697,6 +1786,8 @@ const progressValidators = {
   welcomed: boolean,
   onboarded: boolean,
   'tip-how': boolean,
+  'timer-sound-cues': boolean,
+  'timer-vibration-cues': boolean,
   'starter-plan': value => isRecord(value) && Number.isInteger(value.started) &&
     string(value.goal) && Object.hasOwn(STARTER_GOALS, value.goal) && ['1','3','5'].includes(value.budget) &&
     (value.full === undefined || boolean(value.full)) && (value.extra === undefined || boolean(value.extra)),
