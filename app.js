@@ -1315,7 +1315,7 @@ function renderLearn() {
     <h3 style="margin-top:18px">Back up your progress</h3>
     <p>Save a copy of your progress before switching devices or adding Prana to your Home Screen. A backup can include personal reflections, so keep it somewhere private.</p>
     <p class="small">Restoring adds saved days and keeps entries and settings already on this device where they overlap.</p>
-    ${backupControls(true)}
+    ${backupControls()}
     <h3 style="margin-top:18px">Sources</h3><ul class="small"><li>Patanjali, Yoga Sutras 2.29–2.41 (the eight limbs; cleanliness and its fruits)</li><li>Hatha Yoga Pradipika, chapter 2 (the six cleansings and pranayama)</li><li>Gheranda Samhita, chapter 1 (dhauti and the other cleansings)</li><li>Bhagavad Gita 17.8–10 (the three kinds of food)</li><li>The encouraging quotes from classical texts are given in our own plain-English wording, attributed to the original verse.</li><li><a href="https://www.fda.gov/consumers/consumer-updates/rinsing-your-sinuses-neti-pots-safe" target="_blank" rel="noopener">U.S. FDA: Is rinsing your sinuses with neti pots safe?</a></li></ul>
     ${P.feedbackUrl ? `<h3 style="margin-top:18px">Help shape Prana</h3><p>Prana is new. Tell us what helps, what confuses you and what you'd like next.</p><p><a class="how btnlink" href="${esc(P.feedbackUrl)}" target="_blank" rel="noopener">✎ Send feedback</a></p>` : ''}
     <p class="small"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
@@ -1825,12 +1825,10 @@ function mayResume() {
   return S.get('welcomed', false) || S.get('onboarded', false) || savedProgress().some(([key, value]) =>
     !['welcomed','onboarded','tip-how'].includes(key) && value !== '' && progressValidator(key)?.(value));
 }
-function backupControls(canDownload) {
-  const description = canDownload ? '' : 'Bring back progress from a Prana backup file you already saved.';
+function backupControls() {
   return `<div class="progress-backup">
-    <div class="row">${canDownload ? '<button type="button" data-download-progress>Download backup</button>' : ''}
-      <button type="button" data-restore-progress${description ? ' aria-describedby="welcome-restore-description"' : ''}>Restore a backup</button></div>
-    ${description ? `<p class="welcome-action-description" id="welcome-restore-description">${description}</p>` : ''}
+    <div class="row"><button type="button" data-download-progress>Download backup</button>
+      <button type="button" data-restore-progress>Restore a backup</button></div>
     <input type="file" accept=".json,application/json" data-progress-file hidden aria-label="Choose a Prana backup file">
     <p class="small" role="status" data-progress-status></p>
   </div>`;
@@ -2013,7 +2011,7 @@ function openOnboarding(step = 0) {
           <p class="welcome-action-description" id="welcome-skip-description">Skip the questions and start with warm water, a three-minute breath, and lunch.</p></div>
         ${S.get('welcomed', false)
           ? '<div><button type="button" class="mlink" id="wcancel" aria-describedby="welcome-cancel-description">Keep my current routine</button><p class="welcome-action-description" id="welcome-cancel-description">Return to Today with the plan you’re already using.</p></div>'
-          : backupControls(false)}</div></div>`;
+          : ''}</div></div>`;
     $('wbegin').onclick = () => openOnboarding(1);
     $('wskip').onclick = () => {
       Object.assign(onboarding, {goal:'calm', budget:'3', style, wake:$('wake').value, name:pranaName()});
