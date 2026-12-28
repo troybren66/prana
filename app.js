@@ -516,7 +516,7 @@ function renderStarter(items, done) {
     <h3 id="starter-title" class="programmatic-focus" tabindex="-1">${items.length === 3 ? 'Three small anchors' : 'Your daily anchors'}</h3>
     <p>${goal.note} Start with whichever step fits today.</p>
   </div>
-  <ul class="starter-list">${items.map(x => `<li>
+  <ul class="starter-list">${items.map(x => `<li${done[x.k] ? ' class="done"' : ''}>
     <div><time>${fmt(x.m)}</time><h4>${esc(x.t)}</h4>
     ${x.meal ? `<p>${mealBtn(x.meal)} <span class="small">· ${M[x.meal].min} min</span></p>
       <div class="row"><button type="button" class="mlink" data-swap="${todayName()}|l">Swap lunch</button></div>`

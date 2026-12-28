@@ -242,11 +242,10 @@ fieldset.styles input{width:20px;height:20px;min-height:0;margin-top:3px;accent-
 .check-in-mood{margin:10px 0 0;font-size:14px;font-weight:700;color:var(--ok)}
 .check-in-actions{margin-top:8px}
 .check-in-map,.chakra-entry,.chakra-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700}
+.check-in-top .mlink,.check-in-gentle .mlink,.check-in-links .mlink,.check-in-map{font-size:14px;font-weight:600;min-height:44px}
 .check-in-gentle{margin-top:8px}
-.check-in-gentle button{min-height:44px}
 .check-in-gentle p{margin:0}
 .check-in-links{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 20px;margin-top:10px;border-top:1px solid var(--line)}
-.check-in-links button{min-height:44px}
 .chakra-entry{padding:8px 14px;margin:0 0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 .chakra-view{max-width:550px;margin:auto}
 .chakra-back{margin:0 0 6px}
@@ -338,7 +337,9 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .starter-list{list-style:none;margin:0;padding:0 16px}
 .starter-list li{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
 .starter-list h4{font-size:19px;margin:0}
+.starter-list .done h4{color:var(--mute);text-decoration:line-through}
 .starter-list .mlink,.starter-links .mlink{min-height:44px}
+.starter-list [data-swap],.starter-links .mlink{font-size:14px;font-weight:600}
 .starter-list .tick{width:44px;height:44px}
 .starter-grow{border-top:1px solid var(--line)}
 .starter-links{border-top:1px solid var(--line);padding-block:4px;gap:4px 14px}
