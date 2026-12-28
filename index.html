@@ -29,9 +29,11 @@
 <h2>Today</h2>
 <p id="today-date" class="today-date"></p>
 </div>
+<section id="todayStarter" class="starter" aria-labelledby="starter-title" hidden></section>
 <section class="card energy" id="energy" aria-labelledby="check-in-title"></section>
 <div id="todayGentle" hidden></div>
 <div id="todayFull">
+<p class="small"><button type="button" class="mlink" data-rhythm="starter">Switch to the starter plan</button></p>
 <p class="lead">Your day from morning to evening. Tick each step off as you go. Anything in <span class="gold">gold</span> opens how to do it and why it helps. Don't want a meal? Tap <b>⇄ Swap meal</b> next to it.</p>
 <div class="card tip" id="howtip" hidden><b>Tip:</b> tap any gold name, like <button type="button" class="mlink" data-p="slowbreath">3-minute calming breath</button>, to see the steps, a picture and why it helps. Meals open their recipe. Breathing practices have a <b>▶ Follow along</b> button: just breathe with the circle.<br><button type="button" id="howtipok" style="margin-top:8px">Got it</button></div>
 <p class="card tip" id="day-note" hidden></p>
@@ -47,6 +49,12 @@
 <div class="week" id="week"></div>
 <div class="menu card" id="menu"></div>
 </div>
+<details class="box rhythm-history" id="rhythm-history">
+<summary>Last 30 days</summary>
+<label id="history-note-label" for="history-note" hidden>One line about today (optional)
+<textarea id="history-note" rows="2" placeholder="What stood out today?"></textarea></label>
+<div id="rhythm-history-body"></div>
+</details>
 </section>
 
 <section class="view" id="v-shop" hidden>
@@ -63,7 +71,9 @@
 <p class="small" style="margin:14px 0 0">Shopping at</p>
 <div class="chips" id="storechips"></div>
 <div class="chips" id="freqchips"></div>
-<div class="row"><span class="small" id="shopcount"></span><button type="button" id="clearshop">Clear ticks</button></div>
+<div class="row"><span class="small" id="shopcount"></span><button type="button" id="clearshop">Clear ticks</button><button type="button" id="copyshop">Copy unchecked items</button><button type="button" id="shareshop" hidden>Share list</button></div>
+<p class="small" id="shop-export-status" role="status"></p>
+<label for="shop-export" id="shop-export-label" hidden>Copy this list<textarea id="shop-export" rows="5" readonly></textarea></label>
 <div id="shop"></div>
 <p class="small"><b>Label tip:</b> pick the shortest ingredient list. If you follow the traditional path, check savory labels for onion and garlic.</p>
 </section>

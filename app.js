@@ -273,9 +273,36 @@ function slotPick(slot) {
   const sw = (S.get('pswap', {})[dayKey()] || {})[slot];
   return sw && PR[sw] && P.practiceSlots[slot].includes(sw) ? sw : slotDefault(slot);
 }
-function windDown() { return ['sit', 'trataka', 'bhramari', 'sit', 'legsup', 'trataka', 'sit'][logicalNow().getDay()]; }
+function windDown() { return ['sit', 'bhramari', 'bhramari', 'sit', 'legsup', 'bhramari', 'sit'][logicalNow().getDay()]; }
 
 const energy = () => S.get('energy-' + dayKey(), '');
+const STARTER_GOALS = {
+  calm: {label:'Calmer energy', note:'Take one quiet breath before the day gets busy.', extra:'Add a quiet evening sit'},
+  digestion: {label:'A gentler meal rhythm', note:'Give yourself time to sit down for lunch.', extra:'Add an easy after-lunch walk'},
+  sleep: {label:'A better wind-down', note:'Start with a simple daytime rhythm you can repeat.', extra:'Add a quiet bedtime cue'}
+};
+const calendarDay = (date = logicalNow()) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5;
+const starterPlan = () => S.get('starter-plan', {});
+const starterActive = () => starterPlan().started != null && !starterPlan().full;
+const starterDay = plan => Math.max(1, calendarDay() - plan.started + 1);
+function startStarter({goal = 'calm', budget = '3'} = {}) {
+  S.set('starter-plan', {goal, budget, started:calendarDay()});
+}
+function buildStarter(W, plan) {
+  const setup = starterPlan();
+  const quick = setup.budget === '1';
+  const it = [
+    {k:'wake',m:W,t:'Warm water',d:'Have a few sips when you get up.',links:['water']},
+    {k:'breath',m:W+(quick ? 1 : 2),t:quick ? 'One-minute breath' : 'Three-minute breath',pid:quick ? 'onemin' : 'slowbreath'},
+    {k:'l',m:W+330,t:'Lunch',meal:plan.l}
+  ];
+  if (setup.extra && starterDay(setup) > 7) {
+    it.push(setup.goal === 'digestion' ? {k:'after',m:W+360,t:'An easy walk',d:'Take a short walk after lunch when it suits you.',links:['walk']}
+      : setup.goal === 'sleep' ? {k:'bed',m:W+900,t:'A quiet bedtime cue',d:'Set the phone down and give yourself a few minutes to wind down.',links:['sleep']}
+      : {k:'wind',m:W+780,t:'An evening sit',pid:'sit'});
+  }
+  return it;
+}
 const gentleMealOptions = k => ALL.filter(m => m.slot === SLOTKEY[k] && m.min <= 10 && m.id !== 'd1');
 const gentleMealSwaps = () => S.get('gentle-meal-swaps', {})[dayKey()] || {};
 /* A pared-back day for low energy: the smallest helpful steps, the easiest meals. */
@@ -307,6 +334,7 @@ function buildDay() {
     for (const x of it) x.part = x.m < W + 270 ? 'm' : x.m < W + 660 ? 'd' : 'e';
     return {it, W, Pm: null, plan};
   }
+  if (starterActive()) return {it:buildStarter(W, plan), W, Pm:null, plan};
   const it = [
     {k:'wake',m:W,kind:'prac',t:'Wake: tongue, teeth, warm water',d:'Scrape your tongue, brush, then slowly drink a mug of warm water.',links:['tongue','water','earth']},
     {k:'purif',m:W+15,kind:'prac',t:'Today\'s purification',pid:slotPick('purif'),slot:'purif'},
@@ -425,19 +453,53 @@ function featuredMealCard(item, gentle, extra = '') {
     </div></article>`;
 }
 
+function renderStarter(items, done) {
+  const setup = starterPlan(), day = starterDay(setup);
+  const goal = STARTER_GOALS[setup.goal] || STARTER_GOALS.calm;
+  const section = $('todayStarter');
+  section.innerHTML = `<div class="starter-intro">
+    <p class="starter-caption">${day <= 7 ? `First week · Day ${day} of 7` : 'Your starter rhythm'}</p>
+    <h3 id="starter-title" class="programmatic-focus" tabindex="-1">${items.length === 3 ? 'Three small anchors' : 'Your daily anchors'}</h3>
+    <p>${goal.note} Start with whichever step fits today.</p>
+  </div>
+  <ul class="starter-list">${items.map(x => `<li>
+    <div><time>${fmt(x.m)}</time><h4>${esc(x.t)}</h4>
+    ${x.meal ? `<p>${mealBtn(x.meal)} <span class="small">· ${M[x.meal].min} min</span></p>
+      <div class="row"><button type="button" class="mlink" data-swap="${todayName()}|l">Swap lunch</button></div>`
+      : x.pid ? `${careLine(x.pid)}<div class="row">${startBtn(x.pid, x.k)} ${pracBtn(x.pid, 'Instructions')}</div>`
+      : `<p>${esc(x.d)}</p>${pracBtn(x.links[0], 'How & why')}`}
+    </div><button type="button" class="tick" data-starter-tick="${x.k}" aria-label="Mark ${esc(x.t)} done" aria-pressed="${!!done[x.k]}">✓</button>
+  </li>`).join('')}</ul>
+  ${day > 7 ? `<div class="starter-grow"><b>Make it yours</b><p>Keep these anchors as long as you like. Add another habit when it feels right.</p>
+    <button type="button" data-starter-extra aria-pressed="${!!setup.extra}">${setup.extra ? 'Remove the extra habit' : goal.extra}</button></div>` : ''}
+  <div class="row starter-links">
+    <button type="button" class="mlink" data-rhythm="full">See the full daily rhythm</button>
+    ${standalone() ? '' : '<button type="button" class="mlink" data-install-help>Add Prana to your phone</button>'}
+  </div>`;
+}
+
 function renderToday() {
   const low = energy() === 'low';
+  const starter = !low && starterActive();
   $('today-date').textContent = todayDate.format(logicalNow());
   $('todayHeading').hidden = low;
-  $('todayGentle').hidden = !low; $('todayFull').hidden = low;
+  $('todayGentle').hidden = !low; $('todayFull').hidden = low || starter;
+  $('todayStarter').hidden = !starter;
   document.body.classList.toggle('gentle-mode', low);
   renderEnergy();
+  $('history-note-label').hidden = !starter;
+  if ($('rhythm-history').open) {
+    const note = $('history-note');
+    if (starter && note.dataset.day !== dayKey()) loadHistoryNote();
+    renderRhythmHistory();
+  }
   if (low) { renderGentle(); return; }
   const {it, Pm, W, plan} = buildDay();
+  const done = S.get('done-' + dayKey(), {});
+  if (starter) { renderStarter(it, done); return; }
   const pm = Pm == null ? null : (Pm < W - 180 ? Pm + 1440 : Pm);
   const cands = it.map(x => ({k: x.k, id: stepTrap(x)})).filter(c => c.id && TRAP[c.id]);
   watch = cands.length ? cands[dayOfYear() % cands.length] : null;
-  const done = S.get('done-' + dayKey(), {});
   const featured = featuredMeal(it, done, {}, W);
   const cutoff = todayMinute(W) - 45;
   const next = it.find(x => !done[x.k] && x.m >= cutoff);
@@ -470,6 +532,36 @@ const CHECK_INS = [
   {id:'restless', label:'Restless', center:'crown', note:'You can take one thing at a time. A quiet moment can give you room to notice what you need.'},
   {id:'unsure', label:'Unsure', center:'crown', note:'You don’t have to name what you’re feeling yet. Take a quiet sit and check back in if you’d like.'}
 ];
+const historyDate = new Intl.DateTimeFormat('en', {month:'short', day:'numeric'});
+function renderRhythmHistory() {
+  const today = logicalNow();
+  const days = Array.from({length:30}, (_, index) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() + index - 29);
+    const key = dayKey(date);
+    const mood = CHECK_INS.find(choice => choice.id === S.get('energy-' + key, ''));
+    const note = !!S.get('note-' + key, '');
+    return {label:historyDate.format(date), mood, note};
+  });
+  $('rhythm-history-body').innerHTML = `<p class="small">Your check-ins and days with a reflection on this device. Blank days are simply days you didn’t log.</p>
+    <ul class="rhythm-days">${days.map(({label, mood, note}) => `<li data-mood="${mood?.id || 'none'}">
+      <span class="small">${label}</span><b>${mood?.label || '—'}</b>
+      ${note ? '<span class="rhythm-note">Reflection</span>' : ''}</li>`).join('')}</ul>`;
+}
+function loadHistoryNote() {
+  const note = $('history-note');
+  note.dataset.day = dayKey();
+  note.value = S.get('note-' + note.dataset.day, '');
+}
+$('rhythm-history').addEventListener('toggle', e => {
+  if (!e.target.open) return;
+  loadHistoryNote();
+  renderRhythmHistory();
+});
+$('history-note').addEventListener('input', e => {
+  S.set('note-' + e.target.dataset.day, e.target.value.trim());
+  renderRhythmHistory();
+});
 const chakraById = Object.fromEntries(P.chakras.map(center => [center.id, center]));
 const chakraDialog = $('chakra-dialog');
 const chakraBody = $('chakra-dialog-body');
@@ -802,6 +894,33 @@ $('tl').addEventListener('click', e => {
   const b = e.target.closest('.tick');
   if (b) { markDone(b.dataset.k); renderToday(); if (S.get('done-' + dayKey(), {})[b.dataset.k]) celebrate(tagFor(itemByKey(b.dataset.k))); return; }
 });
+$('v-today').addEventListener('click', e => {
+  const tick = e.target.closest('[data-starter-tick]');
+  if (tick) {
+    const key = tick.dataset.starterTick;
+    markDone(key);
+    renderToday();
+    $('todayStarter').querySelector(`[data-starter-tick="${key}"]`)?.focus({preventScroll:true});
+    return;
+  }
+  const extra = e.target.closest('[data-starter-extra]');
+  if (extra) {
+    const plan = starterPlan();
+    S.set('starter-plan', {...plan, extra:!plan.extra});
+    renderToday();
+    $('todayStarter').querySelector('[data-starter-extra]')?.focus({preventScroll:true});
+    return;
+  }
+  const rhythm = e.target.closest('[data-rhythm]');
+  if (rhythm) {
+    const plan = starterPlan();
+    if (plan.started == null) { beginOnboarding(); return; }
+    S.set('starter-plan', {...plan, full:rhythm.dataset.rhythm === 'full'});
+    renderToday();
+    $(starterActive() ? 'starter-title' : 'v-today').focus({preventScroll:true});
+    window.scrollTo(0, 0);
+  }
+});
 let noteT;
 $('tl').addEventListener('input', e => {
   if (e.target.id !== 'note') return;
@@ -888,6 +1007,7 @@ function renderShop() {
   $('freqchips').innerHTML = [['all', 'Everything'], ['w', 'Weekly'], ['m', 'Monthly'], ['once', 'One-time']].map(([k, l]) => `<button type="button" data-freq="${k}" aria-pressed="${k === freq}">${l}</button>`).join('');
   const got = S.get('shop', {});
   const mn = shopMode === 'menu' ? menuNeeds() : null, need = mn && mn.need;
+  clearShopExport();
   const swaps = Object.values(S.get('swaps', {})).reduce((a, d) => a + Object.keys(d).length, 0);
   $('shopmode').innerHTML = mn
     ? `<b>Your list for this week's menu</b><p class="small" style="margin:4px 0 8px">Built from ${mn.meals} different meals on your 7-day menu (${esc(STYLES.find(x => x[0] === style)[1])}${swaps ? `, ${swaps} swap${swaps > 1 ? 's' : ''}` : ''}). Swap a meal on Today and this list updates. Tick off anything you already have at home.</p><button type="button" data-shopmode="full">Show the full list instead</button>`
@@ -905,13 +1025,58 @@ function renderShop() {
   }).join('');
   $('shop').innerHTML = html || '<p class="small">Nothing on the list for this store. Try "All stores".</p>';
   $('shopcount').textContent = total ? `${have} of ${total} in the cart` : '';
+  updateShopExport(total - have);
 }
+function clearShopExport() {
+  $('shop-export-label').hidden = true;
+  $('shop-export').value = '';
+  $('shop-export-status').textContent = '';
+}
+function updateShopExport(count) {
+  $('copyshop').disabled = count === 0;
+  $('shareshop').hidden = typeof navigator.share !== 'function';
+  $('shareshop').disabled = count === 0;
+}
+function shopExportText() {
+  const got = S.get('shop', {});
+  const need = shopMode === 'menu' ? menuNeeds().need : null;
+  return P.shop.flatMap(category => category.items
+    .filter(item => shopVisible(item, need) && !got[itemKey(category, item)])
+    .map(item => item.n + (item.size ? ` · ${item.size}` : ''))).join('\n');
+}
+function selectShopExport(list) {
+  const field = $('shop-export');
+  $('shop-export-label').hidden = false;
+  field.value = list;
+  field.focus();
+  field.select();
+  $('shop-export-status').textContent = 'Select and copy the list to move it to another app.';
+}
+$('copyshop').addEventListener('click', async () => {
+  const list = shopExportText();
+  if (!list) return;
+  clearShopExport();
+  try {
+    await navigator.clipboard.writeText(list);
+    $('shop-export-status').textContent = 'Copied. Paste the list into your preferred app.';
+  } catch (error) { selectShopExport(list); }
+});
+$('shareshop').addEventListener('click', async () => {
+  const list = shopExportText();
+  if (!list) return;
+  clearShopExport();
+  try { await navigator.share({title:'Prana shopping list', text:list}); }
+  catch (error) { if (error.name !== 'AbortError') selectShopExport(list); }
+});
 $('shop').addEventListener('change', e => {
   const k = e.target.dataset.k; if (!k) return;
   const g = S.get('shop', {}); g[k] = e.target.checked; S.set('shop', g);
   e.target.closest('.item').classList.toggle('got', e.target.checked);
   const all = [...$('shop').querySelectorAll('input[type=checkbox]')];
-  $('shopcount').textContent = `${all.filter(x => x.checked).length} of ${all.length} in the cart`;
+  const have = all.filter(x => x.checked).length;
+  $('shopcount').textContent = `${have} of ${all.length} in the cart`;
+  clearShopExport();
+  updateShopExport(all.length - have);
 });
 $('storechips').addEventListener('click', e => { const b = e.target.closest('[data-store]'); if (!b) return; store = b.dataset.store; S.set('store', store); renderShop(); });
 $('freqchips').addEventListener('click', e => { const b = e.target.closest('[data-freq]'); if (!b) return; freq = b.dataset.freq; S.set('freq', freq); renderShop(); });
@@ -1155,13 +1320,17 @@ document.addEventListener('click', e => {
   }
   if (e.target.closest('[data-close]')) { e.target.closest('dialog').close(); }
 });
-for (const d of [$('sheet'), $('welcome'), chakraDialog]) d.addEventListener('click', e => { if (e.target === d) d.close(); });
+for (const d of [$('sheet'), $('welcome'), chakraDialog]) d.addEventListener('click', e => {
+  if (e.target === d && !d.classList.contains('first-run')) d.close();
+});
 
 /* ---------------- COOK ALONG ---------------- */
 const cookDialog = $('cook-dialog');
 const cookBody = $('cook-body');
 let cooking = null;
 let cookClock = null;
+let cookWakeLock = null;
+let cookWakeRequest = null;
 
 function openRecipe(id, step = -1) {
   const meal = M[id];
@@ -1173,6 +1342,36 @@ function openRecipe(id, step = -1) {
   renderCook();
   if (!cookDialog.open) cookDialog.showModal();
   focusCookTitle();
+  syncCookWakeLock();
+}
+
+function showCookWakeStatus() {
+  const status = $('cook-wake-status');
+  if (status) status.textContent = cookWakeLock && !cookWakeLock.released ? 'Screen stays awake' : 'Screen may dim';
+}
+async function syncCookWakeLock() {
+  const active = cookDialog.open && cooking && cooking.step >= 0 && cooking.step < cooking.meal.steps.length;
+  if (!active || document.hidden) {
+    cookWakeRequest = null;
+    const previous = cookWakeLock;
+    cookWakeLock = null;
+    if (previous && !previous.released) previous.release().catch(() => {});
+    return;
+  }
+  if (!navigator.wakeLock || cookWakeRequest || (cookWakeLock && !cookWakeLock.released)) return;
+  const request = navigator.wakeLock.request('screen');
+  cookWakeRequest = request;
+  try {
+    const lock = await request;
+    if (cookWakeRequest !== request || !cookDialog.open) { await lock.release(); return; }
+    cookWakeLock = lock;
+    lock.addEventListener('release', () => {
+      if (cookWakeLock === lock) cookWakeLock = null;
+      showCookWakeStatus();
+    });
+    showCookWakeStatus();
+  } catch (error) { showCookWakeStatus(); }
+  finally { if (cookWakeRequest === request) cookWakeRequest = null; }
 }
 
 function focusCookTitle() {
@@ -1203,7 +1402,8 @@ function renderCook() {
   const {meal, step, returnLabel} = cooking;
   const overview = step < 0;
   const finished = step === meal.steps.length;
-  const seconds = meal.stepTimers?.[step];
+  const options = meal.stepTimerOptions?.[step];
+  const seconds = options?.[0][1] || meal.stepTimers?.[step];
   const back = overview
     ? `<button type="button" data-close>${esc(returnLabel)}</button>`
     : '<button type="button" data-back-today>← Back to Today</button>';
@@ -1219,8 +1419,10 @@ function renderCook() {
     const progress = meal.steps.map((_, i) => `<span${i <= step ? ' class="active"' : ''}></span>`).join('');
     const timer = seconds ? `<div class="cook-time">
       <p>Optional timer</p>
+      ${options ? `<label for="cook-timer-choice">Choose a cooking timer<select id="cook-timer-choice">${options.map(([label, duration]) =>
+        `<option value="${duration}">${esc(label)}</option>`).join('')}</select></label>` : ''}
       <span id="cook-countdown" role="timer">${mmss(seconds)}</span>
-      <button type="button" data-cook-time>Start ${seconds / 60}-minute timer</button>
+      <button type="button" data-cook-time="${seconds}">${options ? 'Start selected timer' : `Start ${seconds / 60}-minute timer`}</button>
       <span class="small" id="cook-timer-status" role="status"></span>
     </div>` : '';
     body = `<p class="cook-context">${esc(mealTitle(meal))}</p>
@@ -1233,9 +1435,10 @@ function renderCook() {
     actions = `<button type="button" data-cook-back>${step === 0 ? 'Recipe' : '← Previous'}</button>
       <button type="button" class="primary" data-cook-next>${step === meal.steps.length - 1 ? 'Finish' : 'Next step →'}</button>`;
   }
-  cookBody.innerHTML = `<div class="cook-top">${back}<span>${overview ? 'Recipe' : 'Cook Along'}</span></div>
+  cookBody.innerHTML = `<div class="cook-top">${back}<span>${overview ? 'Recipe' : finished ? 'Cook Along' : '<span id="cook-wake-status" role="status"></span>'}</span></div>
     <div class="cook-content">${body}</div>
     ${actions ? `<div class="cook-actions">${actions}</div>` : ''}`;
+  showCookWakeStatus();
 }
 
 function stopCookClock() {
@@ -1250,6 +1453,7 @@ function updateCookClock() {
   $('cook-countdown').textContent = mmss(remaining);
   if (remaining > 0) return;
   stopCookClock();
+  if ($('cook-timer-choice')) $('cook-timer-choice').disabled = false;
   $('cook-timer-status').textContent = 'Timer complete';
   cookBody.querySelector('[data-cook-time]').textContent = 'Restart timer';
   chime();
@@ -1258,20 +1462,23 @@ function updateCookClock() {
 cookDialog.addEventListener('click', e => {
   const timer = e.target.closest('[data-cook-time]');
   if (timer) {
+    const options = $('cook-timer-choice');
+    const seconds = Number(options?.value || timer.dataset.cookTime);
     if (cookClock) {
       stopCookClock();
-      $('cook-countdown').textContent = mmss(cooking.meal.stepTimers[cooking.step]);
+      if (options) options.disabled = false;
+      $('cook-countdown').textContent = mmss(seconds);
       $('cook-timer-status').textContent = 'Timer stopped';
       timer.textContent = 'Restart timer';
       return;
     }
-    const seconds = cooking.meal.stepTimers[cooking.step];
     if (!seconds) return;
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
       audio.resume().catch(() => {});
     } catch (error) { /* Countdown stays usable without sound. */ }
     $('cook-timer-status').textContent = '';
+    if (options) options.disabled = true;
     timer.textContent = 'Stop timer';
     cookClock = {ends: Date.now() + seconds * 1000, interval: setInterval(updateCookClock, 250)};
     updateCookClock();
@@ -1284,10 +1491,22 @@ cookDialog.addEventListener('click', e => {
     cooking.step += next ? 1 : -1;
     renderCook();
     focusCookTitle();
+    syncCookWakeLock();
   }
 });
-cookDialog.addEventListener('close', () => { if (!cookDialog.open) stopCookClock(); });
+cookDialog.addEventListener('change', e => {
+  if (e.target.id !== 'cook-timer-choice') return;
+  $('cook-countdown').textContent = mmss(Number(e.target.value));
+  $('cook-timer-status').textContent = '';
+  cookBody.querySelector('[data-cook-time]').textContent = 'Start selected timer';
+});
+cookDialog.addEventListener('close', () => {
+  if (cookDialog.open) return;
+  stopCookClock();
+  syncCookWakeLock();
+});
 document.addEventListener('visibilitychange', () => {
+  syncCookWakeLock();
   if (!document.hidden && cookDialog.open) updateCookClock();
 });
 
@@ -1422,7 +1641,11 @@ document.addEventListener('visibilitychange', () => {
 
 /* ---------------- WELCOME & INSTALL ---------------- */
 let deferred = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if ($('welcome').open) openWelcome(!S.get('welcomed', false), wstep); });
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferred = e;
+  if ($('welcome').open && wstep === WSTEPS.length && !$('welcome').classList.contains('first-run')) openWelcome(wstep);
+});
 window.addEventListener('appinstalled', () => { deferred = null; });
 function installHTML() {
   if (standalone()) return `<div class="install"><b>You're using the installed app.</b>Prana works offline, so the shopping list is ready even with no signal in the store.</div>`;
@@ -1435,13 +1658,13 @@ function installHTML() {
 
 const USE_GUIDE = [
   ['today', 'Today', 'Plan your day and check in', [
-    'Choose how you’re feeling at the top of Today. <b>Low energy</b> opens a gentler day. If you choose <b>Unsure</b>, you can try a quiet sit and check in again.',
-    'Set your wake time and, if you like, a yoga or meditation time. Follow the schedule from morning to evening. Tap a gold name for details, and tap the checkmark when you finish a step.',
-    'Tap <b>Swap meal</b> to change a meal, or <b>Swap</b> on practices that offer a choice. Scroll down to <b>This week’s menu</b> to plan ahead. You can add or edit your optional name on Today.'
+    'Start with warm water, a short breath practice, and lunch. After a week, you can add one more habit. <b>See the full daily rhythm</b> opens the longer schedule and the weekly menu any time.',
+    'Tap a checkmark when you finish a step. Use <b>Swap lunch</b> or <b>Swap meal</b> to change what’s on the menu.',
+    'Choose how you’re feeling any time. <b>Low energy</b> opens a gentler day. If you choose <b>Unsure</b>, try a quiet sit and check in again.'
   ]],
   ['shop', 'Shop', 'Make a grocery list', [
     'Tap <b>Build my list from this week’s menu</b> for a list that follows your meal swaps, or use the full list. Tick off what you already have.',
-    'Use <b>Find stores near me</b> to look up stores, or filter the list by store or how often you shop.'
+    'Filter by store or how often you shop. <b>Copy unchecked items</b> takes the rest of the visible list with you.'
   ]],
   ['meals', 'Meals', 'Find a recipe and cook it', [
     'Choose <b>Quick and simple</b>, <b>Home cooking</b>, or <b>Mix of both</b> to set your weekly menu. Filter the recipe library by meal or dietary preference.',
@@ -1460,15 +1683,15 @@ const USE_GUIDE = [
   ]]
 ];
 
-function howToUseGuide(first) {
+function howToUseGuide() {
   return `<p class="guide-start">Start on <b>Today</b>. Open the next meal or choose one practice that fits your day. You can come back to this guide anytime from <b>Help</b>.</p>
     <p class="small">Tap a section below to see what you can do there. The main tabs are at the bottom of the app.</p>
     <div class="use-guide">${USE_GUIDE.map(([view, label, purpose, steps]) => `<details class="use-guide-item">
       <summary><span><b>${label}</b><small>${purpose}</small></span></summary>
       <ul class="steps">${steps.map(step => `<li>${step}</li>`).join('')}</ul>
-      ${first ? '' : `<a class="use-guide-link" href="#${view}" data-guide-view="${view}">Open ${label} <span aria-hidden="true">→</span></a>`}
+      <a class="use-guide-link" href="#${view}" data-guide-view="${view}">Open ${label} <span aria-hidden="true">→</span></a>
     </details>`).join('')}</div>
-    ${first ? '' : '<button type="button" class="mlink guide-install" id="w-guide-install">Get install help</button>'}`;
+    <button type="button" class="mlink guide-install" id="w-guide-install">Get install help</button>`;
 }
 
 const WSTEPS = [
@@ -1485,38 +1708,113 @@ const WSTEPS = [
     <div class="install"><b>Tap "Low energy" at the top of Today</b>Prana switches to a calm, gentle day: a few tiny, doable steps, one at a time: warm water, one minute of breathing, a little daylight, easy meals and an early night. Anything you do counts.</div>
     <p class="small">Prana is a traditional lifestyle guide, not medical advice. If you're struggling for a while, please reach out to someone you trust or a doctor.</p>`}
 ];
-function setupStep() {
-  return {t: 'Make it yours', h: `${nameField('welcome-prana-name')}
-    <label for="wwake" style="margin:6px 0 12px">What time do you usually wake up?<input type="time" id="wwake" value="${esc($('wake').value || '07:00')}"></label>
-    <fieldset class="styles"><legend>How do you like to cook?</legend>${[['quick', 'Quick and simple', 'Meals with about 10 minutes of hands-on time, one pot or bowl.'], ['home', 'Home cooking', 'Fuller recipes from scratch, 20–45 minutes.'], ['mix', 'Mix of both', 'Quick on weekdays, home cooking on weekends.']].map(([k, l, d]) => `<label><input type="radio" name="wstyle" value="${k}"${k === style ? ' checked' : ''}><span><b>${l}</b><br>${d}</span></label>`).join('')}<span class="small">You can change both any time.</span></fieldset>
-    ${installHTML()}`};
+const welcomeLogo = '<svg class="wlogo" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 3C12 10 6 22 8 36c2 9 10 13 18 13s16-4 18-13C46 22 40 10 26 3z" fill="#3f8a58"/><path d="M26 6v42" stroke="#9fd0ad" stroke-width="1.5"/><circle cx="26" cy="30" r="9" fill="#f0b43a"/><path d="M26 21a9 9 0 0 1 0 18z" fill="#fff4d6"/></svg>';
+let onboarding;
+function beginOnboarding() {
+  onboarding = {goal:'calm', budget:'3', style, wake:$('wake').value, name:pranaName()};
+  openOnboarding();
+}
+const onboardingQuestions = [
+  {key:'goal', title:'What would you like more of?', choices:Object.entries(STARTER_GOALS).map(([key, goal]) => [key, goal.label])},
+  {key:'budget', title:'How much time do you have most mornings?', choices:[
+    ['1','About a minute'], ['3','About 3 minutes'], ['5','5 minutes or more']
+  ]},
+  {key:'style', title:'How do you like to cook?', choices:STYLES},
+  {key:'wake', title:'When does your day usually start?'}
+];
+function finishOnboarding() {
+  const dialog = $('welcome');
+  S.set('name', onboarding.name.trim().slice(0, 40));
+  $('wake').value = onboarding.wake || '07:00';
+  S.set('wake', $('wake').value);
+  startStarter(onboarding);
+  S.set('onboarded', true);
+  S.set('welcomed', true);
+  dialog.close();
+  dialog.classList.remove('first-run');
+  document.body.classList.remove('first-run');
+  setStyle(onboarding.style);
+  history.replaceState(null, '', '#today');
+  show('today');
+  $('starter-title')?.focus({preventScroll:true});
+}
+function openOnboarding(step = 0) {
+  const dialog = $('welcome'), body = $('wbody');
+  const question = onboardingQuestions[step - 1], last = step === onboardingQuestions.length;
+  document.body.classList.add('first-run');
+  dialog.classList.add('first-run');
+  if (!question) {
+    body.innerHTML = `<div class="welcome-intro">${welcomeLogo}<p class="welcome-brand">Prana</p>
+      <h2 id="wtitle" class="programmatic-focus" tabindex="-1">A steadier day, one small habit at a time.</h2>
+      <p>A warm drink, a few quiet breaths, and something good for lunch. Build a daily rhythm that fits your life.</p>
+      <button type="button" class="primary" id="wbegin">Find my rhythm</button>
+      <button type="button" class="mlink" id="wskip">Start with the default plan</button>
+      ${S.get('welcomed', false) ? '<button type="button" class="mlink" id="wcancel">Keep my current routine</button>' : ''}</div>`;
+    $('wbegin').onclick = () => openOnboarding(1);
+    $('wskip').onclick = () => {
+      Object.assign(onboarding, {goal:'calm', budget:'3', style, wake:$('wake').value, name:pranaName()});
+      finishOnboarding();
+    };
+    if ($('wcancel')) $('wcancel').onclick = () => {
+      dialog.close();
+      dialog.classList.remove('first-run');
+      document.body.classList.remove('first-run');
+    };
+  } else {
+    const input = question.choices
+      ? `<fieldset class="onboarding-choices" aria-labelledby="wtitle">${question.choices.map(([key, label]) =>
+          `<label><input type="radio" name="answer" value="${key}"${onboarding[question.key] === key ? ' checked' : ''}><span>${esc(label)}</span></label>`).join('')}</fieldset>`
+      : `<div class="onboarding-settings"><label for="wwake">Usual wake time<input type="time" id="wwake" value="${esc(onboarding.wake)}"></label>
+        <label for="welcome-prana-name">First name or nickname (optional)<input id="welcome-prana-name" autocomplete="given-name" maxlength="40" value="${esc(onboarding.name)}"></label></div>`;
+    body.innerHTML = `<p class="onboarding-step">Question ${step} of ${onboardingQuestions.length}</p>
+      <h2 id="wtitle" class="programmatic-focus" tabindex="-1">${question.title}</h2>
+      <form id="onboarding-form">${input}<div class="wnav">
+      <button type="button" id="wback">Back</button><button class="primary" type="submit">${last ? 'Start my first week' : 'Continue'}</button>
+      </div></form>`;
+    const save = () => {
+      if (question.choices) onboarding[question.key] = body.querySelector('[name="answer"]:checked').value;
+      else {
+        onboarding.wake = $('wwake').value;
+        onboarding.name = $('welcome-prana-name').value;
+      }
+    };
+    $('wback').onclick = () => { save(); openOnboarding(step - 1); };
+    $('onboarding-form').onsubmit = e => {
+      e.preventDefault();
+      save();
+      if (last) finishOnboarding();
+      else openOnboarding(step + 1);
+    };
+  }
+  if (!dialog.open) dialog.showModal();
+  $('wtitle').focus({preventScroll:true});
+  body.scrollTop = 0;
 }
 let wstep = 0;
-function openWelcome(first, step = 0) {
-  const steps = [...WSTEPS, first ? setupStep() : {t: 'Add Prana to your phone', h: installHTML()}];
+function openWelcome(step = 0) {
+  const steps = [...WSTEPS, {t: 'Add Prana to your phone', h: installHTML()}];
   wstep = Math.max(0, Math.min(step, steps.length - 1));
   const st = steps[wstep], last = wstep === steps.length - 1;
-  const content = typeof st.h === 'function' ? st.h(first) : st.h;
-  $('wbody').innerHTML = `<div class="wtop"><span class="dots" role="img" aria-label="Step ${wstep + 1} of ${steps.length}">${steps.map((_, i) => `<i class="${i === wstep ? 'on' : ''}"></i>`).join('')}</span>${first ? (last ? '' : '<button type="button" class="mlink" id="wskip">Skip</button>') : '<button type="button" class="close" data-close>Close</button>'}</div>
-    ${wstep === 0 ? '<svg class="wlogo" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 3C12 10 6 22 8 36c2 9 10 13 18 13s16-4 18-13C46 22 40 10 26 3z" fill="#3f8a58"/><path d="M26 6v42" stroke="#9fd0ad" stroke-width="1.5"/><circle cx="26" cy="30" r="9" fill="#f0b43a"/><path d="M26 21a9 9 0 0 1 0 18z" fill="#fff4d6"/></svg>' : ''}
+  const content = typeof st.h === 'function' ? st.h() : st.h;
+  $('wbody').innerHTML = `<div class="wtop"><span class="dots" role="img" aria-label="Step ${wstep + 1} of ${steps.length}">${steps.map((_, i) => `<i class="${i === wstep ? 'on' : ''}"></i>`).join('')}</span><button type="button" class="close" data-close>Close</button></div>
+    ${wstep === 0 ? welcomeLogo : ''}
     <h2 class="programmatic-focus" id="wtitle" tabindex="-1">${st.t}</h2>${content}${last && P.feedbackUrl ? `<p class="small">Prana is new, and your ideas shape it.</p><p><a class="how btnlink" href="${esc(P.feedbackUrl)}" target="_blank" rel="noopener">✎ Send feedback</a></p>` : ''}
-    <div class="wnav">${wstep ? '<button type="button" id="wback">Back</button>' : '<span></span>'}${last ? (first ? '<button type="button" class="primary" id="wstart">Start my day</button>' : '<button type="button" class="primary" data-close>Done</button>') : '<button type="button" class="primary" id="wnext">Next</button>'}</div>`;
+    <div class="wnav">${wstep ? '<button type="button" id="wback">Back</button>' : '<span></span>'}${last ? '<button type="button" class="primary" data-close>Done</button>' : '<button type="button" class="primary" id="wnext">Next</button>'}</div>`;
   if (!$('welcome').open) $('welcome').showModal();
   $('wtitle').focus({preventScroll: true});
   $('wbody').scrollTop = 0;
-  $('wnext')?.addEventListener('click', () => openWelcome(first, wstep + 1));
-  $('wback')?.addEventListener('click', () => openWelcome(first, wstep - 1));
-  $('wskip')?.addEventListener('click', () => openWelcome(first, steps.length - 1));
-  $('w-guide-install')?.addEventListener('click', () => openWelcome(false, steps.length - 1));
-  $('installbtn')?.addEventListener('click', async () => { deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; openWelcome(first, wstep); });
-  $('wstart')?.addEventListener('click', () => {
-    S.set('name', $('welcome-prana-name').value.trim().slice(0, 40));
-    const w = $('wwake').value; if (w) { $('wake').value = w; S.set('wake', w); }
-    const sel = document.querySelector('input[name=wstyle]:checked'); if (sel) setStyle(sel.value);
-    S.set('onboarded', true); S.set('welcomed', true); $('welcome').close(); renderToday();
+  $('wnext')?.addEventListener('click', () => openWelcome(wstep + 1));
+  $('wback')?.addEventListener('click', () => openWelcome(wstep - 1));
+  $('w-guide-install')?.addEventListener('click', () => openWelcome(steps.length - 1));
+  $('installbtn')?.addEventListener('click', async () => {
+    const install = deferred;
+    if (!install) return;
+    try { await install.prompt(); await install.userChoice; } catch (e) {}
+    if (deferred === install) deferred = null;
+    if ($('welcome').open && wstep === steps.length - 1) openWelcome(wstep);
   });
 }
-function openGuide() { openWelcome(false, WSTEPS.findIndex(step => step.h === howToUseGuide)); }
+function openGuide() { openWelcome(WSTEPS.findIndex(step => step.h === howToUseGuide)); }
 $('welcome').addEventListener('click', e => {
   const link = e.target.closest('[data-guide-view]');
   if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
@@ -1532,7 +1830,8 @@ $('welcome').addEventListener('click', e => {
     target.focus({preventScroll: true});
   }
 });
-$('welcome').addEventListener('close', () => { S.set('onboarded', true); S.set('welcomed', true); });
+$('welcome').addEventListener('cancel', e => { if ($('welcome').classList.contains('first-run')) e.preventDefault(); });
+$('todayStarter').addEventListener('click', e => { if (e.target.closest('[data-install-help]')) openWelcome(WSTEPS.length); });
 $('helpbtn').addEventListener('click', openGuide);
 
 /* ---------------- start ---------------- */
@@ -1557,7 +1856,7 @@ function refreshToday() {
 }
 setInterval(refreshToday, 60000);
 document.addEventListener('visibilitychange', refreshToday);
-if (!S.get('welcomed', false)) openWelcome(true);
+if (!S.get('welcomed', false)) beginOnboarding();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {}));
 }

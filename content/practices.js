@@ -221,11 +221,11 @@ PRANA.practices = [
 ];
 
 /* Which practices can appear as "Today's purification" (safe for most beginners). */
-PRANA.dailyPurifications = ['neti','agnisar','nadi','oilpull','abhyanga','drybrush','eyes','earth','tidy','input','speech','sweat','opposite','gratitude','study'];
+PRANA.dailyPurifications = ['nadi','oilpull','abhyanga','drybrush','eyes','earth','tidy','input','speech','sweat','opposite','gratitude','study'];
 /* What Today can offer for each practice step when someone taps Swap. The wind-down list stays calming. */
 PRANA.practiceSlots = {
   purif: PRANA.dailyPurifications,
   breath: ['slowbreath','onemin','release','nadi','bhramari'],
   twist: ['twist','catcow','windrelief'],
-  wind: ['sit','trataka','bhramari','legsup','rest','slowbreath','release','gratitude']
+  wind: ['sit','bhramari','legsup','rest','slowbreath','release','gratitude']
 };

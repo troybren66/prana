@@ -33,6 +33,7 @@ PRANA.meals = [
  why:'Warm, sweet and steadying. Ayurveda keeps banana and most fruit out of milk; dates are the traditional exception. Vent the blender lid with warm milk.'},
 
 {id:'l1',style:'quick',diet:['gf','vg'],slot:'Lunch',name:'One-pot kitchari (makes lunch + dinner)',shortName:'One-pot kitchari',summary:'A soft one-pot meal of rice, split mung beans and vegetables. Makes lunch + dinner.',min:35,handsOn:10,photo:'kitchari',stepTimers:{1:60},dishes:'1 pot + 1 bowl',
+ stepTimerOptions:{2:[['Instant Pot · 12 min pressure cooking',720],['Instant Pot · 10 min natural release',600],['Stovetop · check at 30 min',1800]]},
  stepTitles:['Rinse the rice and dal','Warm the spices','Cook the kitchari','Serve lunch','Save the rest for dinner'],
  stepIngredients:{0:'½ cup basmati rice · ½ cup split yellow moong dal'},
  portion:'About 2 cups per meal, plus 1 tsp ghee on top',
