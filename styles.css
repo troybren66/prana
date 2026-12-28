@@ -367,9 +367,17 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .rhythm-milestone progress::-moz-progress-bar{background:var(--tur);border-radius:8px}
 .progress-count{font-weight:700;margin:0 0 8px}
 .rhythm-locked{list-style:none;padding:0;margin:12px 0}
-.rhythm-locked li{border-top:1px solid var(--line)}
-.rhythm-preview{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 0;border:0;border-radius:0;background:none;text-align:left}
+.rhythm-locked > li{border-top:1px solid var(--line)}
+.rhythm-preview{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:9px 0;border:0;border-radius:0;background:none;text-align:left;cursor:pointer;list-style:none}
 .rhythm-preview small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
+.rhythm-preview::-webkit-details-marker{display:none}
+.inline-recipe{padding:8px 12px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.inline-recipe-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 8px}
+.inline-recipe-top .unlock-badge{margin:0}
+.inline-recipe h5{font:400 21px/1.2 Georgia,"Times New Roman",serif;margin:4px 0 8px}
+.inline-recipe h6{font-size:16px;margin:8px 0 4px}
+.inline-recipe .meal-photo{border-radius:10px;margin:0 0 10px}
+.inline-recipe ul,.inline-recipe ol{padding-inline-start:20px;margin:4px 0 10px}
 .preview-label,.on-today,.unlock-badge{flex:none;white-space:nowrap}
 .preview-label{color:var(--mute)}
 .on-today,.unlock-badge{background:var(--turbg);color:var(--tur)}

@@ -58,6 +58,16 @@ function show(v) {
   resetActiveDemos(document);
   pauseRestAudio(document);
   if (!views.includes(v)) v = 'today';
+  if (v === 'chakra') {
+    const origin = history.state?.chakraOrigin ?? ($('v-practice').hidden ? 'today' : 'practice');
+    const fromPractice = origin === 'practice';
+    if (location.hash === '#chakra' && history.state?.chakraOrigin !== origin) {
+      history.replaceState({...history.state, chakraOrigin:origin}, '');
+    }
+    const back = $('chakra-back');
+    back.href = fromPractice ? '#practice' : '#today';
+    back.textContent = fromPractice ? '← Back to Practice' : '← Back to Today';
+  }
   if (v !== 'today') hideCheer(true);
   for (const x of views) $('v-' + x).hidden = x !== v;
   for (const a of document.querySelectorAll('nav a')) {
@@ -419,10 +429,11 @@ function practiceReview(p) {
 function buildStarter(W, plan, rhythm) {
   const setup = starterPlan();
   const quick = !rhythm.simple && setup.budget === '1';
+  const stillness = !rhythm.simple && setup.budget === '5';
   const it = [
     {k:'wake',m:W,t:'Warm water',d:'Have a few sips when you get up. Let that first glass be your cue to begin.',links:['water'],scheduledPractices:['water']},
     {k:'breath',m:W+(quick ? 1 : 2),t:quick ? 'One-minute breath' : 'Three-minute breath',pid:quick ? 'onemin' : 'slowbreath',
-      d:'Take a quiet pause before the day gets busy. Keep each breath comfortable.'},
+      d:stillness ? 'After three minutes of comfortable breathing, sit quietly for two minutes.' : 'Take a quiet pause before the day gets busy. Keep each breath comfortable.'},
     {k:'l',m:W+330,t:'Lunch',meal:plan.l,d:'Plan your main meal around midday, when it fits your schedule.'}
   ];
   if (!rhythm.simple && rhythm.dietSince != null) {
@@ -602,7 +613,7 @@ function progressBar(label, count, target) {
 function unlockBadge() {
   return `<span class="badge unlock-badge">Unlocks at ${ANCHOR_TARGET} check-ins</span>`;
 }
-function renderProgression(rhythm, plan, pickerOpen) {
+function renderProgression(rhythm, plan, pickerOpen, openRecipes) {
   const focus = RHYTHM_FOCUS[rhythm.focus], practice = PR[focus.practice], added = PR[rhythm.added];
   const options = `<details class="rhythm-focus" id="rhythm-focus-picker"${pickerOpen ? ' open' : ''}><summary>Choose what you want support with</summary>
     <div class="row">${Object.entries(RHYTHM_FOCUS).map(([id, option]) =>
@@ -612,13 +623,20 @@ function renderProgression(rhythm, plan, pickerOpen) {
     <p>Complete ${ANCHOR_TARGET} daily check-ins to unlock more meals. Each habit you check off counts once. Your progress carries forward.</p>
     ${progressBar('daily check-ins', rhythm.anchors, ANCHOR_TARGET)}
     <ul class="rhythm-locked" aria-label="Upcoming meal and practice previews">
-      ${[
-        ['Breakfast', mealTitle(M[plan.b]), 'meal', plan.b],
-        ['Light dinner', mealTitle(M[plan.d]), 'meal', plan.d],
-        [practice.name, focus.reason, 'practice', practice.id]
-      ].map(([label, description, type, id]) => `<li><button type="button" class="rhythm-preview" data-preview-${type}="${esc(id)}" aria-haspopup="dialog">
-        <span><b>${esc(label)}</b><small>${esc(description)}</small></span><span class="badge preview-label">Preview</span>
-      </button></li>`).join('')}
+      ${[['b', 'Breakfast'], ['d', 'Light dinner']].map(([slot, label]) => `<li>
+        <details class="inline-recipe-preview" data-recipe-slot="${slot}"${openRecipes.has(slot) ? ' open' : ''}>
+          <summary class="rhythm-preview">
+            <span><b>${label}</b><small>${esc(mealTitle(M[plan[slot]]))}</small></span><span class="badge preview-label">Recipe preview</span>
+          </summary>
+          <div class="inline-recipe">
+            <div class="inline-recipe-top">${unlockBadge()}<button type="button" class="mlink" data-close-recipe-preview>Close preview</button></div>
+            ${recipeOverview(M[plan[slot]], true)}
+          </div>
+        </details>
+      </li>`).join('')}
+      <li><button type="button" class="rhythm-preview" data-preview-practice="${esc(practice.id)}" aria-haspopup="dialog">
+        <span><b>${esc(practice.name)}</b><small>${esc(focus.reason)}</small></span><span class="badge preview-label">Preview</span>
+      </button></li>
     </ul>
     ${options}
   </section>`;
@@ -649,6 +667,7 @@ function renderStarter(items, done, rhythm, plan) {
   const setup = starterPlan(), day = starterDay(setup);
   const section = $('todayStarter');
   const pickerOpen = section.querySelector('#rhythm-focus-picker')?.open;
+  const openRecipes = new Set([...section.querySelectorAll('.inline-recipe-preview[open]')].map(recipe => recipe.dataset.recipeSlot));
   const hasMeals = !rhythm.simple && rhythm.dietSince != null;
   const caption = rhythm.simple ? 'Simplified for today' : hasMeals ? 'Full diet rhythm'
     : day <= 7 ? `First week · Day ${day} of 7` : 'Building your rhythm';
@@ -672,7 +691,7 @@ function renderStarter(items, done, rhythm, plan) {
       : `<p>${esc(x.d)}</p>${pracBtn(x.links[0], 'How & why')}`}
     </div><button type="button" class="tick" data-starter-tick="${x.k}" aria-label="Mark ${esc(x.t)} done" aria-pressed="${!!done[x.k]}">✓</button>
   </li>`).join('')}</ul>
-  ${rhythm.simple ? '' : renderProgression(rhythm, plan, pickerOpen)}
+  ${rhythm.simple ? '' : renderProgression(rhythm, plan, pickerOpen, openRecipes)}
   <div class="row starter-links">
     ${hasMeals ? '<a class="mlink" href="#rhythm-menu-title" data-jump-menu>This week’s menu</a>' : ''}
     ${standalone() ? '' : '<button type="button" class="mlink" data-install-help>Add Prana to your phone</button>'}
@@ -1155,6 +1174,13 @@ $('tl').addEventListener('click', e => {
   if (done) celebrate(tagFor(itemByKey(b.dataset.k)));
 });
 $('v-today').addEventListener('click', e => {
+  const closePreview = e.target.closest('[data-close-recipe-preview]');
+  if (closePreview) {
+    const recipe = closePreview.closest('.inline-recipe-preview');
+    recipe.open = false;
+    recipe.querySelector('summary').focus();
+    return;
+  }
   const tick = e.target.closest('[data-starter-tick]');
   if (tick) {
     const key = tick.dataset.starterTick;
@@ -1612,8 +1638,6 @@ document.addEventListener('click', e => {
     if (canSchedulePractice(id, rhythmProgress())) openPractice(id, {review:true});
     return;
   }
-  const mealPreview = e.target.closest('[data-preview-meal]');
-  if (mealPreview) { openRecipe(mealPreview.dataset.previewMeal, -1, true); return; }
   const practicePreview = e.target.closest('[data-preview-practice]');
   if (practicePreview) { openPractice(practicePreview.dataset.previewPractice, {preview:true}); return; }
   if (e.target.closest('[data-rhythm-remove]')) {
@@ -1692,13 +1716,13 @@ let cookClock = null;
 let cookWakeLock = null;
 let cookWakeRequest = null;
 
-function openRecipe(id, step = -1, preview = false) {
+function openRecipe(id, step = -1) {
   const meal = M[id];
   if (!meal) return;
   if ($('sheet').open) $('sheet').close();
   stopCookClock();
-  const returnLabel = preview ? 'Close preview' : !$('v-today').hidden ? '← Today' : !$('v-meals').hidden ? '← Meals' : 'Close recipe';
-  cooking = {meal, step: !preview && meal.stepTimers ? step : -1, returnLabel, preview};
+  const returnLabel = !$('v-today').hidden ? '← Today' : !$('v-meals').hidden ? '← Meals' : 'Close recipe';
+  cooking = {meal, step: meal.stepTimers ? step : -1, returnLabel};
   renderCook();
   if (!cookDialog.open) cookDialog.showModal();
   focusCookTitle();
@@ -1739,18 +1763,18 @@ function focusCookTitle() {
   cookBody.querySelector('.cook-content').scrollTop = 0;
 }
 
-function recipeOverview(meal, preview) {
+function recipeOverview(meal, inline = false) {
   const metrics = [
     [`${meal.min} min`, 'Total time'],
     meal.handsOn && [`About ${meal.handsOn} min`, 'Hands-on'],
     meal.serves && [meal.serves, 'Servings']
   ].filter(Boolean);
-  return `${mealPhoto(meal)}<h2 id="cook-title" tabindex="-1">${esc(mealTitle(meal))}</h2>
-    ${preview ? unlockBadge() : ''}
+  const title = inline ? `<h5>${esc(mealTitle(meal))}</h5>` : `<h2 id="cook-title" tabindex="-1">${esc(mealTitle(meal))}</h2>`;
+  return `${mealPhoto(meal)}${title}
     ${meal.summary ? `<p class="cook-summary">${esc(meal.summary)}</p>` : ''}
     <dl class="recipe-metrics">${metrics.map(([value, label]) => `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
-    <h3>Ingredients</h3>${mealList(meal.items, 'ul')}${mealCaution(meal)}${ingredientNotes(meal)}
-    <details class="recipe-directions"${meal.stepTimers && !preview ? '' : ' open'}>
+    ${inline ? '<h6>Ingredients</h6>' : '<h3>Ingredients</h3>'}${mealList(meal.items, 'ul')}${mealCaution(meal)}${ingredientNotes(meal)}
+    <details class="recipe-directions"${meal.stepTimers && !inline ? '' : ' open'}>
       <summary>Written directions</summary>
       ${mealList(meal.steps, 'ol')}
       <p><b>Portion:</b> ${esc(meal.portion)}</p>
@@ -1760,7 +1784,7 @@ function recipeOverview(meal, preview) {
 }
 
 function renderCook() {
-  const {meal, step, returnLabel, preview} = cooking;
+  const {meal, step, returnLabel} = cooking;
   const overview = step < 0;
   const finished = step === meal.steps.length;
   const options = meal.stepTimerOptions?.[step];
@@ -1770,8 +1794,8 @@ function renderCook() {
     : '<button type="button" data-back-today>← Back to Today</button>';
   let body, actions = '';
   if (overview) {
-    body = recipeOverview(meal, preview);
-    if (!preview && meal.stepTimers) actions = '<button type="button" class="primary" data-cook-next>Start cooking →</button>';
+    body = recipeOverview(meal);
+    if (meal.stepTimers) actions = '<button type="button" class="primary" data-cook-next>Start cooking →</button>';
   } else if (finished) {
     body = `<p class="cook-context">${esc(mealTitle(meal))}</p><h2 id="cook-title" tabindex="-1">Cook Along complete</h2><p>Your recipe steps are complete.</p>`;
     actions = '<button type="button" data-cook-back>← Previous</button><button type="button" class="primary" data-close>Done</button>';
@@ -1796,7 +1820,7 @@ function renderCook() {
     actions = `<button type="button" data-cook-back>${step === 0 ? 'Recipe' : '← Previous'}</button>
       <button type="button" class="primary" data-cook-next>${step === meal.steps.length - 1 ? 'Finish' : 'Next step →'}</button>`;
   }
-  cookBody.innerHTML = `<div class="cook-top">${back}<span>${overview ? (preview ? 'Recipe preview' : 'Recipe') : finished ? 'Cook Along' : '<span id="cook-wake-status" role="status"></span>'}</span></div>
+  cookBody.innerHTML = `<div class="cook-top">${back}<span>${overview ? 'Recipe' : finished ? 'Cook Along' : '<span id="cook-wake-status" role="status"></span>'}</span></div>
     <div class="cook-content">${body}</div>
     ${actions ? `<div class="cook-actions">${actions}</div>` : ''}`;
   showCookWakeStatus();
@@ -1821,7 +1845,6 @@ function updateCookClock() {
 }
 
 cookDialog.addEventListener('click', e => {
-  if (cooking?.preview) return;
   const timer = e.target.closest('[data-cook-time]');
   if (timer) {
     const options = $('cook-timer-choice');
@@ -2291,7 +2314,7 @@ const onboardingQuestions = [
   {key:'budget', title:'How much time do you have most mornings?', choices:[
     ['1','About a minute','Start with a one-minute breathing practice.'],
     ['3','About 3 minutes','Start with a three-minute breathing practice.'],
-    ['5','5 minutes or more','Start with three minutes of breathing and leave a little time to settle in.']
+    ['5','5 minutes or more','Start with 3 minutes of breathing + 2 minutes of quiet stillness.']
   ]},
   {key:'style', title:'How do you like to cook?', choices:STYLES.map(([key, label]) => [key, label, {
     quick:'Choose simple meals with less hands-on time.',
