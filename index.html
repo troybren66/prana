@@ -20,7 +20,7 @@
 <header>
 <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M26 3C12 10 6 22 8 36c2 9 10 13 18 13s16-4 18-13C46 22 40 10 26 3z" fill="#3f8a58"/><path d="M26 6v42" stroke="#9fd0ad" stroke-width="1.5"/><g stroke="#9fd0ad" stroke-width="1" fill="none"><path d="M26 16l-9-5M26 24l-13-6M26 32l-14-5M26 16l9-5M26 24l13-6M26 32l14-5"/></g><circle cx="26" cy="30" r="9" fill="#f0b43a"/><path d="M26 21a9 9 0 0 1 0 18z" fill="#fff4d6"/></svg>
 <div class="brand"><h1>Prana</h1><p>Feel like your best self, one simple day at a time</p></div>
-<button class="hbtn" id="helpbtn" type="button" aria-label="Help, how to use Prana and install">Help</button>
+<button class="hbtn" id="helpbtn" type="button" data-open-guide aria-haspopup="dialog">Help</button>
 </header>
 
 <main>
@@ -115,6 +115,9 @@
 <section class="view" id="v-learn" hidden>
 <h2>Learn the why</h2>
 <p class="lead">Short, plain explanations. Read one a day.</p>
+<button type="button" class="learn-guide-card" data-open-guide aria-haspopup="dialog">
+<span>About Prana: Philosophy &amp; How to Use</span><span aria-hidden="true">→</span>
+</button>
 <div class="chips" id="lchips"></div>
 <div id="lbody"></div>
 </section>
@@ -131,6 +134,42 @@
 <div class="chakra-status" id="chakra-status" role="status"></div>
 <div class="cheer" id="cheer" role="status" aria-live="polite" hidden><button type="button" class="cx" id="cheerx" aria-label="Close">×</button><small id="cheerh"></small><p id="cheerq"></p><span id="cheerby"></span></div>
 <dialog id="welcome" aria-labelledby="wtitle"><div class="dlg" id="wbody"></div></dialog>
+<dialog id="prana-guide" class="guide-sheet" aria-labelledby="prana-guide-title">
+<div class="dlg">
+<div class="guide-sheet-head">
+<h2 id="prana-guide-title" class="programmatic-focus" tabindex="-1">How Prana Works &amp; Guide</h2>
+<button type="button" class="close" data-close>Close</button>
+</div>
+<div class="guide-sheet-body">
+<section aria-labelledby="guide-why">
+<h3 id="guide-why">Why it was built</h3>
+<p>Prana brings wisdom from yoga and Ayurveda into everyday life. Small habits help you build consistency at your own pace, with room for busy days and fresh starts.</p>
+</section>
+<section aria-labelledby="guide-how">
+<h3 id="guide-how">How it works</h3>
+<p>Begin with warm water, a short breathing practice, and lunch. Complete 12 anchor check-ins to unlock breakfast and dinner from your Sattvic menu. As you build consistency, you can add practices one at a time.</p>
+</section>
+<section aria-labelledby="guide-use">
+<h3 id="guide-use">How to use it</h3>
+<p>Check off steps as you go. Tap <b class="gold">gold links</b> for recipes, instructions, and why each habit helps. When life gets busy, use <b>Simplify</b> on the full plan to return to your three anchors for the day.</p>
+<details class="guide-more">
+<summary>Explore the app tabs</summary>
+<div id="guide-tabs"></div>
+</details>
+<button type="button" class="mlink guide-install" data-install-help aria-haspopup="dialog">Add Prana to your phone</button>
+</section>
+</div>
+</div>
+</dialog>
+<dialog id="install-help" class="guide-sheet" aria-labelledby="install-help-title">
+<div class="dlg">
+<div class="guide-sheet-head">
+<h2 id="install-help-title" class="programmatic-focus" tabindex="-1">Add Prana to your phone</h2>
+<button type="button" class="close" data-close>Close</button>
+</div>
+<div id="install-help-body" class="guide-sheet-body"></div>
+</div>
+</dialog>
 <dialog id="sheet" aria-label="Practice"><div class="dlg" id="sbody"></div></dialog>
 <dialog id="chakra-dialog" aria-labelledby="chakra-dialog-title"><div class="dlg" id="chakra-dialog-body"></div></dialog>
 <dialog id="cook-dialog" aria-labelledby="cook-title"><div class="cook-body" id="cook-body"></div></dialog>

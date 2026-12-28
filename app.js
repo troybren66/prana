@@ -1545,8 +1545,7 @@ function renderLearn() {
     <h3 style="margin-top:18px">Sources</h3><ul class="small"><li>Patanjali, Yoga Sutras 2.29–2.41 (the eight limbs; cleanliness and its fruits)</li><li>Hatha Yoga Pradipika, chapter 2 (the six cleansings and pranayama)</li><li>Gheranda Samhita, chapter 1 (dhauti and the other cleansings)</li><li>Bhagavad Gita 17.8–10 (the three kinds of food)</li><li>The encouraging quotes from classical texts are given in our own plain-English wording, attributed to the original verse.</li><li><a href="https://www.fda.gov/consumers/consumer-updates/rinsing-your-sinuses-neti-pots-safe" target="_blank" rel="noopener">U.S. FDA: Is rinsing your sinuses with neti pots safe?</a></li></ul>
     ${P.feedbackUrl ? `<h3 style="margin-top:18px">Help shape Prana</h3><p>Prana is new. Tell us what helps, what confuses you and what you'd like next.</p><p><a class="how btnlink" href="${esc(P.feedbackUrl)}" target="_blank" rel="noopener">✎ Send feedback</a></p>` : ''}
     <p class="small"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
-    <p><button type="button" id="aboutwelcome">How to use Prana</button></p>`;
-    $('aboutwelcome').addEventListener('click', openGuide);
+    <p><button type="button" data-open-guide aria-haspopup="dialog">How to use Prana</button></p>`;
   }
 }
 function renderFoods() {
@@ -1580,6 +1579,8 @@ $('sheet').addEventListener('submit', e => {
   ($('todayStarter').hidden ? $('v-today') : $('starter-title')).focus({preventScroll:true});
 });
 document.addEventListener('click', e => {
+  if (e.target.closest('[data-open-guide]')) { openGuide(); return; }
+  if (e.target.closest('[data-install-help]')) { openInstallHelp(); return; }
   const review = e.target.closest('[data-review-practice]');
   if (review) {
     const id = review.dataset.reviewPractice;
@@ -1650,7 +1651,7 @@ document.addEventListener('click', e => {
   }
   if (e.target.closest('[data-close]')) { e.target.closest('dialog').close(); }
 });
-for (const d of [$('sheet'), $('welcome'), chakraDialog]) d.addEventListener('click', e => {
+for (const d of [$('sheet'), $('welcome'), $('prana-guide'), $('install-help'), chakraDialog]) d.addEventListener('click', e => {
   if (e.target === d && !d.classList.contains('first-run')) d.close();
 });
 
@@ -2020,13 +2021,18 @@ document.addEventListener('visibilitychange', () => {
 });
 
 /* ---------------- WELCOME & INSTALL ---------------- */
+const guideDialog = $('prana-guide');
+const installHelpDialog = $('install-help');
 let deferred = null;
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   deferred = e;
-  if ($('welcome').open && wstep === WSTEPS.length && !$('welcome').classList.contains('first-run')) openWelcome(wstep);
+  if (installHelpDialog.open) renderInstallHelp();
 });
-window.addEventListener('appinstalled', () => { deferred = null; });
+window.addEventListener('appinstalled', () => {
+  deferred = null;
+  if (installHelpDialog.open) renderInstallHelp();
+});
 function installHTML() {
   if (standalone()) return `<div class="install"><b>You're using the installed app.</b>Prana works offline, so the shopping list is ready even with no signal in the store.</div>`;
   if (deferred) return `<div class="install"><b>Add Prana to your home screen</b>It opens full screen like an app and works offline.<p><button type="button" class="primary" id="installbtn">Install Prana</button></p></div>`;
@@ -2035,6 +2041,25 @@ function installHTML() {
   if (isSamsung) return `<div class="install"><b>Add Prana to your home screen</b><ol class="steps"><li>Tap the <b>☰</b> menu at the bottom right of Samsung Internet.</li><li>Tap <b>Add page to</b>, then <b>Home screen</b>.</li></ol>Prana then opens full screen from its own icon and works offline.</div>`;
   if (isAndroid) return `<div class="install"><b>Add Prana to your home screen</b><ol class="steps"><li>Tap the <b>⋮</b> menu at the top right of Chrome.</li><li>Tap <b>Install app</b> or <b>Add to home screen</b>. If it asks, choose <b>Install</b>.</li></ol>Using another browser? Look for <b>Add to home screen</b> in its menu.<p class="small" style="margin:6px 0 0">Prana then opens full screen from its own icon and works offline.</p></div>`;
   return `<div class="install"><b>Best on your phone</b>Open this page on your phone and add it to your home screen. On a computer, look for the install icon in the address bar.</div>`;
+}
+
+function renderInstallHelp() {
+  $('install-help-body').innerHTML = installHTML() + (P.feedbackUrl
+    ? `<p class="small">Prana is new, and your ideas shape it.</p><p><a class="how btnlink" href="${esc(P.feedbackUrl)}" target="_blank" rel="noopener">✎ Send feedback</a></p>` : '');
+  $('installbtn')?.addEventListener('click', async () => {
+    const install = deferred;
+    if (!install) return;
+    try { await install.prompt(); await install.userChoice; } catch (e) {}
+    if (deferred === install) deferred = null;
+    if (installHelpDialog.open) renderInstallHelp();
+  });
+}
+function openInstallHelp() {
+  if (installHelpDialog.open) return;
+  renderInstallHelp();
+  installHelpDialog.showModal();
+  $('install-help-title').focus({preventScroll:true});
+  installHelpDialog.querySelector('.dlg').scrollTop = 0;
 }
 
 /* ---------------- LOCAL PROGRESS BACKUP ---------------- */
@@ -2215,31 +2240,13 @@ const USE_GUIDE = [
   ]]
 ];
 
-function howToUseGuide() {
-  return `<p class="guide-start">Start on <b>Today</b>. Open the next meal or choose one practice that fits your day. You can come back to this guide anytime from <b>Help</b>.</p>
-    <p class="small">Tap a section below to see what you can do there. The main tabs are at the bottom of the app.</p>
-    <div class="use-guide">${USE_GUIDE.map(([view, label, purpose, steps]) => `<details class="use-guide-item">
+$('guide-tabs').innerHTML = `<div class="use-guide">${USE_GUIDE.map(([view, label, purpose, steps]) => `
+    <details class="use-guide-item">
       <summary><span><b>${label}</b><small>${purpose}</small></span></summary>
       <ul class="steps">${steps.map(step => `<li>${step}</li>`).join('')}</ul>
       <a class="use-guide-link" href="#${view}" data-guide-view="${view}">Open ${label} <span aria-hidden="true">→</span></a>
-    </details>`).join('')}</div>
-    <button type="button" class="mlink guide-install" id="w-guide-install">Get install help</button>`;
-}
+    </details>`).join('')}</div>`;
 
-const WSTEPS = [
-  {t: 'Welcome to Prana', h: `<p class="big">Prana is an app for anyone: a simple guide to living as the best version of yourself.</p>
-    <p>It brings you simple habits from yoga, explained in plain language, for steadier energy, a calmer mind and a better you. You don't need any experience or flexibility. Just a few minutes here and there.</p>
-    <p><i>Prana</i> means life energy. That is what this app helps you build, one small habit at a time.</p>`},
-  {t: 'Why it helps', h: `<p class="big">Knowing what to eat, where to shop, what to cook and how to fit healthy, balanced living into a busy life can feel overwhelming.</p>
-    <p>Prana takes the guesswork out. It tells you what to eat and how to cook it, builds your shopping list and finds stores near you, and shapes each day around you: your wake-up time, how you like to cook, and how you're feeling.</p>
-    <p>Small, steady habits change how you feel more than big plans do. Prana focuses on a handful that make a real difference:</p>
-    <ul class="steps"><li><b>Warm, simple meals</b> at regular times, with the biggest at midday</li><li><b>A few minutes of slow breathing</b> to calm your body</li><li><b>Moving a little</b> after you eat</li><li><b>Winding down early</b> for deeper sleep</li></ul>
-    <p>Every habit comes with a short "why", so it makes sense instead of feeling like a rule.</p>`},
-  {t: 'How to use it', h: howToUseGuide},
-  {t: 'For low days', h: `<p>Some days you'll feel tired, flat or unmotivated. That's normal, and it's often when a little care helps most.</p>
-    <div class="install"><b>${GENTLE_DAY_LABEL}</b>Find it in your check-in. On the full plan, it appears after you choose Restless or Unsure. Gentle Day offers a shorter breath practice and simpler meals.</div>
-    <p class="small">Prana is a traditional lifestyle guide, not medical advice. If you're struggling for a while, please reach out to someone you trust or a doctor.</p>`}
-];
 const welcomeLogo = '<svg class="wlogo" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 3C12 10 6 22 8 36c2 9 10 13 18 13s16-4 18-13C46 22 40 10 26 3z" fill="#3f8a58"/><path d="M26 6v42" stroke="#9fd0ad" stroke-width="1.5"/><circle cx="26" cy="30" r="9" fill="#f0b43a"/><path d="M26 21a9 9 0 0 1 0 18z" fill="#fff4d6"/></svg>';
 let onboarding;
 function beginOnboarding() {
@@ -2295,7 +2302,10 @@ function openOnboarding(step = 0) {
         ${S.get('welcomed', false)
           ? '<div><button type="button" class="mlink" id="wcancel" aria-describedby="welcome-cancel-description">Keep my current routine</button><p class="welcome-action-description" id="welcome-cancel-description">Return to Today with the plan you’re already using.</p></div>'
           : ''}
-        <div class="welcome-bypass"><button type="button" class="mlink" id="wfull">Already have a steady rhythm? Switch to the full daily plan.</button></div>
+        <div class="welcome-bypass">
+          <button type="button" class="mlink" id="wfull">Already have a steady rhythm? Switch to the full daily plan.</button>
+          <button type="button" class="mlink" data-open-guide aria-haspopup="dialog">How Prana works</button>
+        </div>
       </div></div>`;
     $('wbegin').onclick = () => openOnboarding(1);
     $('wskip').onclick = () => {
@@ -2341,37 +2351,20 @@ function openOnboarding(step = 0) {
   $('wtitle').focus({preventScroll:true});
   body.scrollTop = 0;
 }
-let wstep = 0;
-function openWelcome(step = 0) {
-  const steps = [...WSTEPS, {t: 'Add Prana to your phone', h: installHTML()}];
-  wstep = Math.max(0, Math.min(step, steps.length - 1));
-  const st = steps[wstep], last = wstep === steps.length - 1;
-  const content = typeof st.h === 'function' ? st.h() : st.h;
-  $('wbody').innerHTML = `<div class="wtop"><span class="dots" role="img" aria-label="Step ${wstep + 1} of ${steps.length}">${steps.map((_, i) => `<i class="${i === wstep ? 'on' : ''}"></i>`).join('')}</span><button type="button" class="close" data-close>Close</button></div>
-    ${wstep === 0 ? welcomeLogo : ''}
-    <h2 class="programmatic-focus" id="wtitle" tabindex="-1">${st.t}</h2>${content}${last && P.feedbackUrl ? `<p class="small">Prana is new, and your ideas shape it.</p><p><a class="how btnlink" href="${esc(P.feedbackUrl)}" target="_blank" rel="noopener">✎ Send feedback</a></p>` : ''}
-    <div class="wnav">${wstep ? '<button type="button" id="wback">Back</button>' : '<span></span>'}${last ? '<button type="button" class="primary" data-close>Done</button>' : '<button type="button" class="primary" id="wnext">Next</button>'}</div>`;
-  if (!$('welcome').open) $('welcome').showModal();
-  $('wtitle').focus({preventScroll: true});
-  $('wbody').scrollTop = 0;
-  $('wnext')?.addEventListener('click', () => openWelcome(wstep + 1));
-  $('wback')?.addEventListener('click', () => openWelcome(wstep - 1));
-  $('w-guide-install')?.addEventListener('click', () => openWelcome(steps.length - 1));
-  $('installbtn')?.addEventListener('click', async () => {
-    const install = deferred;
-    if (!install) return;
-    try { await install.prompt(); await install.userChoice; } catch (e) {}
-    if (deferred === install) deferred = null;
-    if ($('welcome').open && wstep === steps.length - 1) openWelcome(wstep);
-  });
+function openGuide() {
+  if (guideDialog.open) return;
+  guideDialog.querySelectorAll('details[open]').forEach(detail => { detail.open = false; });
+  guideDialog.showModal();
+  $('prana-guide-title').focus({preventScroll:true});
+  guideDialog.querySelector('.dlg').scrollTop = 0;
 }
-function openGuide() { openWelcome(WSTEPS.findIndex(step => step.h === howToUseGuide)); }
-$('welcome').addEventListener('click', e => {
+guideDialog.addEventListener('click', e => {
   const link = e.target.closest('[data-guide-view]');
   if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
+  if (document.body.classList.contains('first-run')) return;
   const view = link.dataset.guideView;
-  $('welcome').close();
+  guideDialog.close();
   if (location.hash !== link.hash) history.pushState(null, '', link.hash);
   show(view);
   const target = $('v-' + view).querySelector('h2:not([hidden] h2), #check-in-title');
@@ -2382,8 +2375,6 @@ $('welcome').addEventListener('click', e => {
   }
 });
 $('welcome').addEventListener('cancel', e => { if ($('welcome').classList.contains('first-run')) e.preventDefault(); });
-$('todayStarter').addEventListener('click', e => { if (e.target.closest('[data-install-help]')) openWelcome(WSTEPS.length); });
-$('helpbtn').addEventListener('click', openGuide);
 
 /* ---------------- start ---------------- */
 renderToday(); renderMeals(); renderShop(); renderNearLinks(); renderPractice(); renderLearn();
