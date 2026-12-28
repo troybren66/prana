@@ -2020,7 +2020,7 @@ function openOnboarding(step = 0) {
         <div><button type="button" class="primary" id="wbegin" aria-describedby="welcome-begin-description">Find my rhythm</button>
           <p class="welcome-action-description" id="welcome-begin-description">Answer four quick questions to tailor your first week.</p></div>
         <div><button type="button" class="mlink" id="wskip" aria-describedby="welcome-skip-description">Start with the default plan</button>
-          <p class="welcome-action-description" id="welcome-skip-description">Skip the questions and start with warm water, a three-minute breath, and lunch.</p></div>
+          <p class="welcome-action-description" id="welcome-skip-description">Skip the questions and get started right away.</p></div>
         ${S.get('welcomed', false)
           ? '<div><button type="button" class="mlink" id="wcancel" aria-describedby="welcome-cancel-description">Keep my current routine</button><p class="welcome-action-description" id="welcome-cancel-description">Return to Today with the plan you’re already using.</p></div>'
           : ''}</div></div>`;
