@@ -311,13 +311,19 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .welcome-intro h2{font-size:clamp(32px,9vw,50px);max-width:13ch}
 .welcome-intro p{max-width:32ch;font-size:18px;color:var(--mute);margin:0}
 .welcome-intro .welcome-brand,.onboarding-step{font-weight:700;color:var(--tur)}
-.welcome-intro .primary{width:100%;margin-top:8px;min-height:50px;border-radius:12px}
-.welcome-intro .mlink{justify-self:center}
+.welcome-actions{width:100%;display:grid;gap:10px;margin-top:4px}
+.welcome-actions > div{display:grid;justify-items:start}
+.welcome-actions .primary{width:100%;min-height:48px;border-radius:12px}
+.welcome-actions .mlink{min-height:44px;text-align:left}
+.welcome-intro .welcome-action-description{font-size:15px;line-height:1.35;max-width:none;margin:2px 0 0}
+.welcome-actions [data-progress-status]:not(:empty){margin-top:8px;font-size:15px}
+.welcome-actions [data-progress-status]:empty{display:none}
 .onboarding-choices{border:0;padding:0;margin:16px 0 0;display:grid;gap:8px}
 .onboarding-choices label{display:flex;align-items:center;padding:10px 14px;gap:10px;min-height:52px;font-size:17px;
   color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer}
 .onboarding-choices label:has(input:checked){border-color:var(--ok);background:var(--okbg)}
 .onboarding-choices input{accent-color:var(--ok);min-height:0;margin:0}
+.onboarding-choices small{display:block;color:var(--mute);font-size:15px;line-height:1.35}
 .onboarding-settings{display:grid;gap:14px;margin:16px 0 0}
 .onboarding-settings > label{font-size:16px}
 .starter{border:1px solid var(--line);border-radius:18px;background:var(--card);margin:12px 0 16px;overflow:hidden}

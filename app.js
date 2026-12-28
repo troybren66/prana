@@ -321,9 +321,19 @@ function windDown() { return ['sit', 'bhramari', 'bhramari', 'sit', 'legsup', 'b
 
 const energy = () => S.get('energy-' + dayKey(), '');
 const STARTER_GOALS = {
-  calm: {label:'Calmer energy', note:'Take one quiet breath before the day gets busy.', extra:'Add a quiet evening sit'},
-  digestion: {label:'A gentler meal rhythm', note:'Give yourself time to sit down for lunch.', extra:'Add an easy after-lunch walk'},
-  sleep: {label:'A better wind-down', note:'Start with a simple daytime rhythm you can repeat.', extra:'Add a quiet bedtime cue'}
+  calm: {label:'A calmer mind', description:'Start with a short breathing practice and add a quiet evening sit when you’re ready.',
+    note:'Take a few quiet breaths before the day gets busy.', extra:'Add a quiet evening sit',
+    habit:{k:'wind',offset:780,t:'An evening sit',pid:'sit'}},
+  energy: {label:'More energy', description:'Build a simple morning rhythm and add a few minutes of daylight when you’re ready.',
+    note:'Start your morning with a few small steps you can repeat.', extra:'Add morning daylight',
+    habit:{k:'daylight',offset:60,t:'Catch some morning daylight',d:'Spend a few minutes outside once it’s light.',links:['earth']}},
+  meals: {label:'Help with a better diet and meal planning', description:'Get a lunch idea you can swap and build a grocery list from your weekly menu.',
+    note:'Start with a lunch that fits your day. You can swap it anytime.', extra:'Add a meal-planning step',
+    habit:{k:'meal-plan',offset:480,t:'Plan your next shop',d:'Build a grocery list from this week’s menu and check off what you already have.',href:'#shop',action:'Open grocery list'}},
+  digestion: {note:'Give yourself time to sit down for lunch.', extra:'Add an easy after-lunch walk',
+    habit:{k:'after',offset:360,t:'An easy walk',d:'Take a short walk after lunch when it suits you.',links:['walk']}},
+  sleep: {note:'Start with a simple daytime rhythm you can repeat.', extra:'Add a quiet bedtime cue',
+    habit:{k:'bed',offset:900,t:'A quiet bedtime cue',d:'Set the phone down and give yourself a few minutes to wind down.',links:['sleep']}}
 };
 const calendarDay = (date = logicalNow()) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5;
 const starterPlan = () => S.get('starter-plan', {});
@@ -341,9 +351,9 @@ function buildStarter(W, plan) {
     {k:'l',m:W+330,t:'Lunch',meal:plan.l}
   ];
   if (setup.extra && starterDay(setup) > 7) {
-    it.push(setup.goal === 'digestion' ? {k:'after',m:W+360,t:'An easy walk',d:'Take a short walk after lunch when it suits you.',links:['walk']}
-      : setup.goal === 'sleep' ? {k:'bed',m:W+900,t:'A quiet bedtime cue',d:'Set the phone down and give yourself a few minutes to wind down.',links:['sleep']}
-      : {k:'wind',m:W+780,t:'An evening sit',pid:'sit'});
+    const {offset, ...habit} = (STARTER_GOALS[setup.goal] || STARTER_GOALS.calm).habit;
+    it.push({...habit, m:W+offset});
+    it.sort((a, b) => a.m - b.m);
   }
   return it;
 }
@@ -511,7 +521,7 @@ function renderStarter(items, done) {
     ${x.meal ? `<p>${mealBtn(x.meal)} <span class="small">· ${M[x.meal].min} min</span></p>
       <div class="row"><button type="button" class="mlink" data-swap="${todayName()}|l">Swap lunch</button></div>`
       : x.pid ? `${careLine(x.pid)}<div class="row">${startBtn(x.pid, x.k)} ${pracBtn(x.pid, 'Instructions')}</div>`
-      : `<p>${esc(x.d)}</p>${pracBtn(x.links[0], 'How & why')}`}
+      : `<p>${esc(x.d)}</p>${x.href ? `<a class="mlink" href="${esc(x.href)}">${esc(x.action)}</a>` : pracBtn(x.links[0], 'How & why')}`}
     </div><button type="button" class="tick" data-starter-tick="${x.k}" aria-label="Mark ${esc(x.t)} done" aria-pressed="${!!done[x.k]}">✓</button>
   </li>`).join('')}</ul>
   ${day > 7 ? `<div class="starter-grow"><b>Make it yours</b><p>Keep these anchors as long as you like. Add another habit when it feels right.</p>
@@ -1816,9 +1826,11 @@ function mayResume() {
     !['welcomed','onboarded','tip-how'].includes(key) && value !== '' && progressValidator(key)?.(value));
 }
 function backupControls(canDownload) {
+  const description = canDownload ? '' : 'Bring back progress from a Prana backup file you already saved.';
   return `<div class="progress-backup">
     <div class="row">${canDownload ? '<button type="button" data-download-progress>Download backup</button>' : ''}
-      <button type="button" data-restore-progress>Restore a backup</button></div>
+      <button type="button" data-restore-progress${description ? ' aria-describedby="welcome-restore-description"' : ''}>Restore a backup</button></div>
+    ${description ? `<p class="welcome-action-description" id="welcome-restore-description">${description}</p>` : ''}
     <input type="file" accept=".json,application/json" data-progress-file hidden aria-label="Choose a Prana backup file">
     <p class="small" role="status" data-progress-status></p>
   </div>`;
@@ -1954,11 +1966,19 @@ function beginOnboarding() {
   openOnboarding();
 }
 const onboardingQuestions = [
-  {key:'goal', title:'What would you like more of?', choices:Object.entries(STARTER_GOALS).map(([key, goal]) => [key, goal.label])},
+  {key:'goal', title:'What would you like more of?', choices:Object.entries(STARTER_GOALS)
+    .filter(([, goal]) => goal.description)
+    .map(([key, {label, description}]) => [key, label, description])},
   {key:'budget', title:'How much time do you have most mornings?', choices:[
-    ['1','About a minute'], ['3','About 3 minutes'], ['5','5 minutes or more']
+    ['1','About a minute','Start with a one-minute breathing practice.'],
+    ['3','About 3 minutes','Start with a three-minute breathing practice.'],
+    ['5','5 minutes or more','Start with three minutes of breathing and leave a little time to settle in.']
   ]},
-  {key:'style', title:'How do you like to cook?', choices:STYLES},
+  {key:'style', title:'How do you like to cook?', choices:STYLES.map(([key, label]) => [key, label, {
+    quick:'Choose simple meals with less hands-on time.',
+    home:'Cook more meals from scratch.',
+    mix:'Keep weekdays simple and cook more from scratch on weekends.'
+  }[key]])},
   {key:'wake', title:'When does your day usually start?'}
 ];
 function finishOnboarding() {
@@ -1986,9 +2006,14 @@ function openOnboarding(step = 0) {
     body.innerHTML = `<div class="welcome-intro">${welcomeLogo}<p class="welcome-brand">Prana</p>
       <h2 id="wtitle" class="programmatic-focus" tabindex="-1">A steadier day, one small habit at a time.</h2>
       <p>A warm drink, a few quiet breaths, and something good for lunch. Build a daily rhythm that fits your life.</p>
-      <button type="button" class="primary" id="wbegin">Find my rhythm</button>
-      <button type="button" class="mlink" id="wskip">Start with the default plan</button>
-      ${S.get('welcomed', false) ? '<button type="button" class="mlink" id="wcancel">Keep my current routine</button>' : backupControls(false)}</div>`;
+      <div class="welcome-actions">
+        <div><button type="button" class="primary" id="wbegin" aria-describedby="welcome-begin-description">Find my rhythm</button>
+          <p class="welcome-action-description" id="welcome-begin-description">Answer four quick questions to tailor your first week.</p></div>
+        <div><button type="button" class="mlink" id="wskip" aria-describedby="welcome-skip-description">Start with the default plan</button>
+          <p class="welcome-action-description" id="welcome-skip-description">Skip the questions and start with warm water, a three-minute breath, and lunch.</p></div>
+        ${S.get('welcomed', false)
+          ? '<div><button type="button" class="mlink" id="wcancel" aria-describedby="welcome-cancel-description">Keep my current routine</button><p class="welcome-action-description" id="welcome-cancel-description">Return to Today with the plan you’re already using.</p></div>'
+          : backupControls(false)}</div></div>`;
     $('wbegin').onclick = () => openOnboarding(1);
     $('wskip').onclick = () => {
       Object.assign(onboarding, {goal:'calm', budget:'3', style, wake:$('wake').value, name:pranaName()});
@@ -2001,8 +2026,11 @@ function openOnboarding(step = 0) {
     };
   } else {
     const input = question.choices
-      ? `<fieldset class="onboarding-choices" aria-labelledby="wtitle">${question.choices.map(([key, label]) =>
-          `<label><input type="radio" name="answer" value="${key}"${onboarding[question.key] === key ? ' checked' : ''}><span>${esc(label)}</span></label>`).join('')}</fieldset>`
+      ? `<fieldset class="onboarding-choices" aria-labelledby="wtitle">${question.choices.map(([key, label, description]) =>
+          `<label><input type="radio" name="answer" value="${key}" aria-labelledby="welcome-answer-${key}"
+            aria-describedby="welcome-answer-note-${key}"${onboarding[question.key] === key ? ' checked' : ''}>
+            <span><strong id="welcome-answer-${key}">${esc(label)}</strong>
+              <small id="welcome-answer-note-${key}">${esc(description)}</small></span></label>`).join('')}</fieldset>`
       : `<div class="onboarding-settings"><label for="wwake">Usual wake time<input type="time" id="wwake" value="${esc(onboarding.wake)}"></label>
         <label for="welcome-prana-name">First name or nickname (optional)<input id="welcome-prana-name" autocomplete="given-name" maxlength="40" value="${esc(onboarding.name)}"></label></div>`;
     body.innerHTML = `<p class="onboarding-step">Question ${step} of ${onboardingQuestions.length}</p>
