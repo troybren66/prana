@@ -81,9 +81,14 @@ function show(v) {
     nextChakraLight = '';
     nextChakraCelebrationDay = '';
     renderChakras(highlight, celebrate);
-    $('chakra-title').focus({preventScroll: true});
+    const figure = celebrate ? $('chakra-map').querySelector('.chakra-figure') : null;
+    (figure || $('chakra-title')).focus({preventScroll: true});
     $('chakra-status').textContent = celebrate ? 'All seven chakras lit today.' :
       highlight ? `${chakraById[highlight].name} lit up.` : '';
+    if (figure) {
+      figure.scrollIntoView({block:'start', behavior:'instant'});
+      return;
+    }
   }
   window.scrollTo(0, 0);
   if (v === 'today' && focusPostSit) {
@@ -892,7 +897,7 @@ function renderChakras(highlight = '', celebrate = false) {
   const aligned = total === P.chakras.length;
   const map = $('chakra-map');
   map.dataset.day = dayKey();
-  map.innerHTML = `<figure class="chakra-figure">
+  map.innerHTML = `<figure class="chakra-figure${aligned ? ' chakra-figure-aligned' : ''} programmatic-focus" tabindex="-1">
     <figcaption>
       <span><strong>${total} of ${P.chakras.length}</strong> lit today</span>
       <span>${aligned ? 'Daily alignment complete' : highlight ? `${chakraById[highlight].name} lit up` : 'Tap a center to explore'}</span>
