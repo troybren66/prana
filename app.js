@@ -17,11 +17,11 @@ const S = {
   },
   set(k, v) { try { localStorage.setItem('prana-' + k, JSON.stringify(v)); } catch (e) {} }
 };
-const savedProgress = () => {
+const savedProgress = (prefix = '') => {
   const entries = [];
   try {
     for (const key of Object.keys(localStorage)) {
-      if (!key.startsWith('prana-')) continue;
+      if (!key.startsWith('prana-' + prefix)) continue;
       try { entries.push([key.slice(6), JSON.parse(localStorage.getItem(key))]); } catch (error) {}
     }
   } catch (error) {}
@@ -36,7 +36,8 @@ const SLOTKEY = {b: 'Breakfast', l: 'Lunch', s: 'Snack & evening', d: 'Dinner', 
 /* The day's menu: the plan for the chosen cooking style, plus any meals the user swapped. */
 function basePlan(day) {
   const home = P.weekHome && (style === 'home' || (style === 'mix' && (day === 'Sat' || day === 'Sun')));
-  return (home ? P.weekHome : P.week)[day];
+  const menu = home ? P.weekHome : P.week;
+  return menu[day === 'Mon' && !S.get('monday-light', false) ? 'Tue' : day];
 }
 function planFor(day) {
   const sw = (S.get('swaps', {})[day]) || {};
@@ -61,7 +62,8 @@ function show(v) {
   for (const a of document.querySelectorAll('nav a')) {
     if (a.dataset.v === (v === 'chakra' ? 'practice' : v)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
-  if (v === 'today') renderEnergy();
+  if (v === 'today') renderToday();
+  if (v === 'practice') renderPractice();
   if (v === 'chakra') {
     const highlight = nextChakraLight;
     nextChakraLight = '';
@@ -83,6 +85,11 @@ const fmt = m => { m = ((m % 1440) + 1440) % 1440; let h = Math.floor(m / 60), m
 /* The app's "today" begins 3 hours before wake time, not at midnight, so a late night or a night shift stays one day. */
 const logicalNow = () => { const w = toMin(S.get('wake', '07:00')) ?? 420; return new Date(Date.now() - Math.max(0, w - 180) * 60000); };
 const dayKey = (d = logicalNow()) => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+const calendarDay = (date = logicalNow()) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5;
+const dateForDay = day => {
+  const date = new Date(day * 864e5);
+  return [date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate()].join('-');
+};
 const todayName = () => P.days[(logicalNow().getDay() + 6) % 7];
 const dayOfYear = () => { const d = logicalNow(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 864e5); };
 const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -287,11 +294,11 @@ function practiceMeta(p) {
     (p.level ? `<span class="badge home">${esc(p.level)}</span>` : '') +
     `<span><b>${esc(p.freq)}</b></span>${p.time && p.time !== '—' ? `<span>${esc(p.time)}</span>` : ''}` + `</div>`;
 }
-function openPractice(id) {
+function openPractice(id, review = false) {
   const p = PR[id]; if (!p) return;
   const sheet = $('sheet'), body = $('sbody');
   pauseRestAudio(document);
-  body.innerHTML = `<button type="button" class="close" data-close>Close</button><h2 class="programmatic-focus" tabindex="-1" style="font-size:28px">${esc(p.name)}</h2>${p.sk ? `<div class="sk">${esc(p.sk)}</div>` : ''}${practiceMeta(p)}<div class="xb" style="padding:8px 0 0">${practiceBody(p)}</div>`;
+  body.innerHTML = `<button type="button" class="close" data-close>Close</button><h2 class="programmatic-focus" tabindex="-1" style="font-size:28px">${esc(p.name)}</h2>${p.sk ? `<div class="sk">${esc(p.sk)}</div>` : ''}${practiceMeta(p)}<div class="xb" style="padding:8px 0 0">${practiceBody(p)}${review ? practiceReview(p) : ''}</div>`;
   body.scrollTop = 0;
   if (sheet.open) body.querySelector('h2').focus({preventScroll:true});
   else sheet.showModal();
@@ -321,41 +328,105 @@ function windDown() { return ['sit', 'bhramari', 'bhramari', 'sit', 'legsup', 'b
 
 const energy = () => S.get('energy-' + dayKey(), '');
 const STARTER_GOALS = {
-  calm: {label:'A calmer mind', description:'Start with a short breathing practice and add a quiet evening sit when you’re ready.',
-    note:'Take a few quiet breaths before the day gets busy.', extra:'Add a quiet evening sit',
-    habit:{k:'wind',offset:780,t:'An evening sit',pid:'sit'}},
-  energy: {label:'More energy', description:'Build a simple morning rhythm and add a few minutes of daylight when you’re ready.',
-    note:'Start your morning with a few small steps you can repeat.', extra:'Add morning daylight',
-    habit:{k:'daylight',offset:60,t:'Catch some morning daylight',d:'Spend a few minutes outside once it’s light.',links:['earth']}},
-  meals: {label:'Help with a better diet and meal planning', description:'Get a lunch idea you can swap and build a grocery list from your weekly menu.',
-    note:'Start with a lunch that fits your day. You can swap it anytime.', extra:'Add a meal-planning step',
-    habit:{k:'meal-plan',offset:480,t:'Plan your next shop',d:'Build a grocery list from this week’s menu and check off what you already have.',href:'#shop',action:'Open grocery list'}},
-  digestion: {note:'Give yourself time to sit down for lunch.', extra:'Add an easy after-lunch walk',
-    habit:{k:'after',offset:360,t:'An easy walk',d:'Take a short walk after lunch when it suits you.',links:['walk']}},
-  sleep: {note:'Start with a simple daytime rhythm you can repeat.', extra:'Add a quiet bedtime cue',
-    habit:{k:'bed',offset:900,t:'A quiet bedtime cue',d:'Set the phone down and give yourself a few minutes to wind down.',links:['sleep']}}
+  calm: {label:'A calmer mind', description:'Start with a short breathing practice and work toward a quiet pause you can add to your day.', focus:'calm'},
+  energy: {label:'More energy', description:'Build a simple morning rhythm and add a few minutes of daylight when you’re ready.', focus:'morning'},
+  meals: {label:'Help with a better diet and meal planning', description:'Start with a lunch you can swap, then add breakfast and dinner from the weekly menu.', focus:'meals'},
+  digestion: {focus:'meals'},
+  sleep: {focus:'calm'}
 };
-const calendarDay = (date = logicalNow()) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5;
+const RHYTHM_FOCUS = {
+  morning: {label:'Slow mornings', practice:'earth', reason:'Use getting up as your cue to spend a few minutes in daylight, even when it’s cloudy.'},
+  meals: {label:'Heavy after meals', practice:'walk', reason:'A light dinner gives you a simpler evening meal to plan. If you’d like to move after lunch, start with an easy stroll.'},
+  calm: {label:'Wired or drained', practice:'nadi', reason:'Try a quiet pause with slow, comfortable breaths when you have room in your day.'}
+};
+// A practice only appears on Today when it has a suitable place in the schedule.
+const PRACTICE_OFFSETS = {earth:45, walk:360, nadi:780, fullbreath:20, rest:540, sit:780,
+  release:780, bhramari:780, gratitude:780, catcow:300, neti:15, agnisar:15, kapal:15, trataka:780};
+const TEACHER_GUIDED = ['agnisar', 'kapal'];
+const ANCHOR_TARGET = 12, MEAL_TARGET = 15;
+const coreCount = done => Number(done.wake === true || done.lwake === true) +
+  Number(done.breath === true || done.lbreath === true) + Number(done.l === true);
+const mealCount = done => ['b','l','d'].filter(k => done[k] === true).length;
 const starterPlan = () => S.get('starter-plan', {});
-const starterActive = () => starterPlan().started != null && !starterPlan().full;
+const rhythmSettings = () => S.get('rhythm-progress', {});
+const fullPlan = (plan = starterPlan()) => plan.started == null || plan.full === true;
+const simplifiedToday = () => rhythmSettings().simpleDay === dayKey();
 const starterDay = plan => Math.max(1, calendarDay() - plan.started + 1);
-function startStarter({goal = 'calm', budget = '3'} = {}) {
-  S.set('starter-plan', {goal, budget, started:calendarDay()});
+function startStarter({goal = 'calm', budget = '3', full = false} = {}) {
+  S.set('starter-plan', {goal, budget, started:calendarDay(), full});
 }
-function buildStarter(W, plan) {
-  const setup = starterPlan();
-  const quick = setup.budget === '1';
-  const it = [
-    {k:'wake',m:W,t:'Warm water',d:'Have a few sips when you get up.',links:['water']},
-    {k:'breath',m:W+(quick ? 1 : 2),t:quick ? 'One-minute breath' : 'Three-minute breath',pid:quick ? 'onemin' : 'slowbreath'},
-    {k:'l',m:W+330,t:'Lunch',meal:plan.l}
-  ];
-  if (setup.extra && starterDay(setup) > 7) {
-    const {offset, ...habit} = (STARTER_GOALS[setup.goal] || STARTER_GOALS.calm).habit;
-    it.push({...habit, m:W+offset});
-    it.sort((a, b) => a.m - b.m);
+function rhythmProgress() {
+  const plan = starterPlan(), saved = rhythmSettings(), today = calendarDay();
+  const progress = {...saved, full:fullPlan(plan), simple:simplifiedToday(),
+    focus: Object.hasOwn(RHYTHM_FOCUS, saved.focus) ? saved.focus : STARTER_GOALS[plan.goal]?.focus || 'calm',
+    anchors:0, meals:0, mealDays:0, practiceDays:0};
+  if (plan.started == null) return progress;
+  if (saved.dietSince == null) {
+    for (const [key, done] of savedProgress('done-')) {
+      if (!/^done-\d{4}-\d{1,2}-\d{1,2}$/.test(key) || !isRecord(done)) continue;
+      const [year, month, date] = key.slice(5).split('-').map(Number);
+      const day = Date.UTC(year, month - 1, date) / 864e5;
+      if (day >= plan.started && day <= today) progress.anchors += coreCount(done);
+    }
+    if (progress.anchors >= ANCHOR_TARGET) progress.dietSince = today;
+  } else progress.anchors = ANCHOR_TARGET;
+  if (progress.dietSince != null) {
+    progress.mealDays = Math.min(7, Math.max(0, today - progress.dietSince + 1));
+    for (let offset = 0; offset < progress.mealDays; offset++) {
+      progress.meals += mealCount(S.get('done-' + dateForDay(today - offset), {}));
+    }
+    if (saved.practiceSince == null && progress.mealDays >= 7 && progress.meals >= MEAL_TARGET) progress.practiceSince = today;
   }
-  return it;
+  if (saved.added && saved.addedSince != null && saved.librarySince == null) {
+    for (let offset = 0; offset < 7 && today - offset >= saved.addedSince; offset++) {
+      const done = S.get('done-' + dateForDay(today - offset), {});
+      if (coreCount(done) === 3 && done['added-' + saved.added]) progress.practiceDays++;
+    }
+  }
+  if (progress.practiceSince != null && saved.librarySince == null && (!saved.added || progress.practiceDays >= 5)) {
+    progress.librarySince = today;
+  }
+  if (['dietSince','practiceSince','librarySince'].some(key => progress[key] !== saved[key])) {
+    S.set('rhythm-progress', {...saved, dietSince:progress.dietSince, practiceSince:progress.practiceSince, librarySince:progress.librarySince});
+  }
+  return progress;
+}
+function addedPractice(W, id) {
+  if (!Object.hasOwn(PRACTICE_OFFSETS, id) || !PR[id]) return null;
+  return {k:'added-' + id, m:W+PRACTICE_OFFSETS[id], kind:'prac', t:PR[id].name, pid:id};
+}
+function practiceLibraryReady(rhythm) {
+  return rhythm.librarySince != null || (rhythm.full && !starterPlan().graduated);
+}
+function canSchedulePractice(id, rhythm) {
+  return !!PR[id] && Object.hasOwn(PRACTICE_OFFSETS, id) &&
+    (practiceLibraryReady(rhythm) || (rhythm.dietSince != null && !rhythm.added && RHYTHM_FOCUS[rhythm.focus].practice === id));
+}
+function practiceReview(p) {
+  const teacher = TEACHER_GUIDED.includes(p.id);
+  return `<form class="practice-review" data-confirm-practice="${esc(p.id)}">
+    <h3>Make it part of Today</h3>
+    <p>${teacher ? 'Only add this if you have learned it with a qualified teacher.' : 'Review the instructions and any cautions above before adding this practice.'}</p>
+    <label><input type="checkbox" name="read" required> <span>${p.caution?.length ? 'I’ve read the instructions and cautions.' : 'I’ve read the practice instructions.'}</span></label>
+    ${teacher ? '<label><input type="checkbox" name="teacher" required> <span>I’ve learned this practice with a qualified teacher.</span></label>' : ''}
+    <button type="submit" class="primary">Add to Today</button>
+  </form>`;
+}
+function buildStarter(W, plan, rhythm) {
+  const setup = starterPlan();
+  const quick = !rhythm.simple && setup.budget === '1';
+  const it = [
+    {k:'wake',m:W,t:'Warm water',d:'Have a few sips when you get up. Let that first glass be your cue to begin.',links:['water']},
+    {k:'breath',m:W+(quick ? 1 : 2),t:quick ? 'One-minute breath' : 'Three-minute breath',pid:quick ? 'onemin' : 'slowbreath',
+      d:'Take a quiet pause before the day gets busy. Keep each breath comfortable.'},
+    {k:'l',m:W+330,t:'Lunch',meal:plan.l,d:'Plan your main meal around midday, when it fits your schedule.'}
+  ];
+  if (!rhythm.simple && rhythm.dietSince != null) {
+    it.push({k:'b', m:W+60, t:'Breakfast', meal:plan.b}, {k:'d', m:W+690, t:'Light dinner', meal:plan.d});
+    const practice = addedPractice(W, rhythm.added);
+    if (practice) it.push(practice);
+  }
+  return it.sort((a, b) => a.m - b.m);
 }
 const gentleMealOptions = k => ALL.filter(m => m.slot === SLOTKEY[k] && m.min <= 10 && m.id !== 'd1');
 const gentleMealSwaps = () => S.get('gentle-meal-swaps', {})[dayKey()] || {};
@@ -380,7 +451,7 @@ function buildLowDay(W, plan) {
     {k:'lbed',m:W+900,kind:'prac',t:'An early night',d:'Sleep is the best reset after a low day. Lights out a little earlier if you can.',links:['sleep']}
   ];
 }
-function buildDay() {
+function buildDay(rhythm = rhythmProgress()) {
   const W = toMin($('wake').value) ?? 420, Pm = toMin($('prac').value);
   const plan = planFor(todayName());
   if (energy() === 'low') {
@@ -388,7 +459,7 @@ function buildDay() {
     for (const x of it) x.part = x.m < W + 270 ? 'm' : x.m < W + 660 ? 'd' : 'e';
     return {it, W, Pm: null, plan};
   }
-  if (starterActive()) return {it:buildStarter(W, plan), W, Pm:null, plan};
+  if (!rhythm.full || rhythm.simple) return {it:buildStarter(W, plan, rhythm), W, Pm:null, plan};
   const it = [
     {k:'wake',m:W,kind:'prac',t:'Wake: tongue, teeth, warm water',d:'Scrape your tongue, brush, then slowly drink a mug of warm water.',links:['tongue','water','earth']},
     {k:'purif',m:W+15,kind:'prac',t:'Today\'s purification',pid:slotPick('purif'),slot:'purif'},
@@ -404,6 +475,12 @@ function buildDay() {
     {k:'refl',m:W+840,kind:'prac',t:'One-line reflection',reflect:true},
     {k:'bed',m:W+930,kind:'prac',t:'Lights out',d:'Screens off. At least 3 hours since dinner.',links:['sleep']}
   ];
+  const practice = addedPractice(W, rhythm.added);
+  if (practice) {
+    const duplicate = it.findIndex(item => item.pid === practice.pid);
+    if (duplicate >= 0) it.splice(duplicate, 1);
+    it.push(practice);
+  }
   if (Pm != null) {
     const pm = Pm < W - 180 ? Pm + 1440 : Pm;
     it.push({k:'p',m:pm,kind:'prac',t:'Your practice',d:'On an empty stomach, water only in the hour before. Try the awareness sit or alternate nostril breathing.',links:['sit','nadi']});
@@ -414,7 +491,11 @@ function buildDay() {
 }
 
 /* A timer can start straight from Today, so any practice with cautions shows the first one beside it. */
-const careLine = id => { const p = PR[id]; return p && p.timer && p.caution && p.caution.length ? `<div class="care"><b>Take care:</b> ${esc(p.caution[0])} <button type="button" class="mlink" data-p="${id}">All cautions</button></div>` : ''; };
+const careLine = (id, showUntimed = false) => {
+  const p = PR[id];
+  return p?.caution?.length && (p.timer || showUntimed)
+    ? `<div class="care"><b>Take care:</b> ${esc(p.caution[0])} <button type="button" class="mlink" data-p="${id}">All cautions</button></div>` : '';
+};
 function guideButton(label, action, id) {
   return `<button type="button" class="guide-button" data-${action}="${esc(id)}">
     <span class="guide-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span>
@@ -430,10 +511,10 @@ function itemBody(x, P_, hasMealCard) {
     const p = PR[x.pid];
     h += `${pracBtn(x.pid, p.name === x.t ? 'How and why' : p.name)}${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}${x.slot && x.pid !== slotDefault(x.slot) ? ' <span class="badge">swapped</span>' : ''}<div class="d">${esc(p.why.split('. ')[0].replace(/\.$/, ''))}.</div>`;
   } else if (x.d) h += `<div class="d">${esc(x.d)}</div>`;
-  const tid0 = x.timer || x.pid;
-  if (tid0) h += careLine(tid0);
+  if (x.k === 'l' && !hasMealCard) h += '<p class="small">Heavy or sleepy afterward? Eat a little less.</p>';
   const acts = [];
   const tid = x.timer || x.pid;
+  if (tid) h += careLine(tid, x.k.startsWith('added-'));
   if (tid && PR[tid] && PR[tid].timer) acts.push(startBtn(tid, x.k));
   if (x.meal && !hasMealCard && energy() !== 'low') acts.push(`<button type="button" class="swap" data-swap="${todayName()}|${x.k}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap meal</button>`);
   if (watch && watch.k === x.k && energy() !== 'low') acts.push(guideButton('Watch-out', 'trap', watch.id));
@@ -450,7 +531,8 @@ function itemBody(x, P_, hasMealCard) {
   if (x.reflect) {
     const note = S.get('note-' + dayKey(), '');
     h += `<div class="d">${x.reflect === 'low' ? 'Name one thing that went OK today, however small. Getting through the day counts.' : 'Where did I feel clear and light today? Where heavy or rushed, and what came just before?'}</div>
-      <label for="note" class="small" style="margin-top:6px">Tonight's line (stays on this phone)</label>
+      ${energyPulse()}
+      <label for="note" class="small" style="margin-top:6px">One line about today (optional)</label>
       <textarea id="note" data-day="${dayKey()}" rows="2" placeholder="One honest line…">${esc(note)}</textarea>${pastNotes()}`;
   }
   if (x.kind === 'food' && P_ != null) {
@@ -502,55 +584,116 @@ function featuredMealCard(item, gentle, extra = '') {
       <h3>${esc(mealTitle(meal))}</h3>
       ${meal.summary ? `<p class="featured-meal-summary">${esc(meal.summary)}</p>` : ''}
       <p class="featured-meal-meta">${esc(meta)}</p>
+      ${item.k === 'l' ? '<p class="small">Heavy or sleepy afterward? Eat a little less.</p>' : ''}
       <div class="featured-meal-actions"><button type="button" class="primary" data-open="${meal.id}">View recipe →</button><button type="button" ${swap}>Swap meal</button></div>
       ${extra}
     </div></article>`;
 }
 
-function renderStarter(items, done) {
-  const setup = starterPlan(), day = starterDay(setup);
-  const goal = STARTER_GOALS[setup.goal] || STARTER_GOALS.calm;
+function progressBar(label, count, target) {
+  const value = Math.min(count, target);
+  return `<progress value="${value}" max="${target}" aria-label="${label}">${value} of ${target}</progress>
+    <p class="small progress-count">${value} / ${target} ${label}</p>`;
+}
+function renderProgression(rhythm, plan, pickerOpen) {
+  const focus = RHYTHM_FOCUS[rhythm.focus], practice = PR[focus.practice], added = PR[rhythm.added];
+  const options = `<details class="rhythm-focus" id="rhythm-focus-picker"${pickerOpen ? ' open' : ''}><summary>Choose what you want support with</summary>
+    <div class="row">${Object.entries(RHYTHM_FOCUS).map(([id, option]) =>
+      `<button type="button" data-rhythm-focus="${id}" aria-pressed="${id === rhythm.focus}">${option.label}</button>`).join('')}</div></details>`;
+  if (rhythm.dietSince == null) return `<section class="rhythm-milestone">
+    <h4>Next up · Your Sattvic menu</h4>
+    <p>Aim for 12 of your first 21 anchor check-ins to add breakfast, dinner, and one optional practice. Your check-ins carry forward if you need more time.</p>
+    ${progressBar('anchor check-ins', rhythm.anchors, ANCHOR_TARGET)}
+    <ul class="rhythm-locked" aria-label="Upcoming meals and practice">
+      <li><b>Breakfast</b><span>${esc(mealTitle(M[plan.b]))}</span></li>
+      <li><b>Light dinner</b><span>${esc(mealTitle(M[plan.d]))}</span></li>
+      <li><b>${esc(practice.name)}</b><span>${focus.reason}</span></li>
+    </ul>
+    ${options}
+  </section>`;
+  const nextPractice = added
+    ? `<p><b>${esc(added.name)}</b> is on Today. <button type="button" class="mlink" data-rhythm-remove>Remove practice</button></p>`
+    : `<p>${focus.reason}</p><button type="button" class="mlink" data-review-practice="${focus.practice}">Review and add ${esc(practice.name)}</button>`;
+  const mealProgress = rhythm.practiceSince == null
+    ? `<p>Log 15 of 21 meals (about 70%) across seven days to reach your next milestone. Missed days are part of the rhythm.</p>
+      ${progressBar('meals in the last 7 days', rhythm.meals, MEAL_TARGET)}
+      ${rhythm.mealDays < 7 ? `<p class="small">Meal rhythm · Day ${rhythm.mealDays} of 7</p>` : ''}`
+    : `<p>Your meal milestone is complete. You can stay here or open the full daily plan.</p>`;
+  const library = rhythm.librarySince != null
+    ? '<a class="mlink" href="#practice">Choose one practice in Practice</a>'
+    : rhythm.practiceSince != null && added
+      ? `<p>Finish the three anchors and your added practice on five days within a week to open the broader practice picker.</p>
+        ${progressBar('days with your anchors and practice', rhythm.practiceDays, 5)}`
+      : '';
+  return `<section class="rhythm-milestone is-open">
+    <h4>${rhythm.practiceSince == null ? 'Your breakfast and dinner are ready' : 'Your full rhythm is ready'}</h4>
+    ${mealProgress}
+    ${library || nextPractice}
+    ${library && added ? `<p class="small">${esc(added.name)} is on Today. <button type="button" class="mlink" data-rhythm-remove>Remove practice</button></p>` : ''}
+    ${!added && !library ? options : ''}
+    ${rhythm.practiceSince != null ? '<p><button type="button" class="primary" data-rhythm="graduate">Open the full daily plan</button></p>' : ''}
+  </section>`;
+}
+function renderStarter(items, done, rhythm, plan) {
+  const day = starterDay(starterPlan());
   const section = $('todayStarter');
+  const pickerOpen = section.querySelector('#rhythm-focus-picker')?.open;
+  const hasMeals = !rhythm.simple && rhythm.dietSince != null;
+  const caption = rhythm.simple ? 'Simplified for today' : hasMeals ? 'Full diet rhythm'
+    : day <= 7 ? `First week · Day ${day} of 7` : 'Building your rhythm';
   section.innerHTML = `<div class="starter-intro">
-    <p class="starter-caption">${day <= 7 ? `First week · Day ${day} of 7` : 'Your starter rhythm'}</p>
-    <h3 id="starter-title" class="programmatic-focus" tabindex="-1">${items.length === 3 ? 'Three small anchors' : 'Your daily anchors'}</h3>
-    <p>${goal.note} Start with whichever step fits today.</p>
+    <p class="starter-caption">${caption}</p>
+    <h3 id="starter-title" class="programmatic-focus" tabindex="-1">${hasMeals ? 'Your daily anchors and meals' : 'Three small anchors'}</h3>
+    ${rhythm.simple ? '<p><button type="button" class="mlink rhythm-shortcut" data-rhythm="resume">Return to my usual rhythm</button></p>'
+      : '<p><button type="button" class="mlink rhythm-shortcut" data-rhythm="full">Already have a steady rhythm? Switch to the full daily plan.</button></p>'}
+    <p>${hasMeals ? 'Keep the three anchors, with breakfast and a light dinner when they fit.' : 'Start with whichever anchor fits today.'}</p>
   </div>
   <ul class="starter-list">${items.map(x => `<li${done[x.k] ? ' class="done"' : ''}>
     <div><time>${fmt(x.m)}</time><h4>${esc(x.t)}</h4>
     ${x.meal ? `<p>${mealBtn(x.meal)} <span class="small">· ${M[x.meal].min} min</span></p>
-      <div class="row"><button type="button" class="mlink" data-swap="${todayName()}|l">Swap lunch</button></div>`
-      : x.pid ? `${careLine(x.pid)}<div class="row">${startBtn(x.pid, x.k)} ${pracBtn(x.pid, 'Instructions')}</div>`
-      : `<p>${esc(x.d)}</p>${x.href ? `<a class="mlink" href="${esc(x.href)}">${esc(x.action)}</a>` : pracBtn(x.links[0], 'How & why')}`}
+      ${x.k === 'l' ? `<p class="small">${esc(x.d)} Heavy or sleepy afterward? Eat a little less.</p>` : ''}
+      <div class="row"><button type="button" class="mlink" data-swap="${todayName()}|${x.k}" aria-label="Swap ${x.k === 'l' ? 'lunch' : SLOTKEY[x.k].toLowerCase()}">⇄ Swap meal</button></div>`
+      : x.pid ? `${x.d ? `<p>${esc(x.d)}</p>` : ''}${careLine(x.pid, x.k.startsWith('added-'))}
+        <div class="row">${startBtn(x.pid, x.k)} ${pracBtn(x.pid, 'Instructions')}</div>`
+      : `<p>${esc(x.d)}</p>${pracBtn(x.links[0], 'How & why')}`}
     </div><button type="button" class="tick" data-starter-tick="${x.k}" aria-label="Mark ${esc(x.t)} done" aria-pressed="${!!done[x.k]}">✓</button>
   </li>`).join('')}</ul>
-  ${day > 7 ? `<div class="starter-grow"><b>Make it yours</b><p>Keep these anchors as long as you like. Add another habit when it feels right.</p>
-    <button type="button" data-starter-extra aria-pressed="${!!setup.extra}">${setup.extra ? 'Remove the extra habit' : goal.extra}</button></div>` : ''}
+  ${rhythm.simple ? '' : renderProgression(rhythm, plan, pickerOpen)}
   <div class="row starter-links">
-    <button type="button" class="mlink" data-rhythm="full">See the full daily rhythm</button>
+    ${hasMeals ? '<a class="mlink" href="#rhythm-menu-title" data-jump-menu>This week’s menu</a>' : ''}
     ${standalone() ? '' : '<button type="button" class="mlink" data-install-help>Add Prana to your phone</button>'}
   </div>`;
 }
 
 function renderToday() {
+  const prior = rhythmSettings();
+  const rhythm = rhythmProgress();
+  if (prior.practiceSince == null && rhythm.practiceSince != null) {
+    $('rhythm-announcement').textContent = 'You reached the meal milestone. Your full daily plan is ready.';
+  } else if (prior.dietSince == null && rhythm.dietSince != null) {
+    $('rhythm-announcement').textContent = 'You reached 12 anchor check-ins. Breakfast and dinner are ready.';
+  }
   const low = energy() === 'low';
-  const starter = !low && starterActive();
+  const starter = !low && (!rhythm.full || rhythm.simple);
   $('today-date').textContent = todayDate.format(logicalNow());
   $('todayHeading').hidden = low;
   $('todayGentle').hidden = !low; $('todayFull').hidden = low || starter;
   $('todayStarter').hidden = !starter;
   document.body.classList.toggle('gentle-mode', low);
   renderEnergy();
-  $('history-note-label').hidden = !starter;
-  if ($('rhythm-history').open) {
-    const note = $('history-note');
-    if (starter && note.dataset.day !== dayKey()) loadHistoryNote();
-    renderRhythmHistory();
+  $('starter-reflection').hidden = !starter;
+  $('rhythm-menu').hidden = low || rhythm.simple || (starter && rhythm.dietSince == null);
+  if (!$('rhythm-menu').hidden) renderWeek();
+  if (starter) {
+    $('starter-energy-pulse').innerHTML = energyPulse();
+    if ($('history-note').dataset.day !== dayKey()) loadHistoryNote();
   }
+  if ($('rhythm-history').open) renderRhythmHistory();
   if (low) { renderGentle(); return; }
-  const {it, Pm, W, plan} = buildDay();
+  const {it, Pm, W, plan} = buildDay(rhythm);
   const done = S.get('done-' + dayKey(), {});
-  if (starter) { renderStarter(it, done); return; }
+  if (starter) { renderStarter(it, done, rhythm, plan); return; }
+  renderEnergyNudge();
   const pm = Pm == null ? null : (Pm < W - 180 ? Pm + 1440 : Pm);
   const cands = it.map(x => ({k: x.k, id: stepTrap(x)})).filter(c => c.id && TRAP[c.id]);
   watch = cands.length ? cands[dayOfYear() % cands.length] : null;
@@ -576,7 +719,6 @@ function renderToday() {
   status.textContent = next ? '' : it.some(x => !done[x.k])
     ? "Today's steps are still available above."
     : 'Day complete. Time to wind down.';
-  renderWeek();
 }
 
 /* ---------------- CHECK-IN & CHAKRA PRACTICE ---------------- */
@@ -590,20 +732,45 @@ const CHECK_INS = [
   {id:'unsure', label:'Unsure', center:'crown', note:'You don’t have to name what you’re feeling yet. Take a quiet sit and check back in if you’d like.'}
 ];
 const historyDate = new Intl.DateTimeFormat('en', {month:'short', day:'numeric'});
+const PULSE_LABELS = {low:'Low / Heavy', steady:'Steady', clear:'Clear & Energized'};
+function energyPulse() {
+  const selected = S.get('pulse-' + dayKey(), '');
+  return `<fieldset class="energy-pulse"><legend>How was your energy today?</legend>
+    <div class="row">${Object.entries(PULSE_LABELS).map(([id, label]) =>
+      `<button type="button" data-pulse="${id}" aria-pressed="${id === selected}">${esc(label)}</button>`).join('')}</div></fieldset>`;
+}
+function renderEnergyNudge() {
+  const today = calendarDay();
+  const first = S.get('pulse-' + dayKey(), '') ? today : today - 1;
+  const showNudge = [0,1,2].every(offset => S.get('pulse-' + dateForDay(first - offset), '') === 'low');
+  const panel = $('rhythm-nudge');
+  panel.hidden = !showNudge;
+  panel.innerHTML = showNudge ? `<aside class="card rhythm-nudge">
+    <h3>Feeling heavy?</h3><p>Try the three core anchors today or swap dinner for a lighter soup.</p>
+    <div class="row"><button type="button" class="mlink" data-rhythm="simple">Simplify today</button>
+    <button type="button" class="mlink" data-soup-swap>Choose a soup for dinner</button></div>
+  </aside>` : '';
+}
 function renderRhythmHistory() {
   const today = logicalNow();
+  let streak = 0, day = calendarDay(today);
+  if (coreCount(S.get('done-' + dateForDay(day), {})) !== 3) day--;
+  while (coreCount(S.get('done-' + dateForDay(day - streak), {})) === 3) streak++;
   const days = Array.from({length:30}, (_, index) => {
     const date = new Date(today);
     date.setDate(today.getDate() + index - 29);
     const key = dayKey(date);
     const mood = CHECK_INS.find(choice => choice.id === S.get('energy-' + key, ''));
+    const pulse = PULSE_LABELS[S.get('pulse-' + key, '')];
     const note = !!S.get('note-' + key, '');
     const checked = Object.values(S.get('done-' + key, {})).filter(value => value === true).length;
-    return {label:historyDate.format(date), mood, note, checked};
+    return {label:historyDate.format(date), mood, pulse, note, checked};
   });
   $('rhythm-history-body').innerHTML = `<p class="small">Your check-ins, completed steps, and reflection days on this device. Blank days are simply days you didn’t log.</p>
-    <ul class="rhythm-days">${days.map(({label, mood, note, checked}) => `<li data-mood="${mood?.id || 'none'}">
+    ${streak ? `<p class="small">${streak === 1 ? 'All three anchors done yesterday or today.' : `${streak} days in a row with all three anchors.`}</p>` : ''}
+    <ul class="rhythm-days">${days.map(({label, mood, pulse, note, checked}) => `<li data-mood="${mood?.id || 'none'}">
       <span class="small">${label}</span><b>${mood?.label || '—'}</b>
+      ${pulse ? `<span class="rhythm-note">Energy · ${esc(pulse)}</span>` : ''}
       ${checked ? `<span class="rhythm-note">${checked} ${checked === 1 ? 'step' : 'steps'} done</span>` : ''}
       ${note ? '<span class="rhythm-note">Reflection</span>' : ''}</li>`).join('')}</ul>`;
 }
@@ -614,7 +781,6 @@ function loadHistoryNote() {
 }
 $('rhythm-history').addEventListener('toggle', e => {
   if (!e.target.open) return;
-  loadHistoryNote();
   renderRhythmHistory();
 });
 $('history-note').addEventListener('input', e => {
@@ -819,7 +985,7 @@ function renderGentle() {
     h += `<div class="gnow"><small>Your next small step · around ${fmt(next.m)}</small>
       <h3>${esc(next.t)}</h3>${figureHTML(next.pid || next.links?.[0])}${what(next) ? `<p class="gwhat">${what(next)}</p>` : ''}<p>${desc(next)}</p>${careLine(next.pid || next.timer)}
       ${next.tiny ? `<p class="gtiny"><b>Even smaller:</b> ${esc(next.tiny)}</p>` : ''}
-      ${next.reflect ? `<label for="note" class="small">One thing that went OK today (stays on this phone)</label><textarea id="note" data-day="${dayKey()}" rows="2" placeholder="However small…">${esc(S.get('note-' + dayKey(), ''))}</textarea>` : ''}
+    ${next.reflect ? `${energyPulse()}<label for="note" class="small">One thing that went OK today (stays on this phone)</label><textarea id="note" data-day="${dayKey()}" rows="2" placeholder="However small…">${esc(S.get('note-' + dayKey(), ''))}</textarea>` : ''}
       <div class="row" style="margin-top:12px"><button type="button" class="primary" data-gdone="${next.k}">✓ Done</button>${timerBtn(next)}${howBtn(next)}<button type="button" class="mlink" data-gskip="${next.k}">Not today</button></div></div>`;
   } else if (!next) {
     h += `<div class="gnow"><small>That's everything for today</small><h3>${n ? 'Well done. Rest now.' : 'Rest now. Tomorrow is a new day.'}</h3><p>Taking care of yourself on a low day is real practice.</p></div>`;
@@ -850,15 +1016,20 @@ function renderWeek() {
   const p = planFor(selDay), base = basePlan(selDay);
   const swapped = Object.keys(S.get('swaps', {})[selDay] || {}).length;
   $('menu').innerHTML = [['Breakfast', 'b'], ['Lunch', 'l'], ['Snack', 's'], ['Dinner', 'd'], ['Evening', 'e']].map(([l, k]) => `<div><span>${l}</span><span class="mrow">${mealBtn(p[k])}${p[k] !== base[k] ? ' <span class="badge">swapped</span>' : ''}<button type="button" class="swap" data-swap="${selDay}|${k}" aria-label="Swap ${l.toLowerCase()} on ${selDay}">Swap</button></span></div>`).join('') +
+    (selDay === 'Mon' ? `<label class="monday-light"><input type="checkbox" data-monday-light${S.get('monday-light', false) ? ' checked' : ''}>
+      <span>Use the Monday light menu <small>Optional. Your usual meals fit here too.</small></span></label>` : '') +
     (base.note ? `<p class="small">${esc(base.note)}</p>` : '') +
     `<p class="small">Following: <b>${esc(STYLES.find(x => x[0] === style)[1])}</b> · <button type="button" class="mlink" data-gostyle>change</button>${swapped ? ` · <button type="button" class="mlink" data-resetday="${selDay}">undo ${selDay}'s swaps</button>` : ''}</p>`;
 }
-function openSwap(day, k) {
+function openSwap(day, k, soupsOnly = false) {
   const slotName = SLOTKEY[k], cur = planFor(day)[k], base = basePlan(day)[k];
   const opt = m => `<button type="button" class="pick${m.id === cur ? ' on' : ''}" data-pick="${day}|${k}|${m.id}"><b>${esc(m.name)}</b>${m.summary ? `<span>${esc(m.summary)}</span>` : ''}<span>${m.min} min${m.serves ? ` · serves ${m.serves}` : ''}${m.id === base ? ' · the plan\'s pick' : ''}</span></button>`;
-  const group = (st, title) => { const list = ALL.filter(m => m.slot === slotName && m.style === st); return list.length ? `<h4>${title}</h4><div class="picks">${list.map(opt).join('')}</div>` : ''; };
+  const group = (st, title) => {
+    const list = ALL.filter(m => m.slot === slotName && m.style === st && (!soupsOnly || /\b(soup|broth)\b/i.test(m.name)));
+    return list.length ? `<h4>${title}</h4><div class="picks">${list.map(opt).join('')}</div>` : '';
+  };
   const order = style === 'home' ? [['home', 'Home cooking'], ['quick', 'Quick and simple']] : [['quick', 'Quick and simple'], ['home', 'Home cooking']];
-  $('sbody').innerHTML = `<button type="button" class="close" data-close>Close</button><h2 style="font-size:26px">${esc(day)} ${k === 'e' ? 'evening' : slotName.toLowerCase()}</h2><p class="small">Pick any meal for this slot. Today and the week follow your choice.</p>${order.map(o => group(...o)).join('')}`;
+  $('sbody').innerHTML = `<button type="button" class="close" data-close>Close</button><h2 style="font-size:26px">${soupsOnly ? 'Choose a soup for dinner' : esc(day) + ' ' + (k === 'e' ? 'evening' : slotName.toLowerCase())}</h2><p class="small">Today and the week follow your choice.</p>${order.map(o => group(...o)).join('')}`;
   $('sheet').showModal();
 }
 document.addEventListener('click', e => { const sw = e.target.closest('[data-swap]'); if (sw) { const [d, k] = sw.dataset.swap.split('|'); openSwap(d, k); } });
@@ -950,8 +1121,8 @@ function hideCheer() { const c = $('cheer'); c.classList.remove('in'); setTimeou
 $('cheerx').addEventListener('click', hideCheer);
 $('cheer').addEventListener('click', e => { if (e.target.id !== 'cheerx') hideCheer(); });
 const itemByKey = k => buildDay().it.find(x => x.k === k);
-function markDone(k, val) {
-  const key = 'done-' + dayKey(), dn = S.get(key, {});
+function markDone(k, val, day = dayKey()) {
+  const key = 'done-' + day, dn = S.get(key, {});
   dn[k] = val === undefined ? !dn[k] : val; S.set(key, dn);
   return dn[k];
 }
@@ -972,21 +1143,37 @@ $('v-today').addEventListener('click', e => {
     if (done) celebrate(tagFor(itemByKey(key)));
     return;
   }
-  const extra = e.target.closest('[data-starter-extra]');
-  if (extra) {
-    const plan = starterPlan();
-    S.set('starter-plan', {...plan, extra:!plan.extra});
+  const focus = e.target.closest('[data-rhythm-focus]');
+  if (focus && Object.hasOwn(RHYTHM_FOCUS, focus.dataset.rhythmFocus)) {
+    S.set('rhythm-progress', {...rhythmSettings(), focus:focus.dataset.rhythmFocus});
     renderToday();
-    $('todayStarter').querySelector('[data-starter-extra]')?.focus({preventScroll:true});
+    $('todayStarter').querySelector(`[data-rhythm-focus="${focus.dataset.rhythmFocus}"]`)?.focus({preventScroll:true});
     return;
   }
-  const rhythm = e.target.closest('[data-rhythm]');
-  if (rhythm) {
-    const plan = starterPlan();
-    if (plan.started == null) { beginOnboarding(); return; }
-    S.set('starter-plan', {...plan, full:rhythm.dataset.rhythm === 'full'});
+  if (e.target.closest('[data-jump-menu]')) {
+    e.preventDefault();
+    $('rhythm-menu-title').scrollIntoView();
+    $('rhythm-menu-title').focus({preventScroll:true});
+    return;
+  }
+  if (e.target.closest('[data-soup-swap]')) { openSwap(todayName(), 'd', true); return; }
+  const pulse = e.target.closest('[data-pulse]');
+  if (pulse && Object.hasOwn(PULSE_LABELS, pulse.dataset.pulse)) {
+    const id = pulse.dataset.pulse;
+    S.set('pulse-' + dayKey(), S.get('pulse-' + dayKey(), '') === id ? '' : id);
     renderToday();
-    $(starterActive() ? 'starter-title' : 'v-today').focus({preventScroll:true});
+    [...$('v-today').querySelectorAll(`[data-pulse="${id}"]`)].find(button => button.getClientRects().length)?.focus({preventScroll:true});
+    return;
+  }
+  const action = e.target.closest('[data-rhythm]')?.dataset.rhythm;
+  if (action) {
+    if (action === 'simple' || action === 'resume') {
+      S.set('rhythm-progress', {...rhythmSettings(), simpleDay:action === 'simple' ? dayKey() : undefined});
+    } else if (action === 'full' || action === 'graduate') {
+      S.set('starter-plan', {...starterPlan(), full:true, graduated:action === 'graduate'});
+    } else return;
+    renderToday();
+    ($('todayStarter').hidden ? $('v-today') : $('starter-title')).focus({preventScroll:true});
     window.scrollTo(0, 0);
   }
 });
@@ -998,6 +1185,13 @@ $('tl').addEventListener('input', e => {
   saveDailyNote(e.target);
 });
 $('week').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (!b) return; selDay = b.dataset.day; renderWeek(); });
+$('menu').addEventListener('change', e => {
+  if (!e.target.matches('[data-monday-light]')) return;
+  S.set('monday-light', e.target.checked);
+  renderToday();
+  renderShop();
+  $('menu').querySelector('[data-monday-light]')?.focus({preventScroll:true});
+});
 $('wake').addEventListener('change', () => { S.set('wake', $('wake').value); renderToday(); });
 $('prac').addEventListener('change', () => { S.set('prac', $('prac').value); syncPrac(); renderToday(); });
 const syncPrac = () => { $('noprac').hidden = !$('prac').value; };
@@ -1281,13 +1475,24 @@ $('locbtn').addEventListener('click', findNearby);
 let pcat = 'all';
 function renderPractice() {
   const q = $('pq').value.trim().toLowerCase();
+  const rhythm = rhythmProgress();
+  const added = PR[rhythm.added];
   $('pchips').innerHTML = P.practiceCats.map(([k, l]) => `<button type="button" data-pc="${k}" aria-pressed="${k === pcat}">${l}</button>`).join('');
   const list = P.practices.filter(p => (pcat === 'all' || (pcat === 'gentle' ? p.gentle : p.cat === pcat)) && (!q || [p.name, p.sk, p.why, p.limb, p.when].join(' ').toLowerCase().includes(q)));
-  let h = list.map(p => `<details class="x" id="p-${p.id}"><summary><h3>${esc(p.name)}</h3>${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}${practiceMeta(p)}</summary><div class="xb">${practiceBody(p)}</div></details>`).join('');
+  let h = list.map(p => `<details class="x" id="p-${p.id}"><summary><h3>${esc(p.name)}</h3>${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}${practiceMeta(p)}</summary>
+    <div class="xb">${practiceBody(p)}
+      ${p.id === rhythm.added ? '<p class="small">Scheduled on Today.</p>'
+        : canSchedulePractice(p.id, rhythm) ? `<button type="button" data-review-practice="${esc(p.id)}">${added ? 'Review and replace practice' : 'Add to Today'}</button>` : ''}
+    </div></details>`).join('');
   if (pcat === 'gentle') h = `<p class="small">The gentlest practices, for days when energy or motivation is low. Each one takes a few minutes or less. On Today, tap <b>${GENTLE_DAY_LABEL}</b> for a gentler routine.</p>` + h;
   const hid = hiddenSuggestions().filter(id => PR[id]);
   const note = hid.length ? `<p class="small">Not suggested on Today: ${hid.map(id => `<button type="button" class="mlink" data-unhide="${id}">${esc(PR[id].name)}, suggest again</button>`).join(' · ')}</p>` : '';
-  $('plist').innerHTML = note + (h || '<p class="small">No practice matches that search.</p>');
+  const scheduled = added
+    ? `<div class="card practice-scheduled"><b>On Today · ${esc(added.name)}</b>
+      <p class="small">Add one practice at a time. Choosing another replaces this one on your schedule.</p><button type="button" class="mlink" data-rhythm-remove>Remove from Today</button></div>` : '';
+  const status = !practiceLibraryReady(rhythm) && rhythm.practiceSince != null && added
+    ? `<p class="small">Practice picker · Complete your anchors and your added practice on 5 days within a week. ${rhythm.practiceDays} / 5 days.</p>` : '';
+  $('plist').innerHTML = scheduled + status + note + (h || '<p class="small">No practice matches that search.</p>');
 }
 $('pq').addEventListener('input', renderPractice);
 document.addEventListener('click', e => {
@@ -1347,7 +1552,39 @@ $('lchips').addEventListener('click', e => { const b = e.target.closest('[data-l
 $('lbody').addEventListener('click', e => { const b = e.target.closest('[data-fv]'); if (!b) return; fv = b.dataset.fv; renderFoods(); });
 
 /* ---------------- global clicks: meal links, practice sheets, timers, close ---------------- */
+function changeScheduledPractice(id) {
+  const saved = rhythmSettings();
+  S.set('rhythm-progress', {...saved, added:id || undefined, addedSince:id ? calendarDay() : undefined});
+  renderToday();
+  renderPractice();
+  $('rhythm-announcement').textContent = id ? `${PR[id].name} added to Today.` : 'Practice removed from Today.';
+}
+$('sheet').addEventListener('submit', e => {
+  const form = e.target.closest('[data-confirm-practice]');
+  if (!form) return;
+  e.preventDefault();
+  const id = form.dataset.confirmPractice;
+  const answer = new FormData(form);
+  if (!canSchedulePractice(id, rhythmProgress()) || !answer.has('read') || (TEACHER_GUIDED.includes(id) && !answer.has('teacher'))) return;
+  changeScheduledPractice(id);
+  $('sheet').close();
+  if (location.hash !== '#today') history.pushState(null, '', '#today');
+  show('today');
+  ($('todayStarter').hidden ? $('v-today') : $('starter-title')).focus({preventScroll:true});
+});
 document.addEventListener('click', e => {
+  const review = e.target.closest('[data-review-practice]');
+  if (review) {
+    const id = review.dataset.reviewPractice;
+    if (canSchedulePractice(id, rhythmProgress())) openPractice(id, true);
+    return;
+  }
+  if (e.target.closest('[data-rhythm-remove]')) {
+    changeScheduledPractice('');
+    const inPractice = !$('v-practice').hidden;
+    (inPractice ? $('pq') : $('todayStarter').hidden ? $('v-today') : $('starter-title')).focus({preventScroll:true});
+    return;
+  }
   const demoOption = e.target.closest('[data-demo-repeat],[data-demo-still]');
   if (demoOption) {
     const figure = demoOption.closest('figure'), video = figure.querySelector('video');
@@ -1690,7 +1927,7 @@ function startTimer(id, k) {
   const p = PR[id]; if (!p || !p.timer) return;
   pauseRestAudio(document);
   const {phases, once} = p.timer;
-  const timer = {id, k, phases, once, total: timerLen(p.timer), paced: isPaced(p.timer),
+  const timer = {id, k, day:dayKey(), phases, once, total: timerLen(p.timer), paced: isPaced(p.timer),
     cues:{sound:soundSupported && S.get('timer-sound-cues', false), vibration:vibrationSupported && S.get('timer-vibration-cues', false)},
     cycle: phases.reduce((sum, [, seconds]) => sum + seconds, 0), elapsed: -3, startedAt: Date.now()};
   T = timer;
@@ -1713,7 +1950,14 @@ function finishTimer() {
   $('tleft').textContent = ''; $('orb').style.transform = 'scale(.78)';
   timerCues.hidden = true;
   $('tstop').textContent = 'Done'; $('tpause').hidden = true;
-  if (T.k) { const was = S.get('done-' + dayKey(), {})[T.k]; markDone(T.k, true); renderToday(); if (!was) setTimeout(() => celebrate(tagFor(itemByKey(T.k))), 200); }
+  if (T.k) {
+    const {k, day} = T;
+    const was = S.get('done-' + day, {})[k];
+    const tag = tagFor(itemByKey(k));
+    markDone(k, true, day);
+    renderToday();
+    if (!was) setTimeout(() => celebrate(tag), 200);
+  }
 }
 function releaseWakeLock() {
   wakeLock?.release().catch(() => {});
@@ -1798,6 +2042,7 @@ const timeValue = value => string(value) && /^([01]\d|2[0-3]):[0-5]\d$/.test(val
 const idList = (value, records) => Array.isArray(value) && value.every(id => string(id) && Object.hasOwn(records, id));
 const checks = value => recordOf(value, safeProgressKey, boolean);
 const mealSwaps = value => recordOf(value, key => Object.hasOwn(SLOTKEY, key), id => string(id) && Object.hasOwn(M, id));
+const optional = (value, check) => value === undefined || check(value);
 const progressValidators = {
   name: value => string(value) && value.length <= 40,
   wake: value => value === '' || timeValue(value),
@@ -1812,9 +2057,15 @@ const progressValidators = {
   'tip-how': boolean,
   'timer-sound-cues': boolean,
   'timer-vibration-cues': boolean,
+  'monday-light': boolean,
   'starter-plan': value => isRecord(value) && Number.isInteger(value.started) &&
     string(value.goal) && Object.hasOwn(STARTER_GOALS, value.goal) && ['1','3','5'].includes(value.budget) &&
-    (value.full === undefined || boolean(value.full)) && (value.extra === undefined || boolean(value.extra)),
+    optional(value.full, boolean) && optional(value.extra, boolean) && optional(value.graduated, boolean),
+  'rhythm-progress': value => isRecord(value) &&
+    ['dietSince','practiceSince','librarySince','addedSince'].every(key => optional(value[key], Number.isInteger)) &&
+    optional(value.focus, id => string(id) && Object.hasOwn(RHYTHM_FOCUS, id)) &&
+    optional(value.added, id => string(id) && !!PR[id] && Object.hasOwn(PRACTICE_OFFSETS, id)) &&
+    optional(value.simpleDay, id => string(id) && dateKey(id)),
   'chakra-progress': value => isRecord(value) && string(value.day) && dateKey(value.day) && idList(value.done, chakraById),
   notforme: value => idList(value, PR),
   shop: checks,
@@ -1826,13 +2077,14 @@ const progressValidators = {
 const dailyProgressValidators = {
   done: checks,
   note: string,
+  pulse: value => value === '' || (string(value) && Object.hasOwn(PULSE_LABELS, value)),
   energy: value => value === 'skipped' || CHECK_INS.some(choice => choice.id === value),
   gskip: checks,
   'after-sit': boolean
 };
 function progressValidator(key) {
   if (Object.hasOwn(progressValidators, key)) return progressValidators[key];
-  const dated = /^(done|note|energy|gskip|after-sit)-(\d{4}-\d{1,2}-\d{1,2})$/.exec(key);
+  const dated = /^(done|note|pulse|energy|gskip|after-sit)-(\d{4}-\d{1,2}-\d{1,2})$/.exec(key);
   return dated ? dailyProgressValidators[dated[1]] : null;
 }
 function mayResume() {
@@ -1860,6 +2112,14 @@ function restoreProgress(entries) {
   for (const [key, incoming] of entries) {
     if (!current.has(key)) updates.set(key, incoming);
     else if (key === 'shop' || /^(done|gskip)-/.test(key)) updates.set(key, {...incoming, ...current.get(key)});
+    else if (key === 'rhythm-progress') {
+      const existing = current.get(key);
+      const merged = {...existing};
+      for (const milestone of ['dietSince','practiceSince','librarySince']) {
+        if (incoming[milestone] != null) merged[milestone] = Math.min(existing[milestone] ?? Infinity, incoming[milestone]);
+      }
+      updates.set(key, merged);
+    }
   }
   updates.set('onboarded', true);
   updates.set('welcomed', true);
@@ -1921,9 +2181,9 @@ document.addEventListener('change', async e => {
 
 const USE_GUIDE = [
   ['today', 'Today', 'Plan your day and check in', [
-    'Start with warm water, a short breath practice, and lunch. After a week, you can add one more habit. <b>See the full daily rhythm</b> opens the longer schedule and the weekly menu any time.',
-    'Tap a checkmark when you finish a step. Use <b>Swap lunch</b> or <b>Swap meal</b> to change what’s on the menu.',
-    `Check in at the top of Today. <b>${GENTLE_DAY_LABEL}</b> opens a gentler routine. If you choose <b>Unsure</b>, try a quiet sit and check in again.`
+    'Start with warm water, a short breath practice, and lunch. After 12 anchor check-ins, breakfast and dinner join Today. Use <b>Swap meal</b> to change the plan.',
+    'Log 15 of 21 meals in seven days to reach the full daily plan. You can open it at any time using the shortcut in the starter plan, or simplify back to three anchors for today.',
+    `Check in at the top of Today. <b>${GENTLE_DAY_LABEL}</b> opens a gentler routine. At the end of the day, use the energy choices and optional reflection to notice how it went.`
   ]],
   ['shop', 'Shop', 'Make a grocery list', [
     'Tap <b>Build my list from this week’s menu</b> for a list that follows your meal swaps, or use the full list. Tick off what you already have.',
@@ -1934,7 +2194,8 @@ const USE_GUIDE = [
     'Open a recipe for ingredients and written steps. When you see <b>Start cooking</b>, Cook Along takes you through one step at a time. Use the timers when you want them.'
   ]],
   ['practice', 'Practice', 'Find an exercise or a timer', [
-    'Search or browse by category. Open a practice for instructions and any <b>Take care</b> notes. Some practices have pictures or demos. Timed practices show <b>Follow along</b> or <b>Start timer</b>.'
+    'Search or browse by category. Open a practice for instructions and any <b>Take care</b> notes. Timed practices show <b>Follow along</b> or <b>Start timer</b>.',
+    'When a practice is ready to add, review its instructions and cautions, then choose <b>Add to Today</b>. You can schedule one at a time.'
   ]],
   ['chakra', CHAKRA_LINK_LABEL, 'Explore the seven centers', [
     `Open <b>${CHAKRA_LINK_LABEL}</b> from Today or Practice. Tap a center on the figure to read about it and try a short exercise.`,
@@ -1993,12 +2254,12 @@ const onboardingQuestions = [
   }[key]])},
   {key:'wake', title:'When does your day usually start?'}
 ];
-function finishOnboarding() {
+function finishOnboarding(full = false) {
   const dialog = $('welcome');
   S.set('name', onboarding.name.trim().slice(0, 40));
   $('wake').value = onboarding.wake || '07:00';
   S.set('wake', $('wake').value);
-  startStarter(onboarding);
+  startStarter({...onboarding, full});
   S.set('onboarded', true);
   S.set('welcomed', true);
   dialog.close();
@@ -2023,6 +2284,7 @@ function openOnboarding(step = 0) {
           <p class="welcome-action-description" id="welcome-begin-description">Answer four quick questions to tailor your first week.</p></div>
         <div><button type="button" class="mlink" id="wskip" aria-describedby="welcome-skip-description">Start with the default plan</button>
           <p class="welcome-action-description" id="welcome-skip-description">Skip the questions and get started right away.</p></div>
+        <div><button type="button" class="mlink welcome-full" id="wfull">Already have a steady rhythm? Switch to the full daily plan.</button></div>
         ${S.get('welcomed', false)
           ? '<div><button type="button" class="mlink" id="wcancel" aria-describedby="welcome-cancel-description">Keep my current routine</button><p class="welcome-action-description" id="welcome-cancel-description">Return to Today with the plan you’re already using.</p></div>'
           : ''}</div></div>`;
@@ -2031,6 +2293,7 @@ function openOnboarding(step = 0) {
       Object.assign(onboarding, {goal:'calm', budget:'3', style, wake:$('wake').value, name:pranaName()});
       finishOnboarding();
     };
+    $('wfull').onclick = () => finishOnboarding(true);
     if ($('wcancel')) $('wcancel').onclick = () => {
       dialog.close();
       dialog.classList.remove('first-run');

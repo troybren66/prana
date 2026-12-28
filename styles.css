@@ -332,11 +332,11 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .onboarding-settings{display:grid;gap:14px;margin:16px 0 0}
 .onboarding-settings > label{font-size:16px}
 .starter{border:1px solid var(--line);border-radius:18px;background:var(--card);margin:12px 0 16px;overflow:hidden}
-.starter-intro,.starter-grow,.starter-links{padding:12px 16px}
+.starter-intro,.starter-links,.rhythm-milestone{padding:12px 16px}
 .starter-intro{padding-top:16px}
 .starter-caption,.starter-list time{color:var(--tur);font-size:14px;font-weight:700}
 .starter-intro h3{font-size:clamp(25px,7vw,36px)}
-.starter-intro p:last-child,.starter-list p,.starter-grow p{color:var(--mute)}
+.starter-intro p:last-child,.starter-list p,.rhythm-milestone p{color:var(--mute)}
 .starter-list{list-style:none;margin:0;padding:0 16px}
 .starter-list li{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
 .starter-list h4{font-size:19px;margin:0}
@@ -344,15 +344,40 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .starter-list .mlink,.starter-links .mlink{min-height:44px}
 .starter-list .mlink:not(.care .mlink),.starter-links .mlink{font-size:14px;font-weight:600}
 .starter-list .tick{width:44px;height:44px}
-.starter-grow{border-top:1px solid var(--line)}
 .starter-links{border-top:1px solid var(--line);padding-block:4px;gap:4px 14px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rhythm-shortcut .mlink,.mlink.rhythm-shortcut,.welcome-actions .welcome-full{font-size:14px;font-weight:600;min-height:44px}
+.rhythm-milestone{border-top:1px solid var(--line)}
+.rhythm-milestone h4{font:400 23px/1.15 Georgia,"Times New Roman",serif;margin:4px 0 8px}
+.rhythm-milestone.is-open{border-top-color:var(--tur);background:var(--turbg)}
+.rhythm-milestone progress{display:block;width:100%;height:8px;margin:12px 0 4px;border:0;border-radius:8px;accent-color:var(--tur);background:var(--line)}
+.rhythm-milestone progress::-webkit-progress-bar{background:var(--line);border-radius:8px}
+.rhythm-milestone progress::-webkit-progress-value{background:var(--tur);border-radius:8px}
+.rhythm-milestone progress::-moz-progress-bar{background:var(--tur);border-radius:8px}
+.progress-count{font-weight:700;margin:0 0 8px}
+.rhythm-locked{list-style:none;padding:0;margin:12px 0}
+.rhythm-locked li{border-top:1px solid var(--line);padding:7px 0;color:var(--mute)}
+.rhythm-locked li span{display:block;font-size:14px}
+.rhythm-focus summary{color:var(--tur);font-size:14px;font-weight:600;cursor:pointer;padding:9px 0}
+.rhythm-focus .row{padding-bottom:8px}
+.rhythm-milestone .mlink,.rhythm-nudge .mlink,.practice-scheduled .mlink{font-size:14px;font-weight:600;min-height:44px}
+.energy-pulse{border:0;padding:0;margin:10px 0}
+.energy-pulse legend{color:var(--mute);font-size:14px;margin-bottom:6px}
+.energy-pulse button,.rhythm-focus button{font-size:14px;padding-inline:10px}
+.energy-pulse [aria-pressed=true],.rhythm-focus [aria-pressed=true]{color:var(--ok);background:var(--okbg);border-color:var(--ok)}
+#rhythm-menu{margin-top:24px}
+.monday-light,.practice-review label{display:flex;gap:8px;align-items:center;padding:6px 0;color:var(--ink)}
+.monday-light small{display:block;color:var(--mute)}
+.monday-light input,.practice-review input{flex:none;width:20px;height:20px;min-height:0;accent-color:var(--leaf2)}
+.practice-review{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.practice-review button{margin-top:8px}
 .rhythm-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;list-style:none;padding:0}
 .rhythm-days li{display:flex;flex-direction:column;min-height:62px;padding:6px;line-height:1.2;background:var(--bg);border:1px solid var(--line);border-radius:8px}
 .rhythm-days b{font-size:14px;overflow-wrap:anywhere}
 .rhythm-days [data-mood="steady"]{background:var(--okbg)}
 .rhythm-days [data-mood="low"],.rhythm-days [data-mood="restless"]{background:var(--turbg)}
 .rhythm-note{font-size:12px;color:var(--mute);margin-top:4px}
-#shop-export-label[hidden],#history-note-label[hidden]{display:none}
+#shop-export-label[hidden]{display:none}
 @media(min-width:460px){.rhythm-days{grid-template-columns:repeat(5,minmax(0,1fr))}}
 
 /* Today guidance */
