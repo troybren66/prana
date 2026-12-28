@@ -17,6 +17,16 @@ const S = {
   },
   set(k, v) { try { localStorage.setItem('prana-' + k, JSON.stringify(v)); } catch (e) {} }
 };
+const savedProgress = () => {
+  const entries = [];
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (!key.startsWith('prana-')) continue;
+      try { entries.push([key.slice(6), JSON.parse(localStorage.getItem(key))]); } catch (error) {}
+    }
+  } catch (error) {}
+  return entries;
+};
 const ALL = [...P.meals, ...(P.homeMeals || [])];
 const M = Object.fromEntries(ALL.map(m => [m.id, m]));
 const STYLES = [['quick', 'Quick and simple'], ['home', 'Home cooking'], ['mix', 'Mix of both']];
@@ -397,7 +407,7 @@ function itemBody(x, P_, hasMealCard) {
     const note = S.get('note-' + dayKey(), '');
     h += `<div class="d">${x.reflect === 'low' ? 'Name one thing that went OK today, however small. Getting through the day counts.' : 'Where did I feel clear and light today? Where heavy or rushed, and what came just before?'}</div>
       <label for="note" class="small" style="margin-top:6px">Tonight's line (stays on this phone)</label>
-      <textarea id="note" rows="2" placeholder="One honest line…">${esc(note)}</textarea>${pastNotes()}`;
+      <textarea id="note" data-day="${dayKey()}" rows="2" placeholder="One honest line…">${esc(note)}</textarea>${pastNotes()}`;
   }
   if (x.kind === 'food' && P_ != null) {
     const gap = P_ - x.m;
@@ -541,11 +551,13 @@ function renderRhythmHistory() {
     const key = dayKey(date);
     const mood = CHECK_INS.find(choice => choice.id === S.get('energy-' + key, ''));
     const note = !!S.get('note-' + key, '');
-    return {label:historyDate.format(date), mood, note};
+    const checked = Object.values(S.get('done-' + key, {})).filter(value => value === true).length;
+    return {label:historyDate.format(date), mood, note, checked};
   });
-  $('rhythm-history-body').innerHTML = `<p class="small">Your check-ins and days with a reflection on this device. Blank days are simply days you didn’t log.</p>
-    <ul class="rhythm-days">${days.map(({label, mood, note}) => `<li data-mood="${mood?.id || 'none'}">
+  $('rhythm-history-body').innerHTML = `<p class="small">Your check-ins, completed steps, and reflection days on this device. Blank days are simply days you didn’t log.</p>
+    <ul class="rhythm-days">${days.map(({label, mood, note, checked}) => `<li data-mood="${mood?.id || 'none'}">
       <span class="small">${label}</span><b>${mood?.label || '—'}</b>
+      ${checked ? `<span class="rhythm-note">${checked} ${checked === 1 ? 'step' : 'steps'} done</span>` : ''}
       ${note ? '<span class="rhythm-note">Reflection</span>' : ''}</li>`).join('')}</ul>`;
 }
 function loadHistoryNote() {
@@ -754,7 +766,7 @@ function renderGentle() {
     h += `<div class="gnow"><small>Your next small step · around ${fmt(next.m)}</small>
       <h3>${esc(next.t)}</h3>${figureHTML(next.pid || next.links?.[0])}${what(next) ? `<p class="gwhat">${what(next)}</p>` : ''}<p>${desc(next)}</p>${careLine(next.pid || next.timer)}
       ${next.tiny ? `<p class="gtiny"><b>Even smaller:</b> ${esc(next.tiny)}</p>` : ''}
-      ${next.reflect ? `<label for="note" class="small">One thing that went OK today (stays on this phone)</label><textarea id="note" rows="2" placeholder="However small…">${esc(S.get('note-' + dayKey(), ''))}</textarea>` : ''}
+      ${next.reflect ? `<label for="note" class="small">One thing that went OK today (stays on this phone)</label><textarea id="note" data-day="${dayKey()}" rows="2" placeholder="However small…">${esc(S.get('note-' + dayKey(), ''))}</textarea>` : ''}
       <div class="row" style="margin-top:12px"><button type="button" class="primary" data-gdone="${next.k}">✓ Done</button>${timerBtn(next)}${howBtn(next)}<button type="button" class="mlink" data-gskip="${next.k}">Not today</button></div></div>`;
   } else if (!next) {
     h += `<div class="gnow"><small>That's everything for today</small><h3>${n ? 'Well done. Rest now.' : 'Rest now. Tomorrow is a new day.'}</h3><p>Taking care of yourself on a low day is real practice.</p></div>`;
@@ -778,8 +790,7 @@ $('todayGentle').addEventListener('click', e => {
 });
 $('todayGentle').addEventListener('input', e => {
   if (e.target.id !== 'note') return;
-  clearTimeout(noteT); const v = e.target.value;
-  noteT = setTimeout(() => S.set('note-' + dayKey(), v.trim()), 300);
+  saveDailyNote(e.target);
 });
 function renderWeek() {
   $('week').innerHTML = P.days.map(d => `<button type="button" data-day="${d}" aria-pressed="${d === selDay}">${d}</button>`).join('');
@@ -921,11 +932,12 @@ $('v-today').addEventListener('click', e => {
     window.scrollTo(0, 0);
   }
 });
-let noteT;
+function saveDailyNote(field) {
+  S.set('note-' + field.dataset.day, field.value.trim());
+}
 $('tl').addEventListener('input', e => {
   if (e.target.id !== 'note') return;
-  clearTimeout(noteT); const v = e.target.value;
-  noteT = setTimeout(() => S.set('note-' + dayKey(), v.trim()), 300);
+  saveDailyNote(e.target);
 });
 $('week').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (!b) return; selDay = b.dataset.day; renderWeek(); });
 $('wake').addEventListener('change', () => { S.set('wake', $('wake').value); renderToday(); });
@@ -1256,6 +1268,10 @@ function renderLearn() {
     L.innerHTML = `<h3>About Prana</h3><p>Prana makes the move into a yogic lifestyle simple: what to buy, how to shape your day, and why each habit supports your energy (prana) and a clear mind. It starts with the most accessible habit, balanced sattvic food and a daily rhythm, and weaves in the purifications, breath and postures of the 8 limbs of Raja Yoga.</p><p>${esc(P.credit)}</p>
     <h3 style="margin-top:18px">Not medical advice</h3><p>Prana is a traditional lifestyle guide. Breath practices, cleansings, fasting and sauna aren't right for everyone. Read the "Take care" notes, and check with your doctor if you are pregnant, have a health condition, or take medication.</p>
     <h3 style="margin-top:18px">Your privacy</h3><p>Your ticks, times and reflections stay on this phone. Prana has no account and no tracking. If you tap "Use my location", your position, rounded to about a kilometer, is sent to a public OpenStreetMap directory (Overpass API) to find stores. If the first server is slow, the same request goes to a backup server (private.coffee or maps.mail.ru). Nothing is stored. Fonts and everything else load from this site only.</p>
+    <h3 style="margin-top:18px">Back up your progress</h3>
+    <p>Save a copy of your progress before switching devices or adding Prana to your Home Screen. A backup can include personal reflections, so keep it somewhere private.</p>
+    <p class="small">Restoring adds saved days and keeps entries and settings already on this device where they overlap.</p>
+    ${backupControls(true)}
     <h3 style="margin-top:18px">Sources</h3><ul class="small"><li>Patanjali, Yoga Sutras 2.29–2.41 (the eight limbs; cleanliness and its fruits)</li><li>Hatha Yoga Pradipika, chapter 2 (the six cleansings and pranayama)</li><li>Gheranda Samhita, chapter 1 (dhauti and the other cleansings)</li><li>Bhagavad Gita 17.8–10 (the three kinds of food)</li><li>The encouraging quotes from classical texts are given in our own plain-English wording, attributed to the original verse.</li><li><a href="https://www.fda.gov/consumers/consumer-updates/rinsing-your-sinuses-neti-pots-safe" target="_blank" rel="noopener">U.S. FDA: Is rinsing your sinuses with neti pots safe?</a></li></ul>
     ${P.feedbackUrl ? `<h3 style="margin-top:18px">Help shape Prana</h3><p>Prana is new. Tell us what helps, what confuses you and what you'd like next.</p><p><a class="how btnlink" href="${esc(P.feedbackUrl)}" target="_blank" rel="noopener">✎ Send feedback</a></p>` : ''}
     <p class="small"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
@@ -1650,11 +1666,143 @@ window.addEventListener('appinstalled', () => { deferred = null; });
 function installHTML() {
   if (standalone()) return `<div class="install"><b>You're using the installed app.</b>Prana works offline, so the shopping list is ready even with no signal in the store.</div>`;
   if (deferred) return `<div class="install"><b>Add Prana to your home screen</b>It opens full screen like an app and works offline.<p><button type="button" class="primary" id="installbtn">Install Prana</button></p></div>`;
-  if (isIOS) return `<div class="install"><b>Add Prana to your home screen</b><ol class="steps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow pointing up). Don't see it? Tap the <b>⋯</b> or <b>☰</b> button by the web address first.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>Prana then opens full screen from its own icon and works offline.</div>`;
+  if (isIOS) return `<div class="install"><b>Add Prana to your home screen</b><ol class="steps"><li>Open this page in regular <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow pointing up). Don't see it? Tap the <b>⋯</b> or <b>☰</b> button by the web address first.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>Prana then opens full screen from its own icon and works offline.
+    <p class="small">Already have progress in Safari? Download a backup from Learn → About, then open Prana from the Home Screen and choose Restore a backup.</p></div>`;
   if (isSamsung) return `<div class="install"><b>Add Prana to your home screen</b><ol class="steps"><li>Tap the <b>☰</b> menu at the bottom right of Samsung Internet.</li><li>Tap <b>Add page to</b>, then <b>Home screen</b>.</li></ol>Prana then opens full screen from its own icon and works offline.</div>`;
   if (isAndroid) return `<div class="install"><b>Add Prana to your home screen</b><ol class="steps"><li>Tap the <b>⋮</b> menu at the top right of Chrome.</li><li>Tap <b>Install app</b> or <b>Add to home screen</b>. If it asks, choose <b>Install</b>.</li></ol>Using another browser? Look for <b>Add to home screen</b> in its menu.<p class="small" style="margin:6px 0 0">Prana then opens full screen from its own icon and works offline.</p></div>`;
   return `<div class="install"><b>Best on your phone</b>Open this page on your phone and add it to your home screen. On a computer, look for the install icon in the address bar.</div>`;
 }
+
+/* ---------------- LOCAL PROGRESS BACKUP ---------------- */
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const safeProgressKey = key => !!key && !['__proto__','prototype','constructor'].includes(key);
+const recordOf = (value, keyCheck, valueCheck) => isRecord(value) &&
+  Object.entries(value).every(([key, item]) => safeProgressKey(key) && keyCheck(key) && valueCheck(item));
+const dateKey = key => /^\d{4}-\d{1,2}-\d{1,2}$/.test(key);
+const boolean = value => typeof value === 'boolean';
+const string = value => typeof value === 'string';
+const timeValue = value => string(value) && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+const idList = (value, records) => Array.isArray(value) && value.every(id => string(id) && Object.hasOwn(records, id));
+const checks = value => recordOf(value, safeProgressKey, boolean);
+const mealSwaps = value => recordOf(value, key => Object.hasOwn(SLOTKEY, key), id => string(id) && Object.hasOwn(M, id));
+const progressValidators = {
+  name: value => string(value) && value.length <= 40,
+  wake: value => value === '' || timeValue(value),
+  prac: value => value === '' || timeValue(value),
+  style: value => STYLES.some(([id]) => id === value),
+  diet: value => Array.isArray(value) && value.every(id => ['gf','vg'].includes(id)),
+  store: value => value === 'all' || (string(value) && Object.hasOwn(P.stores, value)),
+  freq: value => ['all','w','m','once'].includes(value),
+  shopmode: value => ['full','menu'].includes(value),
+  welcomed: boolean,
+  onboarded: boolean,
+  'tip-how': boolean,
+  'starter-plan': value => isRecord(value) && Number.isInteger(value.started) &&
+    string(value.goal) && Object.hasOwn(STARTER_GOALS, value.goal) && ['1','3','5'].includes(value.budget) &&
+    (value.full === undefined || boolean(value.full)) && (value.extra === undefined || boolean(value.extra)),
+  'chakra-progress': value => isRecord(value) && string(value.day) && dateKey(value.day) && idList(value.done, chakraById),
+  notforme: value => idList(value, PR),
+  shop: checks,
+  swaps: value => recordOf(value, key => P.days.includes(key), mealSwaps),
+  'gentle-meal-swaps': value => recordOf(value, dateKey, mealSwaps),
+  pswap: value => recordOf(value, dateKey, picks => recordOf(picks,
+    key => Object.hasOwn(P.practiceSlots, key), id => string(id) && Object.hasOwn(PR, id)))
+};
+const dailyProgressValidators = {
+  done: checks,
+  note: string,
+  energy: value => value === 'skipped' || CHECK_INS.some(choice => choice.id === value),
+  gskip: checks,
+  'after-sit': boolean
+};
+function progressValidator(key) {
+  if (Object.hasOwn(progressValidators, key)) return progressValidators[key];
+  const dated = /^(done|note|energy|gskip|after-sit)-(\d{4}-\d{1,2}-\d{1,2})$/.exec(key);
+  return dated ? dailyProgressValidators[dated[1]] : null;
+}
+function mayResume() {
+  return S.get('welcomed', false) || S.get('onboarded', false) || savedProgress().some(([key, value]) =>
+    !['welcomed','onboarded','tip-how'].includes(key) && value !== '' && progressValidator(key)?.(value));
+}
+function backupControls(canDownload) {
+  return `<div class="progress-backup">
+    <div class="row">${canDownload ? '<button type="button" data-download-progress>Download backup</button>' : ''}
+      <button type="button" data-restore-progress>Restore a backup</button></div>
+    <input type="file" accept=".json,application/json" data-progress-file hidden aria-label="Choose a Prana backup file">
+    <p class="small" role="status" data-progress-status></p>
+  </div>`;
+}
+function readBackup(raw) {
+  const backup = JSON.parse(raw);
+  if (backup?.app !== 'Prana' || backup.version !== 1 || !isRecord(backup.progress)) throw new Error('Unknown backup');
+  const entries = Object.entries(backup.progress).filter(([key]) => progressValidator(key));
+  if (!entries.length || entries.some(([key, value]) => !progressValidator(key)(value))) throw new Error('Invalid backup');
+  return entries;
+}
+function restoreProgress(entries) {
+  const current = new Map(savedProgress().filter(([key, value]) => progressValidator(key)?.(value)));
+  const updates = new Map();
+  for (const [key, incoming] of entries) {
+    if (!current.has(key)) updates.set(key, incoming);
+    else if (key === 'shop' || /^(done|gskip)-/.test(key)) updates.set(key, {...incoming, ...current.get(key)});
+  }
+  updates.set('onboarded', true);
+  updates.set('welcomed', true);
+  const applied = [];
+  try {
+    for (const [key, value] of updates) {
+      const storageKey = 'prana-' + key;
+      const original = localStorage.getItem(storageKey);
+      localStorage.setItem(storageKey, JSON.stringify(value));
+      applied.push([storageKey, original]);
+    }
+  } catch (error) {
+    for (const [key, original] of applied.reverse()) {
+      if (original === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, original);
+    }
+    throw error;
+  }
+}
+document.addEventListener('click', e => {
+  const button = e.target.closest('[data-download-progress],[data-restore-progress]');
+  if (!button) return;
+  const controls = button.closest('.progress-backup');
+  const status = controls.querySelector('[data-progress-status]');
+  if (button.hasAttribute('data-restore-progress')) {
+    status.textContent = '';
+    controls.querySelector('[data-progress-file]').click();
+    return;
+  }
+  const entries = savedProgress().filter(([key, value]) => progressValidator(key)?.(value));
+  if (!entries.length) { status.textContent = 'There is no saved progress in this browser yet.'; return; }
+  const blob = new Blob([JSON.stringify({app:'Prana', version:1, progress:Object.fromEntries(entries)})], {type:'application/json'});
+  const url = URL.createObjectURL(blob), link = document.createElement('a');
+  link.href = url;
+  link.download = `prana-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  controls.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  status.textContent = 'Backup ready. Save the file somewhere private.';
+});
+document.addEventListener('change', async e => {
+  const input = e.target.closest('[data-progress-file]');
+  const file = input?.files?.[0];
+  if (!file) return;
+  const status = input.closest('.progress-backup').querySelector('[data-progress-status]');
+  input.value = '';
+  let entries;
+  try {
+    if (file.size > 6 * 1024 * 1024) throw new Error('File is too large');
+    entries = readBackup(await file.text());
+  } catch (error) { status.textContent = 'Choose a valid Prana backup file.'; return; }
+  try { restoreProgress(entries); }
+  catch (error) { status.textContent = 'This browser could not save the backup. Check the browser’s storage settings.'; return; }
+  try { sessionStorage.setItem('prana-backup-restored', '1'); } catch (error) {}
+  history.replaceState(null, '', '#today');
+  location.reload();
+});
 
 const USE_GUIDE = [
   ['today', 'Today', 'Plan your day and check in', [
@@ -1749,7 +1897,7 @@ function openOnboarding(step = 0) {
       <p>A warm drink, a few quiet breaths, and something good for lunch. Build a daily rhythm that fits your life.</p>
       <button type="button" class="primary" id="wbegin">Find my rhythm</button>
       <button type="button" class="mlink" id="wskip">Start with the default plan</button>
-      ${S.get('welcomed', false) ? '<button type="button" class="mlink" id="wcancel">Keep my current routine</button>' : ''}</div>`;
+      ${S.get('welcomed', false) ? '<button type="button" class="mlink" id="wcancel">Keep my current routine</button>' : backupControls(false)}</div>`;
     $('wbegin').onclick = () => openOnboarding(1);
     $('wskip').onclick = () => {
       Object.assign(onboarding, {goal:'calm', budget:'3', style, wake:$('wake').value, name:pranaName()});
@@ -1856,7 +2004,18 @@ function refreshToday() {
 }
 setInterval(refreshToday, 60000);
 document.addEventListener('visibilitychange', refreshToday);
-if (!S.get('welcomed', false)) beginOnboarding();
+if (!mayResume()) beginOnboarding();
+else if (!S.get('welcomed', false)) S.set('welcomed', true);
+try {
+  if (sessionStorage.getItem('prana-backup-restored')) {
+    sessionStorage.removeItem('prana-backup-restored');
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    status.className = 'card';
+    status.textContent = 'Backup restored. You can find saved days in Last 30 days.';
+    $('v-today').prepend(status);
+  }
+} catch (error) {}
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {}));
 }
