@@ -581,6 +581,8 @@ function renderToday() {
 
 /* ---------------- CHECK-IN & CHAKRA PRACTICE ---------------- */
 const GENTLE_DAY_LABEL = 'Low energy? Make it a gentle day';
+const CHAKRA_LINK_LABEL = 'Chakra healing and alignment';
+const checkInSun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>';
 const CHECK_INS = [
   {id:'steady', label:'Balanced', center:'solar', note:'Take a moment to notice what’s on your mind before you move into the rest of your day.'},
   {id:'low', label:'Low energy', center:'root', note:'Take it gently. A small step counts, and you can do the rest at your own pace.'},
@@ -645,7 +647,7 @@ function renderEnergy() {
     <button type="button" class="mlink" data-prana-name>${name ? 'Edit name' : 'Add a name'}</button>
     </div>
     ${picking ? `<div class="check-in-choices">
-      ${CHECK_INS.filter(choice => choice.id !== 'low').map(choice => `<button type="button" data-energy="${choice.id}">${choice.label}</button>`).join('')}
+      ${CHECK_INS.filter(choice => choice.id !== 'low').map(choice => `<button type="button" data-energy="${choice.id}">${checkInSun}<span>${choice.label}</span></button>`).join('')}
       </div>`
     : mood ? `<p class="check-in-mood">${S.get('after-sit-' + day, false) ? 'After your sit · ' : ''}${mood.label}</p>
       <p>${mood.note}</p>
@@ -655,7 +657,7 @@ function renderEnergy() {
       ${picking
         ? `<button type="button" class="mlink" data-check-in-skip>${mood ? 'Keep my earlier check-in' : 'Skip for now'}</button>`
         : `<button type="button" class="mlink" data-check-in-edit>${mood ? 'Change check-in' : 'Check in'}</button>`}
-      <a href="#chakra" class="check-in-map">Chakra practice <span aria-hidden="true">→</span></a>
+      <a href="#chakra" class="check-in-map">${CHAKRA_LINK_LABEL} <span aria-hidden="true">→</span></a>
     </div>`;
   const card = $('energy');
   if (card.checkInContent !== content) {
@@ -1934,8 +1936,8 @@ const USE_GUIDE = [
   ['practice', 'Practice', 'Find an exercise or a timer', [
     'Search or browse by category. Open a practice for instructions and any <b>Take care</b> notes. Some practices have pictures or demos. Timed practices show <b>Follow along</b> or <b>Start timer</b>.'
   ]],
-  ['chakra', 'Chakra practice', 'Explore the seven centers', [
-    'Open <b>Chakra practice</b> from Today or Practice. Tap a center on the figure to read about it and try a short exercise.',
+  ['chakra', CHAKRA_LINK_LABEL, 'Explore the seven centers', [
+    `Open <b>${CHAKRA_LINK_LABEL}</b> from Today or Practice. Tap a center on the figure to read about it and try a short exercise.`,
     'Tap <b>Mark done</b> to light up that center for the day. You can tap the same center again to undo it.'
   ]],
   ['learn', 'Learn', 'Look up food or explore the teachings', [

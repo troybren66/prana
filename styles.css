@@ -238,7 +238,8 @@ fieldset.styles input{width:20px;height:20px;min-height:0;margin-top:3px;accent-
 .check-in-top button{flex:none}
 .check-in-greeting{font-weight:700;color:var(--tur);margin:0 0 4px;overflow-wrap:anywhere}
 .check-in-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
-.check-in-choices button{padding-inline:6px;overflow-wrap:anywhere}
+.check-in-choices button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding-inline:6px;overflow-wrap:anywhere}
+.check-in-choices svg{width:16px;height:16px;color:var(--tur)}
 .check-in-mood{margin:10px 0 0;font-size:14px;font-weight:700;color:var(--ok)}
 .check-in-actions{margin-top:8px}
 .check-in-map,.chakra-entry,.chakra-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700}
