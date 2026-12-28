@@ -258,8 +258,8 @@ fieldset.styles input{width:20px;height:20px;min-height:0;margin-top:3px;accent-
 .check-in-choices svg{width:16px;height:16px;color:var(--tur)}
 .check-in-mood{margin:10px 0 0;font-size:14px;font-weight:700;color:var(--ok)}
 .check-in-actions{margin-top:8px}
-.check-in-map,.chakra-entry,.chakra-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700}
-.check-in-top .mlink,.check-in-gentle .mlink,.check-in-links .mlink,.check-in-map{font-size:14px;font-weight:600;min-height:44px}
+.chakra-entry,.chakra-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700}
+.check-in-top .mlink,.check-in-gentle .mlink,.check-in-links .mlink{font-size:14px;font-weight:600;min-height:44px}
 .check-in-gentle{margin-top:8px}
 .check-in-gentle p{margin:0}
 .check-in-links{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 20px;margin-top:10px;border-top:1px solid var(--line)}
@@ -367,8 +367,16 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .rhythm-milestone progress::-moz-progress-bar{background:var(--tur);border-radius:8px}
 .progress-count{font-weight:700;margin:0 0 8px}
 .rhythm-locked{list-style:none;padding:0;margin:12px 0}
-.rhythm-locked li{border-top:1px solid var(--line);padding:7px 0;color:var(--mute)}
-.rhythm-locked li span{display:block;font-size:14px}
+.rhythm-locked li{border-top:1px solid var(--line)}
+.rhythm-preview{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 0;border:0;border-radius:0;background:none;text-align:left}
+.rhythm-preview small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
+.preview-label,.on-today,.unlock-badge{flex:none;white-space:nowrap}
+.preview-label{color:var(--mute)}
+.on-today,.unlock-badge{background:var(--turbg);color:var(--tur)}
+.unlock-badge{margin:3px 0 8px}
+.practice-card-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.practice-card-heading h3{overflow-wrap:anywhere}
+.practice-add{flex:none;background:none;color:var(--tur);font-size:14px;min-height:44px;min-width:52px;padding:4px 8px}
 .rhythm-focus summary{color:var(--tur);font-size:14px;font-weight:600;cursor:pointer;padding:9px 0}
 .rhythm-focus .row{padding-bottom:8px}
 .rhythm-milestone .mlink,.rhythm-nudge .mlink,.practice-scheduled .mlink{font-size:14px;font-weight:600;min-height:44px}
@@ -434,8 +442,8 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 .glist li.skipped{opacity:.7}
 
 /* Encouragement card */
-.cheer{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;max-width:560px;margin:0 auto;background:var(--leaf);color:var(--onleaf);border-radius:18px;padding:14px 44px 14px 16px;box-shadow:var(--shadow);opacity:0;transform:translateY(16px);transition:opacity .3s ease,transform .3s ease}
-.cheer.in{opacity:1;transform:none}
+.cheer{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:20;max-width:560px;margin:0 auto;background:var(--leaf);color:var(--onleaf);border-radius:18px;padding:14px 44px 14px 16px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transform:translateY(16px);transition:opacity .3s ease,transform .3s ease}
+.cheer.in{opacity:1;pointer-events:auto;transform:none}
 .cheer small{display:block;font-weight:700;color:#ffd77a;font-size:14px;letter-spacing:.02em}
 .cheer p{font:400 19px/1.35 Georgia,"Times New Roman",serif;margin:4px 0}
 .cheer span{font-size:14px;opacity:.85}
