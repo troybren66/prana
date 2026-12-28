@@ -237,11 +237,16 @@ fieldset.styles input{width:20px;height:20px;min-height:0;margin-top:3px;accent-
 .check-in-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .check-in-top button{flex:none}
 .check-in-greeting{font-weight:700;color:var(--tur);margin:0 0 4px;overflow-wrap:anywhere}
-.check-in-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.check-in-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.check-in-choices button{padding-inline:6px;overflow-wrap:anywhere}
 .check-in-mood{margin:10px 0 0;font-size:14px;font-weight:700;color:var(--ok)}
 .check-in-actions{margin-top:8px}
 .check-in-map,.chakra-entry,.chakra-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700}
-.check-in-map{margin-top:4px}
+.check-in-gentle{margin-top:8px}
+.check-in-gentle button{min-height:44px}
+.check-in-gentle p{margin:0}
+.check-in-links{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 20px;margin-top:10px;border-top:1px solid var(--line)}
+.check-in-links button{min-height:44px}
 .chakra-entry{padding:8px 14px;margin:0 0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 .chakra-view{max-width:550px;margin:auto}
 .chakra-back{margin:0 0 6px}

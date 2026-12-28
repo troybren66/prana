@@ -580,6 +580,7 @@ function renderToday() {
 }
 
 /* ---------------- CHECK-IN & CHAKRA PRACTICE ---------------- */
+const GENTLE_DAY_LABEL = 'Low energy? Make it a gentle day';
 const CHECK_INS = [
   {id:'steady', label:'Balanced', center:'solar', note:'Take a moment to notice what’s on your mind before you move into the rest of your day.'},
   {id:'low', label:'Low energy', center:'root', note:'Take it gently. A small step counts, and you can do the rest at your own pace.'},
@@ -635,21 +636,27 @@ function renderEnergy() {
   const greeting = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
   const center = mood && chakraById[mood.center];
   const title = recheck ? 'How do you feel after your sit?' : picking ? 'How are you feeling today?' : 'Your check-in';
+  const gentleAction = picking || value !== 'low'
+    ? `<div class="check-in-gentle"><button type="button" class="mlink" data-energy="low" aria-describedby="gentle-day-hint">${GENTLE_DAY_LABEL}</button>
+      <p class="small" id="gentle-day-hint">Simpler meals and smaller steps for today.</p></div>` : '';
   const content = `<div class="check-in-top">
     <div>${name ? `<p class="check-in-greeting">Good ${greeting}, ${esc(name)}.</p>` : ''}
     <h3 class="eh programmatic-focus" id="check-in-title" tabindex="-1">${title}</h3></div>
     <button type="button" class="mlink" data-prana-name>${name ? 'Edit name' : 'Add a name'}</button>
     </div>
     ${picking ? `<div class="check-in-choices">
-      ${CHECK_INS.map(choice => `<button type="button" data-energy="${choice.id}">${choice.label}</button>`).join('')}
-      </div><p class="small">Low energy opens a gentle day with simpler meals and smaller steps.</p>
-      <button type="button" class="mlink" data-check-in-skip>${mood ? 'Keep my earlier check-in' : 'Skip for now'}</button>`
-    : `${mood ? `<p class="check-in-mood">${S.get('after-sit-' + day, false) ? 'After your sit · ' : ''}${mood.label}</p>
+      ${CHECK_INS.filter(choice => choice.id !== 'low').map(choice => `<button type="button" data-energy="${choice.id}">${choice.label}</button>`).join('')}
+      </div>`
+    : mood ? `<p class="check-in-mood">${S.get('after-sit-' + day, false) ? 'After your sit · ' : ''}${mood.label}</p>
       <p>${mood.note}</p>
       <button type="button" class="primary" data-chakra-open="${center.id}"${center.id === 'crown' ? ' data-chakra-sit' : ''}>${center.id === 'crown' ? 'Try a quiet sit' : center.practice}</button>` : ''}
-      <div class="row check-in-actions"><button type="button" class="mlink" data-check-in-edit>${mood ? 'Change check-in' : 'Check in'}</button>
-      ${mood && value !== 'low' ? '<button type="button" class="mlink" data-energy="low">Switch to a gentle day</button>' : ''}</div>`}
-    <a href="#chakra" class="check-in-map">Chakra practice <span aria-hidden="true">→</span></a>`;
+    ${gentleAction}
+    <div class="check-in-links">
+      ${picking
+        ? `<button type="button" class="mlink" data-check-in-skip>${mood ? 'Keep my earlier check-in' : 'Skip for now'}</button>`
+        : `<button type="button" class="mlink" data-check-in-edit>${mood ? 'Change check-in' : 'Check in'}</button>`}
+      <a href="#chakra" class="check-in-map">Chakra practice <span aria-hidden="true">→</span></a>
+    </div>`;
   const card = $('energy');
   if (card.checkInContent !== content) {
     card.innerHTML = content;
@@ -917,7 +924,7 @@ let cheerT;
 function tagFor(x) {
   if (energy() === 'low') return 'gentle';
   if (!x) return 'general';
-  if (x.kind === 'food') return 'food';
+  if (x.meal || x.kind === 'food') return 'food';
   const p = PR[x.pid || x.timer || (x.links && x.links[0])];
   if (x.k === 'purif' || x.k === 'wake' || (p && ['body', 'digest', 'home'].includes(p.cat))) return 'purify';
   return 'practice';
@@ -944,18 +951,23 @@ const itemByKey = k => buildDay().it.find(x => x.k === k);
 function markDone(k, val) {
   const key = 'done-' + dayKey(), dn = S.get(key, {});
   dn[k] = val === undefined ? !dn[k] : val; S.set(key, dn);
+  return dn[k];
 }
 $('tl').addEventListener('click', e => {
   const b = e.target.closest('.tick');
-  if (b) { markDone(b.dataset.k); renderToday(); if (S.get('done-' + dayKey(), {})[b.dataset.k]) celebrate(tagFor(itemByKey(b.dataset.k))); return; }
+  if (!b) return;
+  const done = markDone(b.dataset.k);
+  renderToday();
+  if (done) celebrate(tagFor(itemByKey(b.dataset.k)));
 });
 $('v-today').addEventListener('click', e => {
   const tick = e.target.closest('[data-starter-tick]');
   if (tick) {
     const key = tick.dataset.starterTick;
-    markDone(key);
+    const done = markDone(key);
     renderToday();
     $('todayStarter').querySelector(`[data-starter-tick="${key}"]`)?.focus({preventScroll:true});
+    if (done) celebrate(tagFor(itemByKey(key)));
     return;
   }
   const extra = e.target.closest('[data-starter-extra]');
@@ -1270,7 +1282,7 @@ function renderPractice() {
   $('pchips').innerHTML = P.practiceCats.map(([k, l]) => `<button type="button" data-pc="${k}" aria-pressed="${k === pcat}">${l}</button>`).join('');
   const list = P.practices.filter(p => (pcat === 'all' || (pcat === 'gentle' ? p.gentle : p.cat === pcat)) && (!q || [p.name, p.sk, p.why, p.limb, p.when].join(' ').toLowerCase().includes(q)));
   let h = list.map(p => `<details class="x" id="p-${p.id}"><summary><h3>${esc(p.name)}</h3>${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}${practiceMeta(p)}</summary><div class="xb">${practiceBody(p)}</div></details>`).join('');
-  if (pcat === 'gentle') h = `<p class="small">The gentlest practices, for days when energy or motivation is low. Each one takes a few minutes or less. Tip: on Today, tap <b>Low energy</b> for a whole gentle day.</p>` + h;
+  if (pcat === 'gentle') h = `<p class="small">The gentlest practices, for days when energy or motivation is low. Each one takes a few minutes or less. On Today, tap <b>${GENTLE_DAY_LABEL}</b> for a gentler routine.</p>` + h;
   const hid = hiddenSuggestions().filter(id => PR[id]);
   const note = hid.length ? `<p class="small">Not suggested on Today: ${hid.map(id => `<button type="button" class="mlink" data-unhide="${id}">${esc(PR[id].name)}, suggest again</button>`).join(' · ')}</p>` : '';
   $('plist').innerHTML = note + (h || '<p class="small">No practice matches that search.</p>');
@@ -1909,7 +1921,7 @@ const USE_GUIDE = [
   ['today', 'Today', 'Plan your day and check in', [
     'Start with warm water, a short breath practice, and lunch. After a week, you can add one more habit. <b>See the full daily rhythm</b> opens the longer schedule and the weekly menu any time.',
     'Tap a checkmark when you finish a step. Use <b>Swap lunch</b> or <b>Swap meal</b> to change what’s on the menu.',
-    'Choose how you’re feeling any time. <b>Low energy</b> opens a gentler day. If you choose <b>Unsure</b>, try a quiet sit and check in again.'
+    `Check in at the top of Today. <b>${GENTLE_DAY_LABEL}</b> opens a gentler routine. If you choose <b>Unsure</b>, try a quiet sit and check in again.`
   ]],
   ['shop', 'Shop', 'Make a grocery list', [
     'Tap <b>Build my list from this week’s menu</b> for a list that follows your meal swaps, or use the full list. Tick off what you already have.',
@@ -1954,7 +1966,7 @@ const WSTEPS = [
     <p>Every habit comes with a short "why", so it makes sense instead of feeling like a rule.</p>`},
   {t: 'How to use it', h: howToUseGuide},
   {t: 'For low days', h: `<p>Some days you'll feel tired, flat or unmotivated. That's normal, and it's often when a little care helps most.</p>
-    <div class="install"><b>Tap "Low energy" at the top of Today</b>Prana switches to a calm, gentle day: a few tiny, doable steps, one at a time: warm water, one minute of breathing, a little daylight, easy meals and an early night. Anything you do counts.</div>
+    <div class="install"><b>${GENTLE_DAY_LABEL}</b>Tap this at the top of Today for a shorter breath practice, simpler meals, and smaller steps.</div>
     <p class="small">Prana is a traditional lifestyle guide, not medical advice. If you're struggling for a while, please reach out to someone you trust or a doctor.</p>`}
 ];
 const welcomeLogo = '<svg class="wlogo" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 3C12 10 6 22 8 36c2 9 10 13 18 13s16-4 18-13C46 22 40 10 26 3z" fill="#3f8a58"/><path d="M26 6v42" stroke="#9fd0ad" stroke-width="1.5"/><circle cx="26" cy="30" r="9" fill="#f0b43a"/><path d="M26 21a9 9 0 0 1 0 18z" fill="#fff4d6"/></svg>';
@@ -1993,7 +2005,7 @@ function finishOnboarding() {
   setStyle(onboarding.style);
   history.replaceState(null, '', '#today');
   show('today');
-  $('starter-title')?.focus({preventScroll:true});
+  $('check-in-title').focus({preventScroll:true});
 }
 function openOnboarding(step = 0) {
   const dialog = $('welcome'), body = $('wbody');
