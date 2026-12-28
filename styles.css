@@ -79,6 +79,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .tick[aria-pressed=true]{background:var(--ok);color:var(--bg);border-color:var(--ok)}
 .warn{display:inline-block;margin-top:4px;background:var(--turbg);color:var(--ink);border-radius:8px;padding:2px 8px;font-size:14px}
 .mlink{background:none;border:0;padding:0;min-height:0;color:var(--tur);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+#tl .t + .mlink,#menu .mrow > .mlink,#howtip > .mlink{font-size:14px;font-weight:600}
+#tl .t + .mlink,#menu .mrow > .mlink{min-height:32px}
 .tbtn{min-height:34px;padding:2px 12px;font-size:14px;background:var(--leaf2);color:var(--onleaf);border-color:var(--leaf2)}
 .purif{border:1px solid var(--line);background:var(--bg)}
 .purif .lbl{font-size:13px;font-weight:700;color:var(--tur);text-transform:uppercase;letter-spacing:.06em}
