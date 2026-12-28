@@ -342,7 +342,7 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .starter-list h4{font-size:19px;margin:0}
 .starter-list .done h4{color:var(--mute);text-decoration:line-through}
 .starter-list .mlink,.starter-links .mlink{min-height:44px}
-.starter-list [data-swap],.starter-links .mlink{font-size:14px;font-weight:600}
+.starter-list .mlink:not(.care .mlink),.starter-links .mlink{font-size:14px;font-weight:600}
 .starter-list .tick{width:44px;height:44px}
 .starter-grow{border-top:1px solid var(--line)}
 .starter-links{border-top:1px solid var(--line);padding-block:4px;gap:4px 14px}
