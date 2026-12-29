@@ -87,7 +87,7 @@ PRANA.meals = [
 {id:'s1',style:'quick',diet:['gf','vg'],slot:'Snack & evening',name:'Fruit, on its own',min:1,dishes:'none',portion:'1 piece or 1 cup',
  items:['Whatever is in season. Farmers market fruit is best.'],steps:['Eat it mid-afternoon, about 2 hours after lunch.'],why:'Fruit is the yogi\'s snack.'},
 {id:'s2',style:'quick',diet:['gf','vg'],slot:'Snack & evening',name:'Dates & soaked nuts',min:1,dishes:'none',portion:'2 Medjool dates · 8–10 almonds or walnuts',
- items:['Medjool dates','Raw almonds or walnuts, soaked'],steps:['Eat slowly, with tea.'],why:'Steady energy before practice or training.'},
+ items:['Medjool dates','Raw almonds or walnuts, soaked'],steps:['Drain the soaked nuts and eat them together with the dates as one snack. Have tea alongside if you like.'],why:'Steady energy before practice or training.'},
 {id:'s3',style:'quick',diet:['gf','vg'],slot:'Snack & evening',name:'Coconut water with lime',min:1,dishes:'1 glass',portion:'8–12 oz + pinch of salt + squeeze of lime',
  items:['Unsweetened coconut water (Harmless Harvest, Vita Coco, or store brand)'],steps:['Pour, add the salt and lime, and sip.'],why:'Cooling and hydrating in hot weather and after sauna or training.'},
 {id:'e1',style:'quick',diet:['gf','vg'],slot:'Snack & evening',name:'Golden milk',min:4,dishes:'1 mug',portion:'1 cup milk · ½ tsp turmeric · ¼ tsp ghee · 1 tsp honey',
