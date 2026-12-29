@@ -1,9 +1,10 @@
 PRANA.chakras = [
   {
     id:'root',name:'Root',theme:'Observing the Body',color:'#ff7079',position:68,
-    description:'Root brings attention to your body, from how you sit and stand to what helps you feel supported and safe in daily life.',
+    description:'Root is about what helps you feel steady and supported in daily life. Your body can give you a clue about what you need.',
     practice:'Notice your body',
-    cue:'Notice where your feet or seat meet the ground or chair. What sensations are already there?'
+    cue:'Let the chair or floor take your weight for a few breaths. Notice where you’re holding tension and where your body can rest.',
+    reflection:'What would help you feel a little steadier right now? You might shift your seat, get a glass of water, or take a short break.'
   },
   {
     id:'sacral',name:'Sacral',theme:'Observing Feeling',color:'#ffac70',position:59,

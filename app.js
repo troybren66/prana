@@ -950,6 +950,7 @@ function openChakra(id, sit) {
     <p class="chakra-description">${center.description}</p>
     <h2 id="chakra-dialog-title">${center.practice}</h2>
     <p>${center.cue}</p>
+    ${center.reflection ? `<p class="small">${esc(center.reflection)}</p>` : ''}
     <button type="button" class="primary chakra-detail-action" data-chakra-complete="${id}"${sit ? ' data-chakra-sit' : ''}>
       ${sit ? 'I finished my sit' : done ? 'Undo completion' : 'Mark done'}</button>`;
   chakraDialog.showModal();
