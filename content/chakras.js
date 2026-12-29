@@ -4,7 +4,7 @@ PRANA.chakras = [
     description:'Root is about what helps you feel steady and supported in daily life. Your body can give you a clue about what you need.',
     practice:'Notice your body',
     cue:'Let the chair or floor take your weight for a few breaths. Notice where you’re holding tension and where your body can rest.',
-    reflection:'What would help you feel a little steadier right now? You might shift your seat, get a glass of water, or take a short break.'
+    reflection:'Practice feeling inside your body and responding from awareness. Try to be aware of what is happening without needing to act or fix.'
   },
   {
     id:'sacral',name:'Sacral',theme:'Observing Feeling',color:'#ffac70',position:59,
