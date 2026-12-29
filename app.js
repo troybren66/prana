@@ -822,9 +822,9 @@ function renderRhythmHistory() {
       <li data-mood="${mood?.id || 'none'}"${logged ? ' class="rhythm-day-logged"' : ''}${current ? ' aria-current="date"' : ''}>
       <div class="rhythm-day-heading"><span class="rhythm-day-date">${label}</span>${logged ? checkInSun : ''}</div>
       ${current ? '<span class="rhythm-day-today">Today</span>' : ''}
-      ${mood ? `<b>${mood.label}</b>` : ''}
+      ${mood ? `<b>${mood.id === 'low' ? mood.label : `Feeling ${mood.label.toLowerCase()}`}</b>` : ''}
+      ${checked ? `<span class="rhythm-day-steps"><span aria-hidden="true">${checked} ✓</span><span class="sr-only">${checked} ${checked === 1 ? 'step' : 'steps'} completed</span></span>` : ''}
       ${pulse ? `<span class="rhythm-note">Energy · ${esc(pulse)}</span>` : ''}
-      ${checked ? `<span class="rhythm-note">${checked} ${checked === 1 ? 'step' : 'steps'} done</span>` : ''}
       ${note ? '<span class="rhythm-note">Reflection</span>' : ''}
       ${logged ? '' : '<span class="sr-only">No activity logged</span>'}</li>`).join('')}</ul>`;
 }
