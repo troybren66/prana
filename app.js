@@ -859,22 +859,21 @@ function renderEnergy() {
   const greeting = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
   const center = mood && chakraById[mood.center];
   const title = recheck ? 'How do you feel after your sit?' : picking ? 'How are you feeling today?' : 'Your check-in';
-  const offerGentle = fullPlan() ? !picking && (value === 'restless' || value === 'unsure') : picking || value !== 'low';
-  const gentleAction = offerGentle
+  const gentleAction = value !== 'low'
     ? `<div class="check-in-gentle"><button type="button" class="mlink" data-energy="low" aria-describedby="gentle-day-hint">${GENTLE_DAY_LABEL}</button>
-      <p class="small" id="gentle-day-hint">Try a gentler schedule with simpler meals and a shorter breath practice.</p></div>` : '';
+      <p class="small" id="gentle-day-hint">Simpler meals and a shorter breath practice.</p></div>` : '';
   const content = `<div class="check-in-top">
     <div>${name ? `<p class="check-in-greeting">Good ${greeting}, ${esc(name)}.</p>` : ''}
     <h3 class="eh programmatic-focus" id="check-in-title" tabindex="-1">${title}</h3></div>
     <button type="button" class="mlink" data-prana-name>${name ? 'Edit name' : 'Add a name'}</button>
     </div>
+    ${gentleAction}
     ${picking ? `<div class="check-in-choices">
       ${CHECK_INS.filter(choice => choice.id !== 'low').map(choice => `<button type="button" data-energy="${choice.id}">${checkInSun}<span>${choice.label}</span></button>`).join('')}
       </div>`
     : mood ? `<p class="check-in-mood">${S.get('after-sit-' + day, false) ? 'After your sit · ' : ''}${mood.label}</p>
       <p>${mood.note}</p>
       <button type="button" class="primary" data-chakra-open="${center.id}"${center.id === 'crown' ? ' data-chakra-sit' : ''}>${center.id === 'crown' ? 'Try a quiet sit' : center.practice}</button>` : ''}
-    ${gentleAction}
     <div class="check-in-links">
       ${picking
         ? `<button type="button" class="mlink" data-check-in-skip>${mood ? 'Keep my earlier check-in' : 'Skip for now'}</button>`
@@ -895,6 +894,12 @@ function finishCheckIn(value) {
   } else if (!energy()) S.set('energy-' + day, 'skipped');
   editCheckInDay = afterSitDay = '';
   renderToday();
+  const gentleTitle = value === 'low' ? $('gentle-day-title') : null;
+  if (gentleTitle) {
+    gentleTitle.focus({preventScroll: true});
+    gentleTitle.parentElement.scrollIntoView({block:'start', behavior:'instant'});
+    return;
+  }
   $('check-in-title').focus({preventScroll: true});
   window.scrollTo(0, 0);
 }
@@ -1041,7 +1046,7 @@ function renderGentle() {
   };
   const timerBtn = x => { const t = x.pid || x.timer; return t && PR[t] && PR[t].timer ? startBtn(t, x.k) : ''; };
   const sun = `<svg viewBox="0 0 120 70" aria-hidden="true"><circle cx="60" cy="62" r="30" fill="#f6c766"/><circle cx="60" cy="62" r="22" fill="#fbe0a2"/><g stroke="#f0b43a" stroke-width="3" stroke-linecap="round"><path d="M60 18v-10M30 30l-7-7M90 30l7-7M18 56H8M102 56h10"/></g><path d="M0 62h120" stroke="#c9b48a" stroke-width="2"/></svg>`;
-  let h = `<div class="ghero">${sun}<h2>A gentle day</h2>
+  let h = `<div class="ghero">${sun}<h2 id="gentle-day-title" class="programmatic-focus" tabindex="-1">A gentle day</h2>
     <p>Low days happen to everyone. Today, the practice is simply to be kind to yourself. Here are a few small steps. Do any of them, because each one counts, and skip the rest without guilt.</p>
     <p class="gready"><b>You don't have to feel ready.</b> Motivation usually comes after you start, not before. Begin with the smallest step below.</p></div>
     <div class="gprog"><span class="gdots">${it.map(x => `<i class="${done[x.k] ? 'on' : skip[x.k] ? 'sk' : ''}"></i>`).join('')}</span>
@@ -2302,7 +2307,7 @@ const USE_GUIDE = [
   ['today', 'Today', 'Plan your day and check in', [
     `Start with warm water, a short breath practice, and lunch. After ${ANCHOR_TARGET} daily check-ins, breakfast and dinner join Today. Each completed habit counts as one check-in. Use <b>Swap meal</b> to change the plan.`,
     'Log 15 of 21 meals in seven days to reach the full daily plan. You can open it at any time using the shortcut in the starter plan, or simplify back to three anchors for today.',
-    'Check in at the top of Today. On the full plan, choosing <b>Restless</b> or <b>Unsure</b> offers Gentle Day. To keep just your three anchors today, use <b>Busy day? Simplify to 3 core anchors</b>.',
+    `Choose <b>${GENTLE_DAY_LABEL}</b> in the Today check-in to open a gentler schedule right away. To keep just your three anchors today, use <b>Busy day? Simplify to 3 core anchors</b> on the full plan.`,
     'At the end of the day, use the energy choices and optional reflection to notice how it went.'
   ]],
   ['shop', 'Shop', 'Make a grocery list', [
