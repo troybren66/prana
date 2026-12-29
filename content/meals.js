@@ -8,7 +8,7 @@ PRANA.meals = [
 {id:'b1',style:'quick',diet:['vg'],slot:'Breakfast',name:'Mug oats with ghee & dates',min:6,dishes:'1 mug + spoon',
  portion:'½ cup dry oats · 1 cup hot water or milk · 1 tsp ghee · 2 dates · 1 tbsp walnuts',
  items:['Rolled or quick oats (Bob\'s Red Mill, 365, or store brand)','Medjool dates','Ghee (4th & Heart, Ancient Organics, or Trader Joe\'s)','Cardamom or cinnamon','Raw walnuts'],
- steps:['Boil the kettle.','Put the oats in a big mug and pour over 1 cup boiling water (or hot milk). Stir, cover with a saucer and wait 5 minutes.','Stir in the ghee and a pinch of cardamom. Tear in the dates and add the walnuts.'],
+ steps:['Bring 1 cup of water to a boil in a small saucepan or kettle. If using milk, heat 1 cup in a saucepan or microwave-safe mug until steaming.','Put the oats in a large mug and pour in the hot liquid. Stir, cover with a saucer and let sit for 5 minutes.','Stir in the ghee and a pinch of cardamom. Tear in the dates and add the walnuts.'],
  why:'A warm breakfast wakes digestion gently. Cold cereal asks more of a sleepy stomach.'},
 {id:'b2',style:'quick',diet:['gf','vg'],slot:'Breakfast',name:'Fruit alone, then soaked almonds',min:2,dishes:'1 bowl',
  portion:'1–2 pieces of sweet fruit (about 1½ cups) · 10–12 almonds',

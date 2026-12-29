@@ -143,7 +143,7 @@ PRANA.shop = [
  ]},
  {cat:'Kitchen kit (one time)',items:[
   {n:'Pressure cooker (Instant Pot 6-qt) or a heavy pot with a lid',size:'1',f:'once',at:['co','on','any']},
-  {n:'Electric kettle',size:'1',f:'once',at:['any','on']},
+  {n:'Electric kettle',rec:'Optional. A small saucepan works too.',size:'1',f:'once',at:['any','on']},
   {n:'Single-serve blender',size:'1',f:'once',at:['any','on']},
   {n:'Glass storage containers',size:'1 set',f:'once',at:['any','co']}
  ]}
