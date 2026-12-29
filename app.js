@@ -1465,6 +1465,8 @@ function dist(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 const CHAINS = [[/whole foods/i, 'Whole Foods'], [/trader joe/i, 'Trader Joe\'s'], [/sprouts/i, 'Sprouts'], [/natural grocers/i, 'Natural Grocers'], [/earth fare/i, 'Earth Fare'], [/fresh thyme/i, 'Fresh Thyme'], [/wegmans/i, 'Wegmans'], [/costco/i, 'Costco']];
+// Places tagged as food shops or markets in the map data that rarely sell groceries.
+const NOT_GROCERY = /\b(flea|swap ?meet|feed|tack|dollar|liquor|wine|vinegar|vape|smoke|tobacco)\b/i;
 function classify(t) {
   const name = t.name || t.brand || '', n = name.toLowerCase(), shop = t.shop || '', cuisine = (t.cuisine || '').toLowerCase();
   for (const [re, label] of CHAINS) if (re.test(name)) return [label, label === 'Costco' ? 3 : 2];
@@ -1539,32 +1541,52 @@ async function findNearby() {
   for (const el of (Array.isArray(els) ? els : [])) {
     const t = (el && el.tags) || {}, name = t.name || t.brand;
     const lat = el.lat ?? el.center?.lat, lon = el.lon ?? el.center?.lon;
-    if (!name || lat == null) continue;
+    if (!name || lat == null || NOT_GROCERY.test(name)) continue;
     const key = name.toLowerCase() + '|' + lat.toFixed(3) + lon.toFixed(3);
     if (seen.has(key)) continue; seen.add(key);
     const [kind, rank] = classify(t);
     places.push({name, lat, lon, kind, rank, city: t['addr:city'] || '', street: t['addr:street'] ? `${t['addr:housenumber'] || ''} ${t['addr:street']}`.trim() : '', d: dist(here, {lat, lon})});
   }
   places.sort((a, b) => a.rank - b.rank || a.d - b.d);
-  const top = [], perRank = {};
+  // Specialty stores first (Indian groceries, markets, natural foods, Costco), up to 6 of each kind.
+  const special = [], perRank = {};
   for (const p of places) {
+    if (p.rank >= 4) continue;
     perRank[p.rank] = (perRank[p.rank] || 0) + 1;
-    if (p.rank >= 4 && perRank[p.rank] > 4) continue;
-    if (perRank[p.rank] > 6) continue;
-    top.push(p); if (top.length >= 16) break;
+    if (perRank[p.rank] <= 6) special.push(p);
   }
+  // Then everyday supermarkets: the closest location of each chain first, so a regional chain shows up
+  // even when other stores are closer. The rest wait behind "Show all".
+  const markets = places.filter(p => p.rank >= 4).sort((a, b) => a.d - b.d), chains = new Set(), firstOf = [], others = [];
+  for (const p of markets) {
+    const chain = p.name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    if (chains.has(chain)) others.push(p); else { chains.add(chain); firstOf.push(p); }
+  }
+  const shown = firstOf.slice(0, 10), more = [...firstOf.slice(10), ...others].sort((a, b) => a.d - b.d);
   btn.disabled = false; btn.textContent = 'Search again';
   const dtxt = km => useMiles ? (km * 0.621371).toFixed(1) + ' mi' : km.toFixed(1) + ' km';
+  const row = p => `<a href="${placeLink(p)}" target="_blank" rel="noopener"><b>${esc(p.name)}</b><span>${esc(p.kind)} · ${dtxt(p.d)}${p.street ? ' · ' + esc(p.street) : ''}</span><i>Map ↗</i></a>`;
   // Indian groceries and markets are often missing from open map data, so offer a map search when none are found.
   const extra = [];
   if (!places.some(p => p.rank === 0)) extra.push(searchCard('Indian grocery store', 'Indian groceries near me', 'Not in the open map data near you. Your map app usually finds them.'));
   if (!places.some(p => p.rank === 1)) extra.push(searchCard('farmers market', 'Farmers markets near me', 'Not in the open map data near you. Check the season and hours.'));
-  const firstFound = top.findIndex(p => p.rank > 0);
-  const rows = top.map(p => `<a href="${placeLink(p)}" target="_blank" rel="noopener"><b>${esc(p.name)}</b><span>${esc(p.kind)} · ${dtxt(p.d)}${p.street ? ' · ' + esc(p.street) : ''}</span><i>Map ↗</i></a>`);
+  const firstFound = special.findIndex(p => p.rank > 0), rows = special.map(row);
   const head = rows.slice(0, firstFound < 0 ? rows.length : firstFound), tail = rows.slice(firstFound < 0 ? rows.length : firstFound);
-  if (!rows.length && !extra.length) { out.innerHTML = '<p class="small">No grocery stores are mapped close to you yet. Try the map searches below.</p>'; $('near').closest('details').open = true; return; }
-  out.innerHTML = `<div class="near">${head.join('')}${extra.join('')}${tail.join('')}</div>
+  const allStores = searchCard('grocery store', 'Grocery stores near me', 'Your map app shows every store around you.');
+  out.innerHTML = `<p class="near-group">Best for Prana staples</p>
+    <div class="near">${head.join('')}${extra.join('')}${tail.join('')}</div>
+    <p class="near-group">Supermarkets near you</p>
+    <p class="small">Most supermarkets carry ghee, rice, lentils, oats and frozen vegetables.</p>
+    <div class="near">${shown.map(row).join('')}${more.length ? '' : allStores}</div>
+    ${more.length ? `<button type="button" class="mlink near-more" aria-expanded="false" aria-controls="near-more">Show all ${markets.length} supermarkets</button>
+    <div class="near" id="near-more" hidden>${more.map(row).join('')}</div><div class="near">${allStores}</div>` : ''}
     <p class="small">Indian groceries are best for dal, basmati, ghee and spices. Farmers markets for produce and honey. Store data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors; some stores may be missing.</p>`;
+  out.querySelector('.near-more')?.addEventListener('click', e => {
+    const list = $('near-more'), open = list.hidden;
+    list.hidden = !open;
+    e.currentTarget.setAttribute('aria-expanded', String(open));
+    e.currentTarget.textContent = open ? 'Show fewer supermarkets' : `Show all ${markets.length} supermarkets`;
+  });
 }
 $('locbtn').addEventListener('click', findNearby);
 

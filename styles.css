@@ -130,6 +130,11 @@ details.x>summary h3{display:inline}
 .near a b{font-weight:700}
 .near a span{color:var(--mute);font-size:14px;grid-column:1}
 .near a i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;color:var(--tur);font-weight:700}
+.near-group{font-weight:700;margin:18px 0 0}
+.near-group:first-child{margin-top:6px}
+.near-group+.small{margin:2px 0 0}
+.near-more{margin-top:10px}
+.near[hidden]{display:none}
 details.box{background:var(--card);border-radius:16px;padding:4px 16px 12px;margin:12px 0}
 details.box>summary{cursor:pointer;padding:10px 0;font-weight:700}
 

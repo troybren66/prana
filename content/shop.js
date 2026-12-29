@@ -28,7 +28,7 @@ PRANA.ingredientNotes = {
 };
 
 PRANA.stores = {
- any:{name:'Any supermarket',short:'Any store'},
+ any:{name:'Any supermarket',short:'Most supermarkets'},
  wf:{name:'Whole Foods',short:'Whole Foods',q:'Whole Foods Market'},
  tj:{name:'Trader Joe\'s',short:'Trader Joe\'s',q:'Trader Joe\'s'},
  sp:{name:'Sprouts',short:'Sprouts',q:'Sprouts Farmers Market'},
