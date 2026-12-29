@@ -346,6 +346,7 @@ function slotPick(slot) {
 function windDown() { return ['sit', 'bhramari', 'bhramari', 'sit', 'legsup', 'bhramari', 'sit'][logicalNow().getDay()]; }
 
 const energy = () => S.get('energy-' + dayKey(), '');
+const gentleDayActive = () => S.get('gentle-day-' + dayKey(), energy() === 'low');
 const STARTER_GOALS = {
   calm: {label:'A calmer mind', description:'Start with a short breathing practice and work toward a quiet pause you can add to your day.',
     dayOne:'Make a little space for a calmer mind.', focus:'calm'},
@@ -477,7 +478,7 @@ function buildLowDay(W, plan) {
 function buildDay(rhythm = rhythmProgress()) {
   const W = toMin($('wake').value) ?? 420, Pm = toMin($('prac').value);
   const plan = planFor(todayName());
-  if (energy() === 'low') {
+  if (gentleDayActive()) {
     const it = buildLowDay(W, plan);
     for (const x of it) x.part = x.m < W + 270 ? 'm' : x.m < W + 660 ? 'd' : 'e';
     return {it, W, Pm: null, plan};
@@ -539,8 +540,8 @@ function itemBody(x, P_, hasMealCard) {
   const tid = x.timer || x.pid;
   if (tid) h += careLine(tid, x.k.startsWith('added-'));
   if (tid && PR[tid] && PR[tid].timer) acts.push(startBtn(tid, x.k));
-  if (x.meal && !hasMealCard && energy() !== 'low') acts.push(`<button type="button" class="swap" data-swap="${todayName()}|${x.k}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap meal</button>`);
-  if (watch && watch.k === x.k && energy() !== 'low') acts.push(guideButton('Watch-out', 'trap', watch.id));
+  if (x.meal && !hasMealCard && !gentleDayActive()) acts.push(`<button type="button" class="swap" data-swap="${todayName()}|${x.k}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap meal</button>`);
+  if (watch && watch.k === x.k && !gentleDayActive()) acts.push(guideButton('Watch-out', 'trap', watch.id));
   if (x.slot) acts.push(`<button type="button" class="swap" data-pswap="${x.slot}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap</button>`);
   if (acts.length) h += `<div class="acts">${acts.join('')}</div>`;
   if (x.links?.length) {
@@ -714,7 +715,7 @@ function renderToday() {
   } else if (prior.dietSince == null && rhythm.dietSince != null) {
     $('rhythm-announcement').textContent = `You completed ${ANCHOR_TARGET} daily check-ins. Breakfast and dinner are ready.`;
   }
-  const low = energy() === 'low';
+  const low = gentleDayActive();
   const starter = !low && (!rhythm.full || rhythm.simple);
   $('today-date').textContent = todayDate.format(logicalNow());
   $('todayHeading').hidden = low;
@@ -768,8 +769,8 @@ const CHAKRA_LINK_LABEL = 'Chakra healing and alignment';
 const checkInSun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>';
 const CHECK_INS = [
   {id:'steady', label:'Balanced', center:'solar', note:'Take a moment to notice what’s on your mind before you move into the rest of your day.'},
-  {id:'low', label:'Low energy', center:'root', note:'Take it gently. A small step counts, and you can do the rest at your own pace.'},
   {id:'restless', label:'Restless', center:'crown', note:'You can take one thing at a time. A quiet moment can give you room to notice what you need.'},
+  {id:'low', label:'Low energy', center:'root', note:'Take it gently. A small step counts, and you can do the rest at your own pace.'},
   {id:'unsure', label:'Unsure', center:'crown', note:'You don’t have to name what you’re feeling yet. Take a quiet sit and check back in if you’d like.'}
 ];
 const historyDate = new Intl.DateTimeFormat('en', {month:'short', day:'numeric'});
@@ -859,8 +860,8 @@ function renderEnergy() {
   const greeting = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
   const center = mood && chakraById[mood.center];
   const title = recheck ? 'How do you feel after your sit?' : picking ? 'How are you feeling today?' : 'Your check-in';
-  const gentleAction = value !== 'low'
-    ? `<div class="check-in-gentle"><button type="button" class="mlink" data-energy="low" aria-describedby="gentle-day-hint">${GENTLE_DAY_LABEL}</button>
+  const gentleAction = !gentleDayActive()
+    ? `<div class="check-in-gentle"><button type="button" class="mlink" data-gentle-day="on" aria-describedby="gentle-day-hint">${GENTLE_DAY_LABEL}</button>
       <p class="small" id="gentle-day-hint">Simpler meals and a shorter breath practice.</p></div>` : '';
   const content = `<div class="check-in-top">
     <div>${name ? `<p class="check-in-greeting">Good ${greeting}, ${esc(name)}.</p>` : ''}
@@ -869,7 +870,7 @@ function renderEnergy() {
     </div>
     ${gentleAction}
     ${picking ? `<div class="check-in-choices">
-      ${CHECK_INS.filter(choice => choice.id !== 'low').map(choice => `<button type="button" data-energy="${choice.id}">${checkInSun}<span>${choice.label}</span></button>`).join('')}
+      ${CHECK_INS.map(choice => `<button type="button" data-energy="${choice.id}">${checkInSun}<span>${choice.label}</span></button>`).join('')}
       </div>`
     : mood ? `<p class="check-in-mood">${S.get('after-sit-' + day, false) ? 'After your sit · ' : ''}${mood.label}</p>
       <p>${mood.note}</p>
@@ -889,15 +890,25 @@ function renderEnergy() {
 function finishCheckIn(value) {
   const day = dayKey();
   if (value) {
+    // A saved low check-in from an older release can still imply Gentle Day.
+    const gentle = gentleDayActive();
+    if (gentle !== (value === 'low')) S.set('gentle-day-' + day, gentle);
     S.set('energy-' + day, value);
     S.set('after-sit-' + day, afterSit());
   } else if (!energy()) S.set('energy-' + day, 'skipped');
   editCheckInDay = afterSitDay = '';
   renderToday();
-  const gentleTitle = value === 'low' ? $('gentle-day-title') : null;
-  if (gentleTitle) {
-    gentleTitle.focus({preventScroll: true});
-    gentleTitle.parentElement.scrollIntoView({block:'start', behavior:'instant'});
+  $('check-in-title').focus({preventScroll: true});
+  window.scrollTo(0, 0);
+}
+
+function setGentleDay(active) {
+  S.set('gentle-day-' + dayKey(), active);
+  renderToday();
+  const title = active ? $('gentle-day-title') : null;
+  if (title) {
+    title.focus({preventScroll: true});
+    title.parentElement.scrollIntoView({block:'start', behavior:'instant'});
     return;
   }
   $('check-in-title').focus({preventScroll: true});
@@ -1005,6 +1016,7 @@ function editPranaName() {
 }
 
 $('energy').addEventListener('click', e => {
+  if (e.target.closest('[data-gentle-day="on"]')) { setGentleDay(true); return; }
   const choice = e.target.closest('[data-energy]');
   if (choice) finishCheckIn(choice.dataset.energy);
   if (e.target.closest('[data-check-in-skip]')) finishCheckIn();
@@ -1067,7 +1079,7 @@ function renderGentle() {
   h += `<h3 class="glist-h">Your gentle day</h3><ol class="glist">${it.map(x => `<li class="${done[x.k] ? 'done' : skip[x.k] ? 'skipped' : ''}">
       <button type="button" class="tick" data-gtoggle="${x.k}" aria-pressed="${!!done[x.k]}" aria-label="Mark ${esc(x.t)} done">✓</button>
       <div><b>${esc(x.t)}</b> <span class="small">${fmt(x.m)}</span>${what(x) ? `<div>${x.meal ? mealBtn(x.meal) : pracBtn(x.pid)}</div>` : ''}${x.tiny ? `<div class="gtiny">${esc(x.tiny)}</div>` : ''}<div class="acts">${x.meal ? '' : howBtn(x)}${timerBtn(x)}${skip[x.k] && !done[x.k] ? `<button type="button" class="mlink" data-gunskip="${x.k}">Bring it back</button>` : ''}</div></div></li>`).join('')}</ol>
-    <p style="margin-top:20px"><button type="button" data-energy="steady">I feel better: show my full day</button></p>`;
+    <p style="margin-top:20px"><button type="button" data-gentle-day="off">Return to my usual plan</button></p>`;
   $('todayGentle').innerHTML = h;
 }
 $('todayGentle').addEventListener('click', e => {
@@ -1076,7 +1088,7 @@ $('todayGentle').addEventListener('click', e => {
   const g = t.closest('[data-gtoggle]'); if (g) { markDone(g.dataset.gtoggle); renderToday(); if (S.get('done-' + dayKey(), {})[g.dataset.gtoggle]) celebrate('gentle'); return; }
   const sk = t.closest('[data-gskip]') || t.closest('[data-gunskip]');
   if (sk) { const key = 'gskip-' + dayKey(), m = S.get(key, {}), k = sk.dataset.gskip || sk.dataset.gunskip; if (sk.dataset.gskip) m[k] = true; else delete m[k]; S.set(key, m); renderToday(); return; }
-  const en = t.closest('[data-energy]'); if (en) finishCheckIn(en.dataset.energy);
+  if (t.closest('[data-gentle-day="off"]')) setGentleDay(false);
 });
 $('todayGentle').addEventListener('input', e => {
   if (e.target.id !== 'note') return;
@@ -1166,7 +1178,7 @@ $('sheet').addEventListener('click', e => {
 /* ---------------- ENCOURAGEMENT ---------------- */
 let cheerT;
 function tagFor(x) {
-  if (energy() === 'low') return 'gentle';
+  if (gentleDayActive()) return 'gentle';
   if (!x) return 'general';
   if (x.meal || x.kind === 'food') return 'food';
   const p = PR[x.pid || x.timer || (x.links && x.links[0])];
@@ -2204,12 +2216,13 @@ const dailyProgressValidators = {
   note: string,
   pulse: value => value === '' || (string(value) && Object.hasOwn(PULSE_LABELS, value)),
   energy: value => value === 'skipped' || CHECK_INS.some(choice => choice.id === value),
+  'gentle-day': boolean,
   gskip: checks,
   'after-sit': boolean
 };
 function progressValidator(key) {
   if (Object.hasOwn(progressValidators, key)) return progressValidators[key];
-  const dated = /^(done|note|pulse|energy|gskip|after-sit)-(\d{4}-\d{1,2}-\d{1,2})$/.exec(key);
+  const dated = /^(done|note|pulse|energy|gentle-day|gskip|after-sit)-(\d{4}-\d{1,2}-\d{1,2})$/.exec(key);
   return dated ? dailyProgressValidators[dated[1]] : null;
 }
 function mayResume() {
@@ -2308,7 +2321,7 @@ const USE_GUIDE = [
   ['today', 'Today', 'Plan your day and check in', [
     `Start with warm water, a short breath practice, and lunch. After ${ANCHOR_TARGET} daily check-ins, breakfast and dinner join Today. Each completed habit counts as one check-in. Use <b>Swap meal</b> to change the plan.`,
     'Log 15 of 21 meals in seven days to reach the full daily plan. You can open it at any time using the shortcut in the starter plan, or simplify back to three anchors for today.',
-    `Choose <b>${GENTLE_DAY_LABEL}</b> in the Today check-in to open a gentler schedule right away. To keep just your three anchors today, use <b>Busy day? Simplify to 3 core anchors</b> on the full plan.`,
+    `Tap a feeling to record your check-in. Choose <b>${GENTLE_DAY_LABEL}</b> to switch to a gentler schedule. To keep just your three anchors today, use <b>Busy day? Simplify to 3 core anchors</b> on the full plan.`,
     'At the end of the day, use the energy choices and optional reflection to notice how it went.'
   ]],
   ['shop', 'Shop', 'Make a grocery list', [
@@ -2484,7 +2497,7 @@ function refreshToday() {
     $('chakra-status').textContent = '';
   }
   if (v.hidden) return;
-  const busy = $('cook-dialog').open || $('sheet').open || v.querySelector('details[open]') || [...v.querySelectorAll('video')].some(x => !x.paused) || energy() === 'low';
+  const busy = $('cook-dialog').open || $('sheet').open || v.querySelector('details[open]') || [...v.querySelectorAll('video')].some(x => !x.paused) || gentleDayActive();
   if (day === shownDay && busy) return;
   if (day !== shownDay) { selDay = todayName(); renderWeek(); }
   shownDay = day; renderToday();
