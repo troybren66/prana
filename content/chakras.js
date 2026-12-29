@@ -14,7 +14,7 @@ PRANA.chakras = [
   },
   {
     id:'solar',name:'Navel',theme:'Observing Thoughts',color:'#ffdb6c',position:50.5,
-    description:'Navel is about deciding what matters to you and finding the confidence and follow-through to move toward it.',
+    description:'Practice being aware of your thoughts and noticing what beliefs you might hold that influence your actions.',
     practice:'Notice what shapes your next step',
     cue:'Think of one thing you want to do today. What are you assuming about it? Notice how that thought affects the step you want to take.'
   },
