@@ -425,12 +425,34 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .monday-light input,.practice-review input{flex:none;width:20px;height:20px;min-height:0;accent-color:var(--leaf2)}
 .practice-review{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 .practice-review button{margin-top:8px}
-.rhythm-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;list-style:none;padding:0}
-.rhythm-days li{display:flex;flex-direction:column;min-height:62px;padding:6px;line-height:1.2;background:var(--bg);border:1px solid var(--line);border-radius:8px}
-.rhythm-days b{font-size:14px;overflow-wrap:anywhere}
-.rhythm-days [data-mood="steady"]{background:var(--okbg)}
-.rhythm-days [data-mood="low"],.rhythm-days [data-mood="restless"]{background:var(--turbg)}
-.rhythm-note{font-size:12px;color:var(--mute);margin-top:4px}
+#rhythm-history{border:1px solid var(--line)}
+#rhythm-history>summary{color:var(--tur)}
+.rhythm-history-intro{
+ display:flex;align-items:flex-start;gap:10px;margin:3px 0 12px;padding:12px;border-radius:12px;
+ background:radial-gradient(ellipse at top left,var(--turbg),transparent 82%),var(--bg);
+}
+.rhythm-history-sun{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--turbg);color:var(--tur)}
+.rhythm-history-sun svg{width:23px;height:23px}
+.rhythm-history-intro p{margin:0}
+.rhythm-history-count{font:400 21px/1.2 Georgia,"Times New Roman",serif}
+.rhythm-history-intro .small{margin-top:3px;line-height:1.35}
+.rhythm-history-intro .rhythm-history-streak{margin-top:4px;color:var(--ok);font-size:14px;font-weight:700}
+.rhythm-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;list-style:none;padding:0;margin:0}
+.rhythm-days li{
+ display:flex;flex-direction:column;min-height:58px;padding:7px;line-height:1.22;
+ background:color-mix(in srgb,var(--bg) 55%,var(--card));border:1px solid var(--line);border-radius:11px;
+}
+.rhythm-days li:not(.rhythm-day-logged)::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--line);margin-top:8px}
+.rhythm-day-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:3px 5px;min-height:21px}
+.rhythm-day-heading svg{flex:none;width:16px;height:16px;color:var(--tur)}
+.rhythm-day-date{font-size:14px;font-weight:600;color:var(--mute)}
+.rhythm-days b{font-size:14px;margin-top:3px;overflow-wrap:anywhere}
+.rhythm-days .rhythm-day-logged{background:color-mix(in srgb,var(--turbg) 48%,var(--bg))}
+.rhythm-days .rhythm-day-logged[data-mood="steady"]{background:var(--okbg)}
+.rhythm-days .rhythm-day-logged[data-mood="low"],.rhythm-days .rhythm-day-logged[data-mood="restless"]{background:color-mix(in srgb,var(--turbg) 30%,var(--bg))}
+.rhythm-days [aria-current="date"]{border-color:var(--tur)}
+.rhythm-day-today{color:var(--tur);font-size:12px;font-weight:700}
+.rhythm-note{font-size:12px;color:var(--mute);margin-top:3px;overflow-wrap:anywhere}
 #shop-export-label[hidden]{display:none}
 @media(min-width:460px){.rhythm-days{grid-template-columns:repeat(5,minmax(0,1fr))}}
 

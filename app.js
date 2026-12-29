@@ -794,7 +794,8 @@ function renderEnergyNudge() {
 }
 function renderRhythmHistory() {
   const today = logicalNow();
-  let streak = 0, day = calendarDay(today);
+  const todayNumber = calendarDay(today);
+  let streak = 0, day = todayNumber;
   if (coreCount(S.get('done-' + dateForDay(day), {})) !== 3) day--;
   while (coreCount(S.get('done-' + dateForDay(day - streak), {})) === 3) streak++;
   const days = Array.from({length:30}, (_, index) => {
@@ -805,15 +806,27 @@ function renderRhythmHistory() {
     const pulse = PULSE_LABELS[S.get('pulse-' + key, '')];
     const note = !!S.get('note-' + key, '');
     const checked = Object.values(S.get('done-' + key, {})).filter(value => value === true).length;
-    return {label:historyDate.format(date), mood, pulse, note, checked};
+    const logged = Boolean(mood || pulse || note || checked);
+    return {label:historyDate.format(date), mood, pulse, note, checked, logged, current:index === 29};
   });
-  $('rhythm-history-body').innerHTML = `<p class="small">Your check-ins, completed steps, and reflection days on this device. Blank days are simply days you didn’t log.</p>
-    ${streak ? `<p class="small">${streak === 1 ? 'All three anchors done yesterday or today.' : `${streak} days in a row with all three anchors.`}</p>` : ''}
-    <ul class="rhythm-days">${days.map(({label, mood, pulse, note, checked}) => `<li data-mood="${mood?.id || 'none'}">
-      <span class="small">${label}</span><b>${mood?.label || '—'}</b>
+  const loggedDays = days.filter(entry => entry.logged).length;
+  const streakText = streak === 1 ? `All three anchors done ${day === todayNumber ? 'today' : 'yesterday'}.` :
+    `${streak} days in a row with all three anchors.`;
+  $('rhythm-history-body').innerHTML = `<div class="rhythm-history-intro">
+    <span class="rhythm-history-sun">${checkInSun}</span>
+    <div><p class="rhythm-history-count">${loggedDays ? `${loggedDays} ${loggedDays === 1 ? 'day' : 'days'} logged` : 'Light up your first day'}</p>
+      <p class="small">A sun marks a check-in, a completed step, or a reflection saved on this device.</p>
+      ${streak ? `<p class="rhythm-history-streak">${streakText}</p>` : ''}
+    </div></div>
+    <ul class="rhythm-days" role="list" aria-label="Daily activity">${days.map(({label, mood, pulse, note, checked, logged, current}) => `
+      <li data-mood="${mood?.id || 'none'}"${logged ? ' class="rhythm-day-logged"' : ''}${current ? ' aria-current="date"' : ''}>
+      <div class="rhythm-day-heading"><span class="rhythm-day-date">${label}</span>${logged ? checkInSun : ''}</div>
+      ${current ? '<span class="rhythm-day-today">Today</span>' : ''}
+      ${mood ? `<b>${mood.label}</b>` : ''}
       ${pulse ? `<span class="rhythm-note">Energy · ${esc(pulse)}</span>` : ''}
       ${checked ? `<span class="rhythm-note">${checked} ${checked === 1 ? 'step' : 'steps'} done</span>` : ''}
-      ${note ? '<span class="rhythm-note">Reflection</span>' : ''}</li>`).join('')}</ul>`;
+      ${note ? '<span class="rhythm-note">Reflection</span>' : ''}
+      ${logged ? '' : '<span class="sr-only">No activity logged</span>'}</li>`).join('')}</ul>`;
 }
 function loadHistoryNote() {
   const note = $('history-note');
