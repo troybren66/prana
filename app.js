@@ -297,11 +297,18 @@ let watch = null; // today's single watch-out: {k, id}
 const PRACTICE_BANNERS = {
   water:'practice-editorial',
   tongue:'practice/oral-care',
-  teeth:'practice/oral-care',
+  teeth:'practice/teeth',
   clothes:'practice/clothes',
   eyes:'practice/eye-splash',
+  drybrush:'practice/dry-brushing',
+  bhramari:'practice/singing-bowl',
+  nadi:'practice/incense',
+  kapal:'practice/digest',
   earth:'practice/daylight-path',
-  walk:'practice/daylight-path'
+  walk:'practice/evening-walk',
+  catcow:'practice/movement',
+  twist:'practice/movement',
+  windrelief:'practice/movement'
 };
 
 function practiceBanner(p) {
