@@ -598,10 +598,9 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 #timer .thint{margin:0;font-size:15px;opacity:.85;max-width:28ch}
 
 /* Illustrations */
-.practice-art,.practice-art-photo{margin:5px 0 12px;border-radius:14px;border:1px solid var(--line)}
-.practice-art{display:grid;place-items:center;background:#eeebde}
-.practice-art span{display:block;width:144px;height:144px;background:url(img/practice-icons.webp) 0 0/300% 200% no-repeat}
-.practice-art-photo{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
+.practice-art-photo{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;margin:5px 0 12px;border:1px solid var(--line);border-radius:14px}
+.practice-visual-guide{margin:12px 0;border-block:1px solid var(--line)}
+.practice-visual-guide summary{min-height:44px;padding:10px 8px;color:var(--tur);font-weight:600;cursor:pointer}
 .fig.photo{padding:0;overflow:hidden;background:#fbf5ea;border:1px solid var(--line)}
 .fig.photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 .fig.photo figcaption{padding:6px 10px 8px;background:var(--bg)}

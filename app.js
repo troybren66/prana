@@ -294,14 +294,28 @@ function stepTrap(x) {
 }
 let watch = null; // today's single watch-out: {k, id}
 
-function practiceIllustration(p, readOnly) {
-  if (!readOnly && p.id === 'abhyanga') return oilMassageDemo();
-  const figure = figureHTML(p.id, readOnly);
-  if (figure) return figure;
-  if (p.id === 'tongue') {
-    return '<div class="practice-art" aria-hidden="true"><span></span></div>';
-  }
-  return '<img class="practice-art-photo" src="img/practice-editorial.webp" alt="" width="900" height="600" decoding="async">';
+const PRACTICE_BANNERS = {
+  water:'practice-editorial',
+  tongue:'practice/oral-care',
+  teeth:'practice/oral-care',
+  clothes:'practice/clothes',
+  eyes:'practice/eye-splash',
+  earth:'practice/daylight-path',
+  walk:'practice/daylight-path'
+};
+
+function practiceBanner(p) {
+  const image = PRACTICE_BANNERS[p.id] || `practice/${p.cat}`;
+  return `<img class="practice-art-photo" src="img/${esc(image)}.webp" alt="" width="800" height="400" decoding="async">`;
+}
+
+function practiceVisualGuide(p, readOnly) {
+  const massage = !readOnly && p.id === 'abhyanga';
+  const visual = massage ? oilMassageDemo() : figureHTML(p.id, readOnly);
+  if (!visual) return '';
+  const label = massage ? 'See the massage demonstration'
+    : !readOnly && P.videos?.[p.id] ? 'See the illustration and demo' : 'See the practice illustration';
+  return `<details class="practice-visual-guide"><summary>${label}</summary>${visual}</details>`;
 }
 
 function practiceBody(p, readOnly = false) {
@@ -311,9 +325,9 @@ function practiceBody(p, readOnly = false) {
   const when = p.when && p.when !== '—' ? `<p class="small"><b>When:</b> ${esc(p.when)}</p>` : '';
   const caution = p.caution ? `<div class="caution"><b>Take care</b><ul>${p.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : '';
   const preparation = p.preparation ? `<h4>Before you start</h4><p>${esc(p.preparation.text)}</p>${readOnly ? '' : `<p>${pracBtn(p.preparation.foundation, 'Learn Full Yogic Breath')}</p>`}${when}${caution}` : '';
-  return preparation + practiceIllustration(p, readOnly) + `<p>${esc(p.why)}</p>` + (p.preparation ? '' : when) +
+  return preparation + `<p>${esc(p.why)}</p>` + (p.preparation ? '' : when) +
     (p.use ? `<p class="small"><b>What to use:</b> ${esc(p.use)}</p>` : '') +
-    directions + (p.preparation ? '' : caution) + (!readOnly && p.id === 'rest' ? restAudioIntro() : '') +
+    directions + (p.preparation ? '' : caution) + practiceVisualGuide(p, readOnly) + (!readOnly && p.id === 'rest' ? restAudioIntro() : '') +
     (!readOnly && p.timer ? `<div class="follow">${startBtn(p.id)}<p>${p.timer.hint ? esc(p.timer.hint) : isPaced(p.timer) ? 'Tap <b>▶ Follow along</b> and follow the breath cue and phase countdown. A soft chime marks the end.' : 'Tap <b>▶ Start timer</b> and follow the words on screen. A soft chime marks the end.'}</p></div>` : '') +
     (p.progression ? `<h4>Building up with a teacher</h4><p>${esc(p.progression)}</p>` : '') +
     trapBox(P.trapLinks && P.trapLinks.practice[p.id]) +
@@ -329,7 +343,7 @@ function openPractice(id, {review = false, preview = false} = {}) {
   const p = PR[id]; if (!p) return;
   const sheet = $('sheet'), body = $('sbody');
   pauseRestAudio(document);
-  body.innerHTML = `<button type="button" class="close" data-close>Close</button><h2 class="programmatic-focus" tabindex="-1" style="font-size:28px">${esc(p.name)}</h2>${p.sk ? `<div class="sk">${esc(p.sk)}</div>` : ''}${preview ? unlockBadge() : ''}${practiceMeta(p)}<div class="xb" style="padding:8px 0 0">${practiceBody(p, preview)}${review && !preview ? practiceReview(p) : ''}</div>`;
+  body.innerHTML = `<button type="button" class="close" data-close>Close</button><h2 class="programmatic-focus" tabindex="-1" style="font-size:28px">${esc(p.name)}</h2>${p.sk ? `<div class="sk">${esc(p.sk)}</div>` : ''}${preview ? unlockBadge() : ''}${practiceMeta(p)}<div class="xb" style="padding:8px 0 0">${practiceBanner(p)}${practiceBody(p, preview)}${review && !preview ? practiceReview(p) : ''}</div>`;
   body.scrollTop = 0;
   if (!sheet.open) sheet.showModal();
   body.querySelector('h2').focus({preventScroll:true});
