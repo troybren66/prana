@@ -116,7 +116,10 @@ const timerLen = t => t.once ? t.phases.reduce((a, p) => a + p[1], 0) : t.minute
 
 /* ---------------- shared bits ---------------- */
 const mealBtn = id => `<button type="button" class="mlink" data-open="${id}">${esc(M[id].name)}</button>`;
-const pracBtn = (id, label) => `<button type="button" class="mlink" data-p="${id}">${esc(label || PR[id].name)}</button>`;
+const pracBtn = (id, label, illustrated = false) => {
+  const name = esc(label || PR[id].name);
+  return `<button type="button" class="mlink${illustrated ? ' practice-link' : ''}" data-p="${id}">${illustrated ? `${practiceThumbnail(id)}<span>${name}</span>` : name}</button>`;
+};
 /* Breathing timers have in/out phases; those get "Follow along", the rest "Start timer". */
 const isPaced = t => t.phases.some(ph => /^(breathe in|in through)/i.test(ph[0]));
 const durationText = t => {
@@ -520,9 +523,20 @@ const careLine = (id, showUntimed = false) => {
   return p?.caution?.length && (p.timer || showUntimed)
     ? `<div class="care"><b>Take care:</b> ${esc(p.caution[0])} <button type="button" class="mlink" data-p="${id}">All cautions</button></div>` : '';
 };
+const PRACTICE_ICONS = {tongue:'tongue',water:'water',earth:'daylight',slowbreath:'breath',onemin:'breath',walk:'walk',sit:'sit'};
+
+function practiceThumbnail(id) {
+  const photo = P.photos?.[id];
+  const image = photo?.f || photo?.frames?.[0]?.[0];
+  const icon = PRACTICE_ICONS[id] || (!image && {breath:'breath',mind:'sit'}[PR[id]?.cat]);
+  if (icon) return `<span class="practice-thumb practice-thumb--${icon}" aria-hidden="true"></span>`;
+  if (image) return `<span class="practice-thumb" aria-hidden="true"><img src="img/poses/${esc(image)}.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></span>`;
+  return '<span class="practice-thumb practice-thumb-general" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M5 21c2-5 4-7 7-7s5 2 7 7M4 11c3 1 5 1 8 1s5 0 8-1"/></svg></span>';
+}
+
 function guideButton(label, action, id) {
-  return `<button type="button" class="guide-button" data-${action}="${esc(id)}">
-    <span class="guide-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span>
+  return `<button type="button" class="guide-button${action === 'p' ? ' guide-practice' : ''}" data-${action}="${esc(id)}">
+    ${action === 'p' ? practiceThumbnail(id) : '<span class="guide-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span>'}
     <span>${esc(label)}</span>
     <svg class="guide-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
   </button>`;
@@ -533,7 +547,7 @@ function itemBody(x, P_, hasMealCard) {
   if (x.meal) h += `${hasMealCard ? '' : mealBtn(x.meal)}${x.meal !== basePlan(todayName())[x.k] ? ' <span class="badge">swapped</span>' : ''}<div class="d">${esc(M[x.meal].portion)}${x.extra ? '. ' + esc(x.extra) : ''}</div>`;
   else if (x.pid) {
     const p = PR[x.pid];
-    h += `${pracBtn(x.pid, p.name === x.t ? 'How and why' : p.name)}${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}${x.slot && x.pid !== slotDefault(x.slot) ? ' <span class="badge">swapped</span>' : ''}<div class="d">${esc(p.why.split('. ')[0].replace(/\.$/, ''))}.</div>`;
+    h += `${pracBtn(x.pid, p.name === x.t ? 'How and why' : p.name, true)}${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}${x.slot && x.pid !== slotDefault(x.slot) ? ' <span class="badge">swapped</span>' : ''}<div class="d">${esc(p.why.split('. ')[0].replace(/\.$/, ''))}.</div>`;
   } else if (x.d) h += `<div class="d">${esc(x.d)}</div>`;
   if (x.k === 'l' && !hasMealCard) h += '<p class="small">Heavy or sleepy afterward? Eat a little less.</p>';
   const acts = [];
@@ -696,8 +710,8 @@ function renderStarter(items, done, rhythm, plan) {
       ${x.k === 'l' ? `<p class="small">${esc(x.d)} Heavy or sleepy afterward? Eat a little less.</p>` : ''}
       <div class="row"><button type="button" class="mlink" data-swap="${todayName()}|${x.k}" aria-label="Swap ${x.k === 'l' ? 'lunch' : SLOTKEY[x.k].toLowerCase()}">⇄ Swap meal</button></div>`
       : x.pid ? `${x.d ? `<p>${esc(x.d)}</p>` : ''}${careLine(x.pid, x.k.startsWith('added-'))}
-        <div class="row">${startBtn(x.pid, x.k)} ${pracBtn(x.pid, 'Instructions')}</div>`
-      : `<p>${esc(x.d)}</p>${pracBtn(x.links[0], 'How & why')}`}
+        <div class="row">${startBtn(x.pid, x.k)} ${pracBtn(x.pid, 'Instructions', true)}</div>`
+      : `<p>${esc(x.d)}</p>${pracBtn(x.links[0], 'How & why', true)}`}
     </div><button type="button" class="tick" data-starter-tick="${x.k}" aria-label="Mark ${esc(x.t)} done" aria-pressed="${!!done[x.k]}">✓</button>
   </li>`).join('')}</ul>
   ${rhythm.simple ? '' : renderProgression(rhythm, plan, pickerOpen, openRecipes)}
@@ -1607,7 +1621,7 @@ function renderPractice() {
       : canAdd ? `<button type="button" class="practice-add" data-review-practice="${esc(p.id)}" aria-label="Add ${esc(p.name)} to Today">+ Add</button>`
       : `<span class="badge preview-label">${p.id === rhythm.added ? 'Saved' : 'Preview'}</span>`;
     return `<details class="x" id="p-${p.id}"><summary><div class="practice-card-heading">
-      <div><h3>${esc(p.name)}</h3>${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}</div>${label}
+      <div class="practice-card-name">${practiceThumbnail(p.id)}<div><h3>${esc(p.name)}</h3>${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}</div></div>${label}
       </div>${practiceMeta(p)}</summary>
       <div class="xb">${practiceBody(p)}
         ${canAdd ? `<button type="button" data-review-practice="${esc(p.id)}">${added ? 'Review and replace practice' : 'Add to Today'}</button>` : ''}

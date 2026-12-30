@@ -415,6 +415,8 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .on-today,.unlock-badge{background:var(--turbg);color:var(--tur)}
 .unlock-badge{margin:3px 0 8px}
 .practice-card-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.practice-card-name,.practice-link{display:inline-flex;align-items:center;gap:8px}
+.practice-link{min-height:44px;vertical-align:middle}
 .practice-card-heading h3{overflow-wrap:anywhere}
 .practice-add{flex:none;background:none;color:var(--tur);font-size:14px;min-height:44px;min-width:52px;padding:4px 8px}
 .rhythm-focus summary{color:var(--tur);font-size:14px;font-weight:600;cursor:pointer;padding:9px 0}
@@ -467,10 +469,21 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .guidance-label{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--mute)}
 .guidance-list{border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .guide-button{display:grid;grid-template-columns:26px minmax(0,1fr) 14px;align-items:center;gap:8px;min-height:44px;padding:6px 8px;border-radius:10px;background:var(--card);text-align:left;line-height:1.25;overflow-wrap:anywhere}
+.guide-button.guide-practice{grid-template-columns:32px minmax(0,1fr) 14px}
 .guidance-list .guide-button{width:100%;border:0;background:transparent}
 .guidance-list .guide-button + .guide-button{border-top:1px solid var(--line);border-top-left-radius:0;border-top-right-radius:0}
 .guide-button svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .guide-icon{width:26px;height:26px;display:grid;place-items:center;border-radius:7px;background:var(--turbg);color:var(--tur)}
+.practice-thumb{flex:none;width:32px;height:32px;display:inline-grid;place-items:center;overflow:hidden;border-radius:7px;background:var(--okbg);color:var(--ok)}
+.practice-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.practice-thumb-general svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.practice-thumb[class*="practice-thumb--"]{background:#f0eddf url(img/practice-icons.webp) var(--icon-x) var(--icon-y)/300% 200% no-repeat}
+.practice-thumb--tongue{--icon-x:0%;--icon-y:0%}
+.practice-thumb--water{--icon-x:50%;--icon-y:0%}
+.practice-thumb--daylight{--icon-x:100%;--icon-y:0%}
+.practice-thumb--breath{--icon-x:0%;--icon-y:100%}
+.practice-thumb--walk{--icon-x:50%;--icon-y:100%}
+.practice-thumb--sit{--icon-x:100%;--icon-y:100%}
 .guide-button .guide-arrow{width:14px;color:var(--mute)}
 @media (hover:hover){.guide-button:hover,.guidance-list .guide-button:hover{background:var(--okbg)}}
 
