@@ -2389,7 +2389,14 @@ $('guide-tabs').innerHTML = `<div class="use-guide">${USE_GUIDE.map(([view, labe
       <a class="use-guide-link" href="#${view}" data-guide-view="${view}">Open ${label} <span aria-hidden="true">→</span></a>
     </details>`).join('')}</div>`;
 
-const welcomeLogo = '<svg class="wlogo" viewBox="0 0 52 52" aria-hidden="true"><path d="M26 3C12 10 6 22 8 36c2 9 10 13 18 13s16-4 18-13C46 22 40 10 26 3z" fill="#3f8a58"/><path d="M26 6v42" stroke="#9fd0ad" stroke-width="1.5"/><circle cx="26" cy="30" r="9" fill="#f0b43a"/><path d="M26 21a9 9 0 0 1 0 18z" fill="#fff4d6"/></svg>';
+const welcomeLogo = `<svg class="welcome-leaf" viewBox="0 0 52 52" aria-hidden="true">
+  <path d="M26 3C12 10 6 22 8 36c2 9 10 13 18 13s16-4 18-13C46 22 40 10 26 3z" fill="#3f8a58"/>
+  <path d="M26 6v42" stroke="#9fd0ad" stroke-width="1.5"/>
+  <g class="welcome-leaf-sun">
+    <circle cx="26" cy="30" r="9" fill="#f0b43a"/>
+    <path d="M26 21a9 9 0 0 1 0 18z" fill="#fff4d6"/>
+  </g>
+</svg>`;
 let onboarding;
 function beginOnboarding() {
   onboarding = {goal:'calm', budget:'3', style, wake:$('wake').value, name:pranaName()};
@@ -2432,23 +2439,33 @@ function openOnboarding(step = 0) {
   const question = onboardingQuestions[step - 1], last = step === onboardingQuestions.length;
   document.body.classList.add('first-run');
   dialog.classList.add('first-run');
+  body.classList.toggle('welcome-hero', !question);
   if (!question) {
-    body.innerHTML = `<div class="welcome-intro">${welcomeLogo}<p class="welcome-brand">Prana</p>
-      <h2 id="wtitle" class="programmatic-focus" tabindex="-1">A steady and balanced day, one small habit at a time.</h2>
-      <p>Prana helps you build a daily rhythm that fits your life.</p>
-      <div class="welcome-actions">
-        <div><button type="button" class="primary" id="wbegin" aria-describedby="welcome-begin-description">Find my rhythm</button>
-          <p class="welcome-action-description" id="welcome-begin-description">Answer four quick questions to tailor your first week.</p></div>
-        <div><button type="button" class="mlink" id="wskip" aria-describedby="welcome-skip-description">Start with the default plan</button>
-          <p class="welcome-action-description" id="welcome-skip-description">Skip the questions and get started right away.</p></div>
-        ${S.get('welcomed', false)
-          ? '<div><button type="button" class="mlink" id="wcancel" aria-describedby="welcome-cancel-description">Keep my current routine</button><p class="welcome-action-description" id="welcome-cancel-description">Return to Today with the plan you’re already using.</p></div>'
-          : ''}
-        <div class="welcome-bypass">
-          <button type="button" class="mlink" id="wfull">Already have a steady rhythm? Switch to the full daily plan.</button>
-          <button type="button" class="mlink" data-open-guide aria-haspopup="dialog">How Prana works</button>
-        </div>
-      </div></div>`;
+    body.innerHTML = `<div class="welcome-intro">
+      <div class="welcome-brand">${welcomeLogo}<span>Prana</span></div>
+      <h2 id="wtitle" class="programmatic-focus" tabindex="-1">A calmer morning, clearer digestion, and a daily rhythm that actually sticks.</h2>
+      <p class="welcome-description">Simple Ayurvedic habits, Sattvic meals, and breathwork tailored to your natural energy.</p>
+      <ul class="welcome-preview" aria-label="Starter plan preview" role="list">
+        <li>${practiceThumbnail('water')}<span>Warm water</span></li>
+        <li>${practiceThumbnail('slowbreath')}<span>Short breath</span></li>
+        <li><span class="practice-thumb welcome-lunch" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12h18a9 9 0 0 1-18 0zM8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/>
+          </svg>
+        </span><span>Lunch</span></li>
+      </ul>
+      <button type="button" class="primary welcome-primary" id="wbegin">Find my rhythm</button>
+      <div class="welcome-secondary">
+        <button type="button" class="mlink" id="wskip">Skip setup</button>
+        <span aria-hidden="true">•</span>
+        <button type="button" class="mlink" id="wfull">View full plan</button>
+        <span aria-hidden="true">•</span>
+        <button type="button" class="mlink" data-open-guide aria-haspopup="dialog">How it works</button>
+      </div>
+      ${S.get('welcomed', false)
+        ? '<button type="button" class="mlink welcome-cancel" id="wcancel">Keep my current routine</button>'
+        : ''}
+    </div>`;
     $('wbegin').onclick = () => openOnboarding(1);
     $('wskip').onclick = () => {
       Object.assign(onboarding, {goal:'calm', budget:'3', style, wake:$('wake').value, name:pranaName()});

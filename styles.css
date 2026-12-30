@@ -348,24 +348,54 @@ fieldset.styles input{width:20px;height:20px;min-height:0;margin-top:3px;accent-
 .care .mlink{font-size:14px}
 .btnlink{display:inline-flex;align-items:center;border-radius:999px;text-decoration:none;font-weight:700}
 /* Onboarding */
-.wlogo{width:64px;height:64px;display:block;margin:4px 0 10px}
 .wnav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;position:sticky;bottom:-18px;background:var(--bg);padding:10px 0 2px}
 .wnav .primary{min-width:140px}
 body.first-run > :is(header,main,nav){visibility:hidden}
 #welcome.first-run{border:1px solid var(--line);width:min(560px,calc(100vw - 28px))}
 #welcome.first-run .dlg{padding:clamp(20px,6vw,36px);max-height:calc(100dvh - 46px)}
-.welcome-intro{display:grid;justify-items:start;gap:12px}
-.welcome-intro .wlogo{width:60px;height:60px;margin:0}
-.welcome-intro h2{font-size:clamp(32px,9vw,50px);max-width:13ch}
-.welcome-intro p{max-width:32ch;font-size:18px;color:var(--mute);margin:0}
-.welcome-intro .welcome-brand,.onboarding-step{font-weight:700;color:var(--tur)}
-.welcome-actions{width:100%;display:grid;gap:10px;margin-top:4px}
-.welcome-actions > div{display:grid;justify-items:start}
-.welcome-actions .primary{width:100%;min-height:48px;border-radius:12px}
-.welcome-actions .mlink{min-height:44px;text-align:left}
-.welcome-bypass{margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}
-.welcome-bypass .mlink{font-size:13px;font-weight:600;color:var(--mute)}
-.welcome-intro .welcome-action-description{font-size:15px;line-height:1.35;max-width:none;margin:2px 0 0}
+.welcome-hero{background:radial-gradient(ellipse 215px 160px at 42px 46px,rgba(240,180,58,.13),transparent 100%)}
+.welcome-intro{display:grid;gap:14px}
+.welcome-brand{display:flex;align-items:center;gap:9px;color:var(--tur);font-size:20px;font-weight:700}
+.welcome-leaf{display:block;width:48px;height:48px;flex:none}
+.welcome-leaf-sun{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:no-preference){
+ .welcome-leaf-sun{animation:welcome-breathe 4s ease-in-out}
+}
+@keyframes welcome-breathe{50%{transform:scale(1.14)}}
+.welcome-intro h2{margin:0;font-size:clamp(30px,8vw,48px);max-width:22ch;text-wrap:pretty}
+.welcome-description{margin:0;max-width:40ch;color:var(--mute);font-size:17px;line-height:1.45}
+.welcome-preview{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:6px;
+ margin:4px 0 0;padding:11px 5px;list-style:none;border:1px solid var(--line);border-radius:13px;
+ background:color-mix(in srgb,var(--card) 93%,#f0b43a)
+}
+.welcome-preview li{display:grid;justify-items:center;gap:4px;text-align:center;font-size:14px;line-height:1.25;font-weight:600}
+.welcome-preview .welcome-lunch{color:#76561d;background:#f0eddf}
+.welcome-lunch svg{width:22px;height:22px}
+.welcome-intro .welcome-primary{
+ min-height:52px;margin-top:4px;border-radius:12px;border-color:#edb550;background:#edb550;color:#202a1e;font-size:18px
+}
+.welcome-intro .welcome-primary:hover{background:#f5c361;border-color:#f5c361}
+.welcome-secondary{
+ display:grid;grid-template-columns:minmax(0,max-content) auto minmax(0,max-content) auto minmax(0,max-content);
+ justify-content:center;align-items:center;column-gap:clamp(3px,1.45vw,9px);
+ margin-top:-5px;padding-top:4px;border-top:1px solid var(--line);color:var(--mute)
+}
+.welcome-secondary .mlink,.welcome-cancel{
+ min-height:44px;padding-inline:1px;color:var(--mute);font-size:14px;font-weight:600;text-align:center;
+ text-decoration-color:color-mix(in srgb,currentColor 48%,transparent)
+}
+.welcome-secondary .mlink:hover,.welcome-cancel:hover{color:var(--ink)}
+.welcome-cancel{justify-self:center;margin-top:-12px}
+@media (max-width:360px){
+ #welcome.first-run .welcome-hero{padding:16px}
+ .welcome-intro{gap:10px}
+ .welcome-leaf{width:42px;height:42px}
+ .welcome-intro h2{font-size:28px}
+ .welcome-preview li,.welcome-secondary .mlink{font-size:13px}
+ .welcome-secondary{column-gap:3px}
+}
+.onboarding-step{font-weight:700;color:var(--tur)}
 .onboarding-choices{border:0;padding:0;margin:16px 0 0;display:grid;gap:8px}
 .onboarding-choices label{display:flex;align-items:center;padding:10px 14px;gap:10px;min-height:52px;font-size:17px;
   color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer}
