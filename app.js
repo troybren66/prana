@@ -2445,15 +2445,29 @@ function openOnboarding(step = 0) {
       <div class="welcome-brand">${welcomeLogo}<span>Prana</span></div>
       <h2 id="wtitle" class="programmatic-focus" tabindex="-1">A calmer morning, clearer digestion, and a daily rhythm that actually sticks.</h2>
       <p class="welcome-description">Simple Ayurvedic habits, Sattvic meals, and breathwork tailored to your natural energy.</p>
-      <ul class="welcome-preview" aria-label="Starter plan preview" role="list">
-        <li>${practiceThumbnail('water')}<span>Warm water</span></li>
-        <li>${practiceThumbnail('slowbreath')}<span>Short breath</span></li>
-        <li><span class="practice-thumb welcome-lunch" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <ol class="welcome-preview" aria-label="Example starter day" role="list">
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.5 2.5 0 1 1 0 5h-2M8 6c-1-1 1-2 0-3m5 3c-1-1 1-2 0-3"/>
+          </svg>
+          <time datetime="07:00">7:00 AM</time>
+          <span>Morning hydration</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 8h11a2.5 2.5 0 1 0-2.5-2.5M3 12h16a2.5 2.5 0 1 0-2.5-2.5M3 16h10a2.5 2.5 0 1 1-2.5 2.5"/>
+          </svg>
+          <time datetime="07:15">7:15 AM</time>
+          <span>3-min calm breath</span>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 12h18a9 9 0 0 1-18 0zM8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/>
           </svg>
-        </span><span>Lunch</span></li>
-      </ul>
+          <time datetime="12:30">12:30 PM</time>
+          <span>Sattvic lunch</span>
+        </li>
+      </ol>
       <button type="button" class="primary welcome-primary" id="wbegin">Find my rhythm</button>
       <div class="welcome-secondary">
         <button type="button" class="mlink" id="wskip">Skip setup</button>

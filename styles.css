@@ -365,13 +365,20 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .welcome-intro h2{margin:0;font-size:clamp(30px,8vw,48px);max-width:22ch;text-wrap:pretty}
 .welcome-description{margin:0;max-width:40ch;color:var(--mute);font-size:17px;line-height:1.45}
 .welcome-preview{
- display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:6px;
- margin:4px 0 0;padding:11px 5px;list-style:none;border:1px solid var(--line);border-radius:13px;
- background:color-mix(in srgb,var(--card) 93%,#f0b43a)
+ display:grid;grid-template-columns:18px max-content minmax(0,1fr);gap:0 10px;
+ margin:4px 0 0;padding:5px 12px;list-style:none;border:1px solid rgba(235,185,90,.2);border-radius:13px;
+ background:color-mix(in srgb,var(--card) 93%,#ebb95a)
 }
-.welcome-preview li{display:grid;justify-items:center;gap:4px;text-align:center;font-size:14px;line-height:1.25;font-weight:600}
-.welcome-preview .welcome-lunch{color:#76561d;background:#f0eddf}
-.welcome-lunch svg{width:22px;height:22px}
+.welcome-preview li{
+ display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;
+ padding-block:6px;font-size:15px;line-height:1.25;font-weight:600
+}
+.welcome-preview li+li{border-top:1px solid rgba(235,185,90,.13)}
+.welcome-preview svg{
+ width:18px;height:18px;fill:none;stroke:var(--tur);
+ stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round
+}
+.welcome-preview time{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 .welcome-intro .welcome-primary{
  min-height:52px;margin-top:4px;border-radius:12px;border-color:#edb550;background:#edb550;color:#202a1e;font-size:18px
 }
@@ -388,11 +395,14 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .welcome-secondary .mlink:hover,.welcome-cancel:hover{color:var(--ink)}
 .welcome-cancel{justify-self:center;margin-top:-12px}
 @media (max-width:360px){
- #welcome.first-run .welcome-hero{padding:16px}
- .welcome-intro{gap:10px}
+ #welcome.first-run .welcome-hero{padding:12px 16px}
+ .welcome-intro{gap:8px}
  .welcome-leaf{width:42px;height:42px}
  .welcome-intro h2{font-size:28px}
- .welcome-preview li,.welcome-secondary .mlink{font-size:13px}
+ .welcome-preview{padding-inline:9px;column-gap:7px}
+ .welcome-preview li{font-size:14px}
+ .welcome-intro .welcome-primary{margin-top:10px}
+ .welcome-secondary .mlink{font-size:13px}
  .welcome-secondary{column-gap:3px}
 }
 .onboarding-step{font-weight:700;color:var(--tur)}
