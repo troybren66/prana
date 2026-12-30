@@ -144,18 +144,61 @@ const figureHTML = (id, readOnly = false) => {
   const visual = photo?.cue ? `<div class="pose-cue-frame">${still}
     <span class="pose-cue" style="left:${photo.cue.x}%;top:${photo.cue.y}%" aria-hidden="true">${esc(photo.cue.text)} <b>→</b></span>
   </div>` : still;
-  return `<figure class="fig${photo ? ' photo' : ''}">
-    ${demo ? `<video hidden muted playsinline preload="none" data-demo-src="video/${demo.f}.mp4" aria-label="${esc(demo.cap)}"></video>` : ''}
-    <div data-pose-still>${visual}</div>
-    ${photo && drawing ? `<template data-pose-fallback>${drawing}</template>` : ''}
-    <figcaption>${esc(caption)}
-      ${demo ? `<p class="demo-control"><button type="button" class="mlink" data-demo>▶ ${esc(demo.label || 'Play demo')}</button><span data-demo-status role="status"></span></p>
+  return `<figure class="fig${photo ? ' photo' : ''}${demo ? ' motion-guide' : ''}">
+    <div class="${demo ? 'motion-guide-frame' : ''}">
+      ${demo ? `<span class="motion-guide-badge">${demo.badge || 'Posture guide'}</span>
+        <video hidden muted playsinline preload="none" data-demo-src="video/guide-${demo.f}.mp4" aria-label="${esc(demo.cap)}"></video>` : ''}
+      <div data-pose-still>${demo ? guideImage('guide-' + demo.f, demo.alt) : visual}</div>
+      ${photo && drawing ? `<template data-pose-fallback>${drawing}</template>` : ''}
+    </div>
+    <figcaption>${esc(demo ? demo.cap : caption)}
+      ${demo ? `<p class="demo-control"><button type="button" class="guide-play" data-demo>▶ ${esc(demo.label || 'Play guide')}</button><span data-demo-status role="status"></span></p>
         <div class="demo-options" data-demo-options hidden>
-          <button type="button" class="mlink" data-demo-repeat aria-pressed="false">Repeat demo</button>
+          <button type="button" class="mlink" data-demo-repeat aria-pressed="false">Repeat guide</button>
           <button type="button" class="mlink" data-demo-still>Back to illustration</button>
         </div>` : ''}
     </figcaption></figure>`;
 };
+
+function guideImage(file, alt, mirrored = false) {
+  return `<img src="img/pose-guides/${file}.webp" alt="${esc(alt)}" width="768" height="432"
+    loading="lazy" decoding="async"${mirrored ? ' class="guide-mirror"' : ''}>`;
+}
+
+function illustratedPracticeGuide(id) {
+  const {intro, steps} = P.poseGuides[id];
+  return `<section class="fig photo motion-guide illustrated-guide" data-pose-guide aria-label="Step-by-step guide">
+    <div class="motion-guide-frame">
+      <span class="motion-guide-badge">Step-by-step guide</span>
+      ${steps.map(({file, alt, mirrored}, i) => `<div data-guide-frame${i ? ' hidden' : ''}>${guideImage(file, alt, mirrored)}</div>`).join('')}
+    </div>
+    <div class="illustrated-guide-body">
+      <p class="guide-intro">${esc(intro)}</p>
+      <div class="guide-step" aria-live="polite" aria-atomic="true">
+        ${steps.map(({title, cue}, i) => `<div data-guide-step${i ? ' hidden' : ''}>
+          <span class="guide-step-count">Step ${i + 1} of ${steps.length}</span>
+          <strong>${esc(title)}</strong>
+          <p>${esc(cue)}</p>
+        </div>`).join('')}
+      </div>
+      <div class="guide-pager">
+        <button type="button" data-guide-move="-1" aria-disabled="true">Previous step</button>
+        <button type="button" data-guide-move="1" aria-disabled="false">Next step</button>
+      </div>
+    </div>
+  </section>`;
+}
+
+function moveIllustratedGuide(button) {
+  if (button.getAttribute('aria-disabled') === 'true') return;
+  const guide = button.closest('[data-pose-guide]');
+  const steps = Array.from(guide.querySelectorAll('[data-guide-step]'));
+  const active = steps.findIndex(step => !step.hidden) + Number(button.dataset.guideMove);
+  guide.querySelectorAll('[data-guide-frame]').forEach((frame, i) => { frame.hidden = i !== active; });
+  steps.forEach((step, i) => { step.hidden = i !== active; });
+  guide.querySelector('[data-guide-move="-1"]').setAttribute('aria-disabled', String(active === 0));
+  guide.querySelector('[data-guide-move="1"]').setAttribute('aria-disabled', String(active === steps.length - 1));
+}
 
 const OIL_MOVES = [
   {id:'arm', label:'Long strokes', alt:'Seated person resting their fingertips on the opposite forearm.',
@@ -238,12 +281,12 @@ async function toggleDemo(button) {
   const status = figure.querySelector('[data-demo-status]');
   if (!video.paused) {
     video.pause();
-    button.textContent = video.hidden ? button.dataset.label : 'Resume demo';
+    button.textContent = video.hidden ? button.dataset.label : 'Resume guide';
     status.textContent = '';
     return;
   }
-  status.textContent = 'Loading demo…';
-  button.textContent = 'Pause demo';
+  status.textContent = 'Loading guide…';
+  button.textContent = 'Pause guide';
   if (!video.getAttribute('src') || video.error) video.src = video.dataset.demoSrc;
   try {
     await video.play();
@@ -252,9 +295,9 @@ async function toggleDemo(button) {
     figure.querySelector('[data-pose-still]').hidden = true;
     figure.querySelector('[data-demo-options]').hidden = false;
     figure.querySelector('[data-demo-repeat]').hidden = reduceMotion.matches;
-    status.textContent = video.getAttribute('aria-label');
+    status.textContent = '';
   } catch (error) {
-    if (error.name !== 'AbortError') resetDemo(video, 'Demo unavailable. Use the illustration.');
+    if (error.name !== 'AbortError') resetDemo(video, 'Video unavailable. Use the illustration.');
   }
 }
 
@@ -271,7 +314,7 @@ document.addEventListener('ended', e => {
   if (e.target.matches?.('[data-demo-src]')) resetDemo(e.target);
 }, true);
 document.addEventListener('error', e => {
-  if (e.target.matches?.('[data-demo-src]')) resetDemo(e.target, 'Demo unavailable. Use the illustration.');
+  if (e.target.matches?.('[data-demo-src]')) resetDemo(e.target, 'Video unavailable. Use the illustration.');
 }, true);
 reduceMotion.addEventListener('change', e => {
   if (e.matches) resetActiveDemos(document);
@@ -325,11 +368,12 @@ function practiceBanner(p) {
 }
 
 function practiceVisualGuide(p, readOnly) {
+  if (!readOnly && P.poseGuides?.[p.id]) return illustratedPracticeGuide(p.id);
   const massage = !readOnly && p.id === 'abhyanga';
   const visual = massage ? oilMassageDemo() : figureHTML(p.id, readOnly);
   if (!visual) return '';
-  const label = massage ? 'See the massage demonstration'
-    : !readOnly && P.videos?.[p.id] ? 'See the illustration and demo' : 'See the practice illustration';
+  if (!readOnly && P.videos?.[p.id]) return visual;
+  const label = massage ? 'See the massage demonstration' : 'See the practice illustration';
   return `<details class="practice-visual-guide"><summary>${label}</summary>${visual}</details>`;
 }
 
@@ -357,6 +401,7 @@ function practiceMeta(p) {
 function openPractice(id, {review = false, preview = false} = {}) {
   const p = PR[id]; if (!p) return;
   const sheet = $('sheet'), body = $('sbody');
+  resetActiveDemos(body);
   pauseRestAudio(document);
   body.innerHTML = `<button type="button" class="close" data-close>Close</button><h2 class="programmatic-focus" tabindex="-1" style="font-size:28px">${esc(p.name)}</h2>${p.sk ? `<div class="sk">${esc(p.sk)}</div>` : ''}${preview ? unlockBadge() : ''}${practiceMeta(p)}<div class="xb" style="padding:8px 0 0">${practiceBanner(p)}${practiceBody(p, preview)}${review && !preview ? practiceReview(p) : ''}</div>`;
   body.scrollTop = 0;
@@ -1774,6 +1819,8 @@ document.addEventListener('click', e => {
     (inPractice ? $('pq') : $('todayStarter').hidden ? $('v-today') : $('starter-title')).focus({preventScroll:true});
     return;
   }
+  const guideMove = e.target.closest('[data-guide-move]');
+  if (guideMove) { moveIllustratedGuide(guideMove); return; }
   const demoOption = e.target.closest('[data-demo-repeat],[data-demo-still]');
   if (demoOption) {
     const figure = demoOption.closest('figure'), video = figure.querySelector('video');

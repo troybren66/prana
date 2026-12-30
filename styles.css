@@ -623,6 +623,24 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 .demo-control{margin:6px 0 0}
 .demo-control button{min-height:40px}
 .demo-control span:not(:empty){display:block}
+.fig.motion-guide{margin:16px 0 20px;overflow:hidden;text-align:left;background:var(--card)}
+.motion-guide-frame{position:relative;background:#253627}
+.motion-guide-frame video{background:#253627}
+.motion-guide-badge{
+ position:absolute;top:9px;left:9px;z-index:1;padding:3px 9px;border:1px solid #ebb95a55;
+ border-radius:999px;background:#19251de8;color:#f3d292;font-size:.8rem;font-weight:700;line-height:1.4;
+ pointer-events:none
+}
+.fig.motion-guide figcaption,.illustrated-guide-body{padding:12px 14px;background:var(--card)}
+.guide-play,.guide-pager button{min-height:44px}
+.guide-play,.guide-pager button:last-child{border-color:var(--tur);color:var(--tur)}
+.guide-pager button[aria-disabled=true]{opacity:.52;border-color:var(--line);color:var(--mute);cursor:default}
+.guide-intro{margin:0 0 10px}
+.guide-step{padding:10px 0;border-top:1px solid var(--line)}
+.guide-step-count{display:block;color:var(--tur);font-size:.85rem}
+.guide-step p{margin:2px 0 0}
+.guide-pager{display:flex;flex-wrap:wrap;gap:8px}
+.guide-mirror{transform:scaleX(-1)}
 .oil-demo{margin:10px 0 16px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .oil-demo h4{margin:0;font:400 22px Georgia,"Times New Roman",serif}
 .oil-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}

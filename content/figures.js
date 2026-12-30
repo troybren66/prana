@@ -87,13 +87,43 @@ window.PRANA = window.PRANA || {};
     walk: {f: 'walk', cap: 'An easy walk after eating, outside if you can.'},
     neti: {f: 'neti', cap: 'Tilt your head over the sink and pour into the upper nostril, so the water flows out of the lower one.'}
   };
-  /* Short silent demo videos in video/ (H.264 MP4 + JPG poster). Optional playback alongside the still pictures. */
+  /* Short silent guides in video/, with matching stills in img/pose-guides/. */
   PRANA.videos = {
-    catcow: {f: 'catcow', cap: 'Move slowly between the two: cow (belly drops, chest lifts) as you breathe in, cat (back rounds, chin tucks) as you breathe out.'},
-    agnisar: {f: 'agnisar', cap: 'Setup preview: knees bent, hands on thighs. See the written steps for the full round and recovery.', label: 'Play setup preview'}
+    catcow: {f:'catcow', alt:'Guide on hands and knees on a mat.',
+      cap:'Watch the spine move between cow on the inhale and cat on the exhale.'},
+    agnisar: {f:'agnisar', badge:'Setup guide', label:'Play setup guide',
+      alt:'Guide standing with bent knees and hands on her thighs.',
+      cap:'This clip shows the starting position with bent knees and hands on the thighs. Use the written steps for the full round and recovery.'},
+    walk: {f:'walk', badge:'Movement guide', alt:'Guide walking at an easy pace along a path.',
+      cap:'Watch the relaxed arm swing and easy steps of a post-meal walk.'},
+    windrelief: {f:'windrelief', alt:'Guide on her back on a mat with one knee bent.',
+      cap:'Watch how to bring one knee toward the chest. Repeat on the other side.'},
+    vajrasana: {f:'vajrasana', alt:'Guide kneeling on a mat.',
+      cap:'Watch how to sit back onto the heels with a tall spine and hands resting on the thighs.'}
   };
-  PRANA.videos.walk = {f: 'walk', cap: 'An easy, relaxed walk after eating, outside if you can. About ten minutes is plenty.'};
-  PRANA.videos.windrelief = {f: 'windrelief', cap: 'Hug one knee into your chest. Draw it a little closer as you breathe out, ease it away as you breathe in. The clip shows one side. Repeat on the other side.'};
-  PRANA.videos.vajrasana = {f: 'vajrasana', cap: 'From kneeling tall, lower your hips back onto your heels. Spine tall, hands resting on your thighs.', label: 'See how to get into position'};
+
+  const legsUp = {file:'legsup', alt:'Guide lying on her back with both legs resting against the wall.'};
+  const handPlacement = {file:'nadi', alt:'Guide seated upright with her right hand at her nose and her left hand resting on her knee.'};
+  PRANA.poseGuides = {
+    twist: {intro:'Tap through each position at your own pace.', steps:[
+      {file:'sit', alt:'Guide sitting upright, shoulders facing forward.', title:'Start tall',
+        cue:'Sit comfortably and let your spine lengthen as you breathe in.'},
+      {file:'twist', alt:'Guide turning right with her left hand on her right knee.', title:'Turn gently to the right',
+        cue:'Breathe out, turn to the right, and rest your left hand on your right knee. Take five slow breaths.'},
+      {file:'twist', mirrored:true, alt:'Guide turning left with her right hand on her left knee.', title:'Come back through center',
+        cue:'Sit tall again before turning left. Rest your right hand on your left knee for five slow breaths.'}
+    ]},
+    legsup: {intro:'The illustration shows the resting position. Tap through how to get in and out.', steps:[
+      {...legsUp, title:'Start beside the wall', cue:'Sit sideways with one hip near the wall. Lie back as you swing both legs up.'},
+      {...legsUp, title:'Settle and rest', cue:'Let the wall support your legs. Rest your arms by your sides and breathe slowly.'},
+      {...legsUp, title:'Roll to one side', cue:'Lower your legs as you roll onto your side to come out of the pose.'}
+    ]},
+    nadi: {intro:'The illustration shows the starting hand position. Use the cues to switch sides.', steps:[
+      {...handPlacement, title:'Place the right hand', cue:'Bring your right thumb to your right nostril and your right ring finger to your left nostril.'},
+      {...handPlacement, title:'In through the left', cue:'Close your right nostril with your thumb and breathe in through the left.'},
+      {...handPlacement, title:'Out and in on the right', cue:'Close the left with your ring finger and lift your thumb. Exhale through the right, then inhale on that same side.'},
+      {...handPlacement, title:'Out through the left', cue:'Close the right with your thumb and lift your ring finger. Breathe out through the left to finish the round.'}
+    ]}
+  };
   PRANA.photos.sleep = PRANA.photos.rest;
 })();
