@@ -464,12 +464,30 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .preview-label{color:var(--mute)}
 .meal-unlock-label{display:inline-flex;align-items:center;gap:4px}
 .meal-unlock-label svg{width:14px;height:14px}
-.on-today,.unlock-badge{background:var(--turbg);color:var(--tur)}
+.unlock-badge{background:var(--turbg);color:var(--tur)}
 .unlock-badge{margin:3px 0 8px}
+.practice-card{position:relative;margin:10px 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .practice-card-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.practice-card-name{display:inline-flex;align-items:center;gap:8px}
-.practice-card-heading h3{overflow-wrap:anywhere}
-.practice-add{flex:none;background:none;color:var(--tur);font-size:14px;min-height:44px;min-width:52px;padding:4px 8px}
+.practice-open{
+ display:flex;align-items:flex-start;gap:8px;padding:0;border:0;border-radius:0;
+ background:none;color:inherit;font:inherit;text-align:left;overflow-wrap:anywhere
+}
+.practice-open::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.practice-open:focus-visible{outline:none}
+.practice-open:focus-visible::after{border-radius:14px;outline:2px solid var(--tur);outline-offset:1px}
+.practice-open .sk{display:block;margin-top:3px;line-height:1.25}
+.practice-category-icon,.on-today svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.practice-category-icon{width:19px;height:19px;margin-top:2px;color:#ebb95a}
+:root[data-theme="light"] .practice-category-icon{color:var(--tur)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .practice-category-icon{color:var(--tur)}}
+.practice-card .meta{margin-inline-start:27px}
+.on-today{display:inline-flex;align-items:center;gap:4px;background:var(--okbg);color:color-mix(in srgb,var(--ok) 45%,var(--mute))}
+.on-today svg{width:12px;height:12px}
+.practice-add{
+ position:relative;z-index:1;flex:none;min-height:44px;min-width:52px;padding:4px 8px;
+ border:1px solid rgba(235,185,90,.4);background:none;color:var(--tur);font-size:14px
+}
+@media (hover:hover){.practice-add:hover{background:var(--turbg)}}
 .rhythm-focus summary{color:var(--tur);font-size:14px;font-weight:600;cursor:pointer;padding:9px 0}
 .rhythm-focus .row{padding-bottom:8px}
 .rhythm-milestone .mlink,.rhythm-nudge .mlink,.practice-scheduled .mlink{font-size:14px;font-weight:600;min-height:44px}
@@ -523,16 +541,6 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .guidance-list .guide-button{width:100%;border:0;background:transparent}
 .guidance-list .guide-button + .guide-button{border-top:1px solid var(--line);border-top-left-radius:0;border-top-right-radius:0}
 .guide-button svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.practice-thumb{flex:none;width:32px;height:32px;display:inline-grid;place-items:center;overflow:hidden;border-radius:7px;background:var(--okbg);color:var(--ok)}
-.practice-thumb img{display:block;width:100%;height:100%;object-fit:cover}
-.practice-thumb-general svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.practice-thumb[class*="practice-thumb--"]{background:#f0eddf url(img/practice-icons.webp) var(--icon-x) var(--icon-y)/300% 200% no-repeat}
-.practice-thumb--tongue{--icon-x:0%;--icon-y:0%}
-.practice-thumb--water{--icon-x:50%;--icon-y:0%}
-.practice-thumb--daylight{--icon-x:100%;--icon-y:0%}
-.practice-thumb--breath{--icon-x:0%;--icon-y:100%}
-.practice-thumb--walk{--icon-x:50%;--icon-y:100%}
-.practice-thumb--sit{--icon-x:100%;--icon-y:100%}
 .guide-button .guide-arrow{width:14px;color:var(--mute)}
 @media (hover:hover){.guide-button:hover,.guidance-list .guide-button:hover{background:var(--okbg)}}
 
@@ -590,6 +598,10 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 #timer .thint{margin:0;font-size:15px;opacity:.85;max-width:28ch}
 
 /* Illustrations */
+.practice-art,.practice-art-photo{margin:5px 0 12px;border-radius:14px;border:1px solid var(--line)}
+.practice-art{display:grid;place-items:center;background:#eeebde}
+.practice-art span{display:block;width:144px;height:144px;background:url(img/practice-icons.webp) 0 0/300% 200% no-repeat}
+.practice-art-photo{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
 .fig.photo{padding:0;overflow:hidden;background:#fbf5ea;border:1px solid var(--line)}
 .fig.photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 .fig.photo figcaption{padding:6px 10px 8px;background:var(--bg)}

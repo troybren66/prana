@@ -8,7 +8,7 @@
 window.PRANA = window.PRANA || {};
 
 PRANA.practiceCats = [
- ['all','All'],['gentle','For low days'],['body','Body'],['breath','Breath'],['digest','Belly & eyes'],['posture','Postures'],['mind','Mind & senses'],['home','Home & habits']
+ ['all','All'],['gentle','For low days'],['body','Body'],['breath','Breath'],['digest','Body & eyes'],['posture','Postures'],['mind','Mind & senses'],['home','Home & habits']
 ];
 
 PRANA.practices = [
@@ -27,7 +27,7 @@ PRANA.practices = [
  why:'Bathing has been central to the yogic day for thousands of years. Practicing in a fresh body feels lighter and clearer. The traditional order is toilet, teeth and tongue, bath, then practice.',
  steps:['Shower or bathe before your morning practice if you can.','Finish with 10–20 seconds of cooler water if you enjoy it, to wake up.','If you shower at night, simply wash your face, hands and feet before practice.'],
  caution:['Timing is a suggestion. What matters is washing every day.']},
-{id:'clothes',cat:'body',name:'Clean clothes',sk:'',limb:'Niyama · Saucha',freq:'Daily',time:'1 min',when:'Each morning',
+{id:'clothes',cat:'home',name:'Clean clothes',sk:'',limb:'Niyama · Saucha',freq:'Daily',time:'1 min',when:'Each morning',
  why:'Skin is your largest organ, and it is in contact with your clothes all day. Fresh clothes, and a set kept just for practice, make the body feel clean and help the mind settle.',
  steps:['Change into clean clothes each day.','Keep loose, clean clothes just for practice.','Wash practice clothes after sweaty sessions.']},
 {id:'neti',cat:'body',name:'Nasal rinse',sk:'Jala neti',limb:'Niyama · Saucha (shatkarma)',freq:'Daily to a few times a week',time:'5 min',when:'Morning, after the bath',
@@ -62,7 +62,7 @@ PRANA.practices = [
  why:'Sweating with heat is an old way to cleanse, found in Ayurveda and many other traditions. Some studies link regular sauna use with heart and brain health, and most people feel calm and clear afterward.',
  steps:['Drink water first.','Sit 10–20 minutes, leaving sooner if you feel unwell.','Cool off slowly, rest, and drink water or coconut water.'],
  caution:['Check with a doctor first if you have a heart condition, low or high blood pressure, are pregnant, or take medications that affect heat or heart rate.','No alcohol before or during.','Leave right away if you feel dizzy, sick or faint.']},
-{id:'earth',gentle:true,cat:'body',name:'Morning daylight',sk:'',limb:'Niyama · Saucha',freq:'Daily',time:'A few minutes',when:'After waking, once it’s light outside',
+{id:'earth',gentle:true,cat:'digest',name:'Morning daylight',sk:'',limb:'Niyama · Saucha',freq:'Daily',time:'A few minutes',when:'After waking, once it’s light outside',
  why:'Daylight helps cue your sleep–wake rhythm. A cloudy sky still gives you daylight.',
  choices:[
   ['Cloudy or lightly raining','Spend a few minutes outside or under a covered porch. If the ground is dry and safe, you can go barefoot if you like.'],

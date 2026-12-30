@@ -2,7 +2,7 @@
    e.g. in a store with no signal). Bump VERSION only if you need to force-clear old caches. */
 const VERSION = 'prana-v21';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'content/meals.js', 'content/meals-home.js', 'content/shop.js', 'content/practices.js', 'content/learn.js', 'content/quotes.js', 'content/figures.js',
-  'img/practice-icons.webp',
+  'img/practice-icons.webp', 'img/practice-editorial.webp',
   'img/poses/sit.webp', 'img/poses/nadi.webp', 'img/poses/bhramari.webp', 'img/poses/vajrasana.webp', 'img/poses/twist.webp', 'img/poses/cat.webp', 'img/poses/cow.webp', 'img/poses/windrelief.webp', 'img/poses/legsup.webp', 'img/poses/rest.webp', 'img/poses/agnisar.webp', 'img/poses/trataka.webp', 'img/poses/walk.webp', 'img/poses/earth.webp', 'img/poses/neti.webp',
   'img/meals/kitchari.webp', 'img/meals/lentil-spinach.webp', 'img/meals/chapati.webp', 'content/chakras.js', 'img/chakra-figure.webp',
   'img/poses/abhyanga-arm.webp', 'img/poses/abhyanga-knee.webp', 'img/poses/kapal.webp',

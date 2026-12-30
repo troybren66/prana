@@ -294,6 +294,16 @@ function stepTrap(x) {
 }
 let watch = null; // today's single watch-out: {k, id}
 
+function practiceIllustration(p, readOnly) {
+  if (!readOnly && p.id === 'abhyanga') return oilMassageDemo();
+  const figure = figureHTML(p.id, readOnly);
+  if (figure) return figure;
+  if (p.id === 'tongue') {
+    return '<div class="practice-art" aria-hidden="true"><span></span></div>';
+  }
+  return '<img class="practice-art-photo" src="img/practice-editorial.webp" alt="" width="900" height="600" decoding="async">';
+}
+
 function practiceBody(p, readOnly = false) {
   const directions = p.choices
     ? `<h4>Choose what fits today</h4><ul class="steps">${p.choices.map(([label, text]) => `<li><b>${esc(label)}</b><br>${esc(text)}</li>`).join('')}</ul>`
@@ -301,8 +311,7 @@ function practiceBody(p, readOnly = false) {
   const when = p.when && p.when !== '—' ? `<p class="small"><b>When:</b> ${esc(p.when)}</p>` : '';
   const caution = p.caution ? `<div class="caution"><b>Take care</b><ul>${p.caution.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : '';
   const preparation = p.preparation ? `<h4>Before you start</h4><p>${esc(p.preparation.text)}</p>${readOnly ? '' : `<p>${pracBtn(p.preparation.foundation, 'Learn Full Yogic Breath')}</p>`}${when}${caution}` : '';
-  const figure = !readOnly && p.id === 'abhyanga' ? oilMassageDemo() : figureHTML(p.id, readOnly);
-  return preparation + figure + `<p>${esc(p.why)}</p>` + (p.preparation ? '' : when) +
+  return preparation + practiceIllustration(p, readOnly) + `<p>${esc(p.why)}</p>` + (p.preparation ? '' : when) +
     (p.use ? `<p class="small"><b>What to use:</b> ${esc(p.use)}</p>` : '') +
     directions + (p.preparation ? '' : caution) + (!readOnly && p.id === 'rest' ? restAudioIntro() : '') +
     (!readOnly && p.timer ? `<div class="follow">${startBtn(p.id)}<p>${p.timer.hint ? esc(p.timer.hint) : isPaced(p.timer) ? 'Tap <b>▶ Follow along</b> and follow the breath cue and phase countdown. A soft chime marks the end.' : 'Tap <b>▶ Start timer</b> and follow the words on screen. A soft chime marks the end.'}</p></div>` : '') +
@@ -322,8 +331,8 @@ function openPractice(id, {review = false, preview = false} = {}) {
   pauseRestAudio(document);
   body.innerHTML = `<button type="button" class="close" data-close>Close</button><h2 class="programmatic-focus" tabindex="-1" style="font-size:28px">${esc(p.name)}</h2>${p.sk ? `<div class="sk">${esc(p.sk)}</div>` : ''}${preview ? unlockBadge() : ''}${practiceMeta(p)}<div class="xb" style="padding:8px 0 0">${practiceBody(p, preview)}${review && !preview ? practiceReview(p) : ''}</div>`;
   body.scrollTop = 0;
-  if (sheet.open) body.querySelector('h2').focus({preventScroll:true});
-  else sheet.showModal();
+  if (!sheet.open) sheet.showModal();
+  body.querySelector('h2').focus({preventScroll:true});
 }
 
 /* ---------------- TODAY ---------------- */
@@ -523,17 +532,6 @@ const careLine = (id, showUntimed = false) => {
   return p?.caution?.length && (p.timer || showUntimed)
     ? `<div class="care"><b>Take care:</b> ${esc(p.caution[0])} <button type="button" class="mlink" data-p="${id}">All cautions</button></div>` : '';
 };
-const PRACTICE_ICONS = {tongue:'tongue',water:'water',earth:'daylight',slowbreath:'breath',onemin:'breath',walk:'walk',sit:'sit'};
-
-function practiceThumbnail(id) {
-  const photo = P.photos?.[id];
-  const image = photo?.f || photo?.frames?.[0]?.[0];
-  const icon = PRACTICE_ICONS[id] || (!image && {breath:'breath',mind:'sit'}[PR[id]?.cat]);
-  if (icon) return `<span class="practice-thumb practice-thumb--${icon}" aria-hidden="true"></span>`;
-  if (image) return `<span class="practice-thumb" aria-hidden="true"><img src="img/poses/${esc(image)}.webp" alt="" width="32" height="32" loading="lazy" decoding="async"></span>`;
-  return '<span class="practice-thumb practice-thumb-general" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M5 21c2-5 4-7 7-7s5 2 7 7M4 11c3 1 5 1 8 1s5 0 8-1"/></svg></span>';
-}
-
 function guideButton(label, action, id) {
   return `<button type="button" class="guide-button" data-${action}="${esc(id)}">
     <span>${esc(label)}</span>
@@ -1607,6 +1605,15 @@ async function findNearby() {
 $('locbtn').addEventListener('click', findNearby);
 
 /* ---------------- PRACTICE ---------------- */
+const PRACTICE_CATEGORY_ICONS = {
+  body: '<path d="M12 3c3.7 4.9 6.2 7.8 6.2 11.3a6.2 6.2 0 0 1-12.4 0C5.8 10.8 8.3 7.9 12 3Z"/>',
+  breath: '<path d="M3 8h11a2.5 2.5 0 1 0-2.5-2.5M3 12h16a2.5 2.5 0 1 0-2.5-2.5M3 16h10a2.5 2.5 0 1 1-2.5 2.5"/>',
+  digest: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+  posture: '<path d="M12 20c0-6-2.5-9.5-8-11.5 0 5.2 2.8 9.8 8 11.5Zm0 0c0-6 2.5-9.5 8-11.5 0 5.2-2.8 9.8-8 11.5ZM9.1 11.9C9.2 8.7 10.2 6.4 12 4c1.8 2.4 2.8 4.7 2.9 7.9"/>',
+  mind: '<path d="M12 6.5c-2.6-2.3-5.6-2.6-9-1.6v13.7c3.5-1 6.5-.6 9 1.4 2.5-2 5.5-2.4 9-1.4V4.9c-3.4-1-6.4-.7-9 1.6Zm0 0V20"/>',
+  home: '<path d="m3 10 9-7 9 7M5 9v11h14V9m-9 11v-6h4v6"/>'
+};
+
 let pcat = 'all';
 function renderPractice() {
   const q = $('pq').value.trim().toLowerCase();
@@ -1619,15 +1626,19 @@ function renderPractice() {
   let h = list.map(p => {
     const scheduled = onToday.has(p.id);
     const canAdd = !scheduled && p.id !== rhythm.added && canSchedulePractice(p.id, rhythm);
-    const label = scheduled ? '<span class="badge on-today">On Today</span>'
-      : canAdd ? `<button type="button" class="practice-add" data-review-practice="${esc(p.id)}" aria-label="Add ${esc(p.name)} to Today">+ Add</button>`
+    const label = scheduled ? `<span class="badge on-today">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8 3 3 6-6"/></svg>On Today</span>`
+      : canAdd ? `<button type="button" class="practice-add" data-review-practice="${esc(p.id)}" aria-label="Add ${esc(p.name)} to Today" aria-haspopup="dialog">+ Add</button>`
       : `<span class="badge preview-label">${p.id === rhythm.added ? 'Saved' : 'Preview'}</span>`;
-    return `<details class="x" id="p-${p.id}"><summary><div class="practice-card-heading">
-      <div class="practice-card-name">${practiceThumbnail(p.id)}<div><h3>${esc(p.name)}</h3>${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}</div></div>${label}
-      </div>${practiceMeta(p)}</summary>
-      <div class="xb">${practiceBody(p)}
-        ${canAdd ? `<button type="button" data-review-practice="${esc(p.id)}">${added ? 'Review and replace practice' : 'Add to Today'}</button>` : ''}
-      </div></details>`;
+    return `<article class="practice-card" id="p-${esc(p.id)}">
+      <div class="practice-card-heading">
+        <h3><button type="button" class="practice-open" ${canAdd ? 'data-review-practice' : 'data-p'}="${esc(p.id)}" aria-haspopup="dialog">
+          <svg class="practice-category-icon" viewBox="0 0 24 24" aria-hidden="true">${PRACTICE_CATEGORY_ICONS[p.cat]}</svg>
+          <span>${esc(p.name)}${p.sk ? `<small class="sk">${esc(p.sk)}</small>` : ''}</span>
+        </button></h3>${label}
+      </div>
+      ${practiceMeta(p)}
+    </article>`;
   }).join('');
   if (pcat === 'gentle') h = '<p class="small">The gentlest practices, for days when energy or motivation is low. Each one takes a few minutes or less. You can find Gentle Day in the check-in on Today.</p>' + h;
   const hid = hiddenSuggestions().filter(id => PR[id]);
