@@ -170,9 +170,11 @@ details.lrn div{padding:0 0 14px}
 
 /* Nav */
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--leaf);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
-nav a{color:#d9e6dc;text-decoration:none;text-align:center;font-size:13px;font-weight:600;padding:6px 0;border-radius:12px;display:grid;justify-items:center;gap:2px;min-height:48px}
-nav a svg{width:22px;height:22px}
-nav a[aria-current=page]{color:#fff;background:rgba(255,255,255,.14)}
+nav a{color:#bdcec2;text-decoration:none;text-align:center;font-size:13px;font-weight:600;padding:6px 0;border-radius:12px;display:grid;justify-items:center;gap:2px;min-height:48px}
+nav a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+nav a[aria-current=page]{color:var(--gold-fill);font-weight:700}
+nav a[aria-current=page] svg{stroke-width:2}
+nav a:focus-visible{outline-color:var(--gold-fill);outline-offset:-3px}
 
 /* Dialogs */
 dialog{border:0;border-radius:20px;padding:0;max-width:min(560px,calc(100vw - 24px));width:100%;background:var(--bg);color:var(--ink);box-shadow:var(--shadow)}
@@ -465,8 +467,7 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .on-today,.unlock-badge{background:var(--turbg);color:var(--tur)}
 .unlock-badge{margin:3px 0 8px}
 .practice-card-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.practice-card-name,.practice-link{display:inline-flex;align-items:center;gap:8px}
-.practice-link{min-height:44px;vertical-align:middle}
+.practice-card-name{display:inline-flex;align-items:center;gap:8px}
 .practice-card-heading h3{overflow-wrap:anywhere}
 .practice-add{flex:none;background:none;color:var(--tur);font-size:14px;min-height:44px;min-width:52px;padding:4px 8px}
 .rhythm-focus summary{color:var(--tur);font-size:14px;font-weight:600;cursor:pointer;padding:9px 0}
@@ -518,12 +519,10 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .guidance{margin-top:10px;max-width:26rem}
 .guidance-label{margin:0 0 4px;font-size:14px;font-weight:600;color:var(--mute)}
 .guidance-list{border:1px solid var(--line);border-radius:12px;background:var(--card)}
-.guide-button{display:grid;grid-template-columns:26px minmax(0,1fr) 14px;align-items:center;gap:8px;min-height:44px;padding:6px 8px;border-radius:10px;background:var(--card);text-align:left;line-height:1.25;overflow-wrap:anywhere}
-.guide-button.guide-practice{grid-template-columns:32px minmax(0,1fr) 14px}
+.guide-button{display:grid;grid-template-columns:minmax(0,1fr) 14px;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-radius:10px;background:var(--card);text-align:left;line-height:1.25;overflow-wrap:anywhere}
 .guidance-list .guide-button{width:100%;border:0;background:transparent}
 .guidance-list .guide-button + .guide-button{border-top:1px solid var(--line);border-top-left-radius:0;border-top-right-radius:0}
 .guide-button svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.guide-icon{width:26px;height:26px;display:grid;place-items:center;border-radius:7px;background:var(--turbg);color:var(--tur)}
 .practice-thumb{flex:none;width:32px;height:32px;display:inline-grid;place-items:center;overflow:hidden;border-radius:7px;background:var(--okbg);color:var(--ok)}
 .practice-thumb img{display:block;width:100%;height:100%;object-fit:cover}
 .practice-thumb-general svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
@@ -642,7 +641,6 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 .today-date{color:var(--mute);margin:0 0 10px}
 .featured-meal{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:14px 0}
 .meal-photo{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:270px;object-fit:cover}
-.tl .featured-meal{grid-column:1/-1;margin:0}
 .featured-meal .meal-photo{aspect-ratio:2/1}
 .xb .meal-photo{border-radius:12px;margin:10px 0 14px}
 .featured-meal-copy{padding:16px}

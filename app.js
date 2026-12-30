@@ -116,9 +116,9 @@ const timerLen = t => t.once ? t.phases.reduce((a, p) => a + p[1], 0) : t.minute
 
 /* ---------------- shared bits ---------------- */
 const mealBtn = id => `<button type="button" class="mlink" data-open="${id}">${esc(M[id].name)}</button>`;
-const pracBtn = (id, label, illustrated = false) => {
+const pracBtn = (id, label) => {
   const name = esc(label || PR[id].name);
-  return `<button type="button" class="mlink${illustrated ? ' practice-link' : ''}" data-p="${id}">${illustrated ? `${practiceThumbnail(id)}<span>${name}</span>` : name}</button>`;
+  return `<button type="button" class="mlink" data-p="${id}">${name}</button>`;
 };
 /* Breathing timers have in/out phases; those get "Follow along", the rest "Start timer". */
 const isPaced = t => t.phases.some(ph => /^(breathe in|in through)/i.test(ph[0]));
@@ -535,26 +535,25 @@ function practiceThumbnail(id) {
 }
 
 function guideButton(label, action, id) {
-  return `<button type="button" class="guide-button${action === 'p' ? ' guide-practice' : ''}" data-${action}="${esc(id)}">
-    ${action === 'p' ? practiceThumbnail(id) : '<span class="guide-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span>'}
+  return `<button type="button" class="guide-button" data-${action}="${esc(id)}">
     <span>${esc(label)}</span>
     <svg class="guide-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
   </button>`;
 }
 
-function itemBody(x, P_, hasMealCard) {
+function itemBody(x, P_) {
   let h = '';
-  if (x.meal) h += `${hasMealCard ? '' : mealBtn(x.meal)}${x.meal !== basePlan(todayName())[x.k] ? ' <span class="badge">swapped</span>' : ''}<div class="d">${esc(M[x.meal].portion)}${x.extra ? '. ' + esc(x.extra) : ''}</div>`;
+  if (x.meal) h += `${mealBtn(x.meal)}${x.meal !== basePlan(todayName())[x.k] ? ' <span class="badge">swapped</span>' : ''}<div class="d">${esc(M[x.meal].portion)}${x.extra ? '. ' + esc(x.extra) : ''}</div>`;
   else if (x.pid) {
     const p = PR[x.pid];
-    h += `${pracBtn(x.pid, p.name === x.t ? 'How and why' : p.name, true)}${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}${x.slot && x.pid !== slotDefault(x.slot) ? ' <span class="badge">swapped</span>' : ''}<div class="d">${esc(p.why.split('. ')[0].replace(/\.$/, ''))}.</div>`;
+    h += `${pracBtn(x.pid, p.name === x.t ? 'How and why' : p.name)}${p.sk ? ` <span class="sk">${esc(p.sk)}</span>` : ''}${x.slot && x.pid !== slotDefault(x.slot) ? ' <span class="badge">swapped</span>' : ''}<div class="d">${esc(p.why.split('. ')[0].replace(/\.$/, ''))}.</div>`;
   } else if (x.d) h += `<div class="d">${esc(x.d)}</div>`;
-  if (x.k === 'l' && !hasMealCard) h += '<p class="small">Heavy or sleepy afterward? Eat a little less.</p>';
+  if (x.k === 'l') h += '<p class="small">Heavy or sleepy afterward? Eat a little less.</p>';
   const acts = [];
   const tid = x.timer || x.pid;
   if (tid) h += careLine(tid, x.k.startsWith('added-'));
   if (tid && PR[tid] && PR[tid].timer) acts.push(startBtn(tid, x.k));
-  if (x.meal && !hasMealCard && !gentleDayActive()) acts.push(`<button type="button" class="swap" data-swap="${todayName()}|${x.k}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap meal</button>`);
+  if (x.meal) acts.push(`<button type="button" class="swap" data-swap="${todayName()}|${x.k}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap meal</button>`);
   if (watch && watch.k === x.k && !gentleDayActive()) acts.push(guideButton('Watch-out', 'trap', watch.id));
   if (x.slot) acts.push(`<button type="button" class="swap" data-pswap="${x.slot}" aria-label="Swap ${esc(x.t.toLowerCase())}">⇄ Swap</button>`);
   if (acts.length) h += `<div class="acts">${acts.join('')}</div>`;
@@ -611,10 +610,9 @@ function mealPhoto(meal) {
   return meal.photo ? `<img class="meal-photo" src="img/meals/${esc(meal.photo)}.webp" width="850" height="480" alt="${esc(meal.photoAlt || '')}" loading="lazy" decoding="async">` : '';
 }
 
-function featuredMealCard(item, gentle, extra = '') {
+function featuredMealCard(item, extra = '') {
   const meal = M[item.meal];
   const meta = [`${meal.min} min total`, meal.handsOn && `about ${meal.handsOn} min hands-on`, meal.serves && `serves ${meal.serves}`].filter(Boolean).join(' · ');
-  const swap = gentle ? `data-gmeal-swap="${item.k}"` : `data-swap="${todayName()}|${item.k}"`;
   return `<article class="featured-meal${meal.photo ? ' has-photo' : ''}">
     ${mealPhoto(meal)}
     <div class="featured-meal-copy">
@@ -623,7 +621,7 @@ function featuredMealCard(item, gentle, extra = '') {
       ${meal.summary ? `<p class="featured-meal-summary">${esc(meal.summary)}</p>` : ''}
       <p class="featured-meal-meta">${esc(meta)}</p>
       ${item.k === 'l' ? '<p class="small">Heavy or sleepy afterward? Eat a little less.</p>' : ''}
-      <div class="featured-meal-actions"><button type="button" class="primary" data-open="${meal.id}">View recipe →</button><button type="button" ${swap}>Swap meal</button></div>
+      <div class="featured-meal-actions"><button type="button" class="primary" data-open="${meal.id}">View recipe →</button><button type="button" data-gmeal-swap="${item.k}">Swap meal</button></div>
       ${extra}
     </div></article>`;
 }
@@ -716,8 +714,8 @@ function renderStarter(items, done, rhythm, plan) {
       ${x.k === 'l' ? `<p class="small">${esc(x.d)} Heavy or sleepy afterward? Eat a little less.</p>` : ''}
       <div class="row"><button type="button" class="mlink" data-swap="${todayName()}|${x.k}" aria-label="Swap ${x.k === 'l' ? 'lunch' : SLOTKEY[x.k].toLowerCase()}">⇄ Swap meal</button></div>`
       : x.pid ? `${x.d ? `<p>${esc(x.d)}</p>` : ''}${careLine(x.pid, x.k.startsWith('added-'))}
-        <div class="row">${startBtn(x.pid, x.k)} ${pracBtn(x.pid, 'Instructions', true)}</div>`
-      : `<p>${esc(x.d)}</p>${pracBtn(x.links[0], 'How & why', true)}`}
+        <div class="row">${startBtn(x.pid, x.k)} ${pracBtn(x.pid, 'Instructions')}</div>`
+      : `<p>${esc(x.d)}</p>${pracBtn(x.links[0], 'How & why')}`}
     </div><button type="button" class="tick" data-starter-tick="${x.k}" aria-label="Mark ${esc(x.t)} done" aria-pressed="${!!done[x.k]}">✓</button>
   </li>`).join('')}</ul>
   ${rhythm.simple ? '' : renderProgression(rhythm, plan, pickerOpen, openRecipes)}
@@ -759,17 +757,14 @@ function renderToday() {
   const pm = Pm == null ? null : (Pm < W - 180 ? Pm + 1440 : Pm);
   const cands = it.map(x => ({k: x.k, id: stepTrap(x)})).filter(c => c.id && TRAP[c.id]);
   watch = cands.length ? cands[dayOfYear() % cands.length] : null;
-  const featured = featuredMeal(it, done, {}, W);
   const cutoff = todayMinute(W) - 45;
   const next = it.find(x => !done[x.k] && x.m >= cutoff);
   let html = '', part = '';
   for (const x of it) {
     if (x.part !== part) { if (part) html += '</ul>'; part = x.part; html += `<div class="part"><h3>${PARTS[part][0]}</h3><span>${PARTS[part][1]}</span></div><ul class="tl">`; }
-    const hasMealCard = x === featured;
     html += `<li class="${done[x.k] ? 'done' : ''}">
-      <time>${fmt(x.m)}</time><div><div class="t"><span class="k ${x.kind}">${x.kind === 'food' ? 'FOOD' : 'PRACTICE'}</span>${esc(x.t)}${x === next ? ' <span class="badge limb">Up next</span>' : ''}</div>${itemBody(x, pm, hasMealCard)}</div>
+      <time>${fmt(x.m)}</time><div><div class="t"><span class="k ${x.kind}">${x.kind === 'food' ? 'FOOD' : 'PRACTICE'}</span>${esc(x.t)}${x === next ? ' <span class="badge limb">Up next</span>' : ''}</div>${itemBody(x, pm)}</div>
       <button type="button" class="tick" data-k="${x.k}" aria-pressed="${!!done[x.k]}" aria-label="Mark ${esc(x.t)} done">✓</button>
-      ${hasMealCard ? featuredMealCard(x, false) : ''}
     </li>`;
   }
   $('tl').innerHTML = html + '</ul>';
@@ -1094,7 +1089,7 @@ function renderGentle() {
   } else if (!next) {
     h += `<div class="gnow"><small>That's everything for today</small><h3>${n ? 'Well done. Rest now.' : 'Rest now. Tomorrow is a new day.'}</h3><p>Taking care of yourself on a low day is real practice.</p></div>`;
   }
-  if (meal) h += featuredMealCard(meal, true, meal === next ? `
+  if (meal) h += featuredMealCard(meal, meal === next ? `
     ${next.tiny ? `<p class="gtiny"><b>Even smaller:</b> ${esc(next.tiny)}</p>` : ''}
     <div class="row"><button type="button" data-gdone="${next.k}">Done</button><button type="button" class="mlink" data-gskip="${next.k}">Not today</button></div>` : '');
   h += `<h3 class="glist-h">Your gentle day</h3><ol class="glist">${it.map(x => `<li class="${done[x.k] ? 'done' : skip[x.k] ? 'skipped' : ''}">
