@@ -5,6 +5,7 @@ const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'content/meals.js', '
   'img/practice-editorial.webp',
   ...['body', 'breath', 'digest', 'posture', 'mind', 'home', 'oral-care', 'clothes', 'eye-splash', 'daylight-path'].map(name => 'img/practice/' + name + '.webp'),
   ...['teeth', 'dry-brushing', 'singing-bowl', 'incense', 'evening-walk', 'movement'].map(name => 'img/practice/' + name + '.webp'),
+  ...['neti-pot', 'light-day', 'bath-linen', 'wall-mat', 'river-stone'].map(name => 'img/practice/' + name + '.webp'),
   'img/poses/sit.webp', 'img/poses/nadi.webp', 'img/poses/bhramari.webp', 'img/poses/vajrasana.webp', 'img/poses/twist.webp', 'img/poses/cat.webp', 'img/poses/cow.webp', 'img/poses/windrelief.webp', 'img/poses/legsup.webp', 'img/poses/rest.webp', 'img/poses/agnisar.webp', 'img/poses/trataka.webp', 'img/poses/walk.webp', 'img/poses/earth.webp', 'img/poses/neti.webp',
   'img/meals/kitchari.webp', 'img/meals/lentil-spinach.webp', 'img/meals/chapati.webp', 'content/chakras.js', 'img/chakra-figure.webp',
   'img/poses/abhyanga-arm.webp', 'img/poses/abhyanga-knee.webp', 'img/poses/kapal.webp',

@@ -298,6 +298,9 @@ const PRACTICE_BANNERS = {
   water:'practice-editorial',
   tongue:'practice/oral-care',
   teeth:'practice/teeth',
+  neti:'practice/neti-pot',
+  fast:'practice/light-day',
+  bathe:'practice/bath-linen',
   clothes:'practice/clothes',
   eyes:'practice/eye-splash',
   drybrush:'practice/dry-brushing',
@@ -306,9 +309,12 @@ const PRACTICE_BANNERS = {
   kapal:'practice/digest',
   earth:'practice/daylight-path',
   walk:'practice/evening-walk',
+  vajrasana:'practice/wall-mat',
+  legsup:'practice/wall-mat',
   catcow:'practice/movement',
   twist:'practice/movement',
-  windrelief:'practice/movement'
+  windrelief:'practice/movement',
+  habits:'practice/river-stone'
 };
 
 function practiceBanner(p) {
