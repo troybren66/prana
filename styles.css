@@ -6,6 +6,7 @@
 :root{
  --bg:#fbfcf8;--ink:#16231a;--mute:#4d5d51;--card:#eef3ea;--line:#d3dfcf;
  --leaf:#1f5135;--leaf2:#2d6b47;--onleaf:#f2f7ef;--tur:#8f5d00;--turbg:#fff0c9;
+ --gold-fill:#edb550;--gold-hover:#f5c361;--on-gold:#202a1e;
  --no:#9b2c1f;--nobg:#fce4df;--ok:#1f6b3d;--okbg:#e1f2e5;--shadow:0 10px 30px rgba(10,30,15,.18);
  color-scheme:light;
 }
@@ -75,8 +76,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-vi
 .tl li.done .t,.tl li.done .d,.tl li.done .acts > :not(.guide-button){opacity:.5}
 .tl li.done .t{text-decoration:line-through}
 .acts{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:4px}
-.tick{width:40px;height:40px;border-radius:50%;padding:0;font-size:20px;line-height:1}
-.tick[aria-pressed=true]{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.tick{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;padding:0;font-size:20px;line-height:1}
+.tick[aria-pressed=true]{background:var(--gold-fill);color:var(--on-gold);border-color:var(--gold-fill)}
 .warn{display:inline-block;margin-top:4px;background:var(--turbg);color:var(--ink);border-radius:8px;padding:2px 8px;font-size:14px}
 .mlink{background:none;border:0;padding:0;min-height:0;color:var(--tur);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
 #tl .t + .mlink,#menu .mrow > .mlink,#howtip > .mlink{font-size:14px;font-weight:600}
@@ -257,7 +258,6 @@ fieldset.styles input{width:20px;height:20px;min-height:0;margin-top:3px;accent-
 .energy .eh{font:400 22px Georgia,"Times New Roman",serif;display:block}
 .check-in-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .check-in-top button{flex:none}
-.check-in-greeting{font-weight:700;color:var(--tur);margin:0 0 4px;overflow-wrap:anywhere}
 .check-in-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0}
 .check-in-choices button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding-inline:6px;overflow-wrap:anywhere}
 .check-in-choices svg{width:16px;height:16px;color:var(--tur)}
@@ -349,7 +349,7 @@ fieldset.styles input{width:20px;height:20px;min-height:0;margin-top:3px;accent-
 .btnlink{display:inline-flex;align-items:center;border-radius:999px;text-decoration:none;font-weight:700}
 /* Onboarding */
 .wnav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;position:sticky;bottom:-18px;background:var(--bg);padding:10px 0 2px}
-.wnav .primary{min-width:140px}
+.wnav .primary{min-width:140px;border-radius:12px}
 body.first-run > :is(header,main,nav){visibility:hidden}
 #welcome.first-run{border:1px solid var(--line);width:min(560px,calc(100vw - 28px))}
 #welcome.first-run .dlg{padding:clamp(20px,6vw,36px);max-height:calc(100dvh - 46px)}
@@ -380,9 +380,10 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 }
 .welcome-preview time{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 .welcome-intro .welcome-primary{
- min-height:52px;margin-top:4px;border-radius:12px;border-color:#edb550;background:#edb550;color:#202a1e;font-size:18px
+ min-height:52px;margin-top:4px;border-radius:12px;font-size:18px
 }
-.welcome-intro .welcome-primary:hover{background:#f5c361;border-color:#f5c361}
+#welcome :is(.welcome-primary,.wnav .primary){border-color:var(--gold-fill);background:var(--gold-fill);color:var(--on-gold)}
+#welcome :is(.welcome-primary,.wnav .primary):hover{border-color:var(--gold-hover);background:var(--gold-hover)}
 .welcome-secondary{
  display:grid;grid-template-columns:minmax(0,max-content) auto minmax(0,max-content) auto minmax(0,max-content);
  justify-content:center;align-items:center;column-gap:clamp(3px,1.45vw,9px);
@@ -407,13 +408,21 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 }
 .onboarding-step{font-weight:700;color:var(--tur)}
 .onboarding-choices{border:0;padding:0;margin:16px 0 0;display:grid;gap:8px}
-.onboarding-choices label{display:flex;align-items:center;padding:10px 14px;gap:10px;min-height:52px;font-size:17px;
+.onboarding-choices label{position:relative;display:flex;align-items:center;padding:10px 14px;min-height:52px;font-size:17px;
   color:var(--ink);border:1px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer}
-.onboarding-choices label:has(input:checked){border-color:var(--ok);background:var(--okbg)}
-.onboarding-choices input{accent-color:var(--ok);min-height:0;margin:0}
+.onboarding-choices label:has(input:checked){
+ border-color:var(--tur);box-shadow:inset 0 0 0 1px var(--tur);
+ background:color-mix(in srgb,var(--turbg) 65%,var(--card))
+}
+.onboarding-choices label:has(input:focus-visible){outline:2px solid var(--tur);outline-offset:2px}
+.onboarding-choices input{min-height:0}
 .onboarding-choices small{display:block;color:var(--mute);font-size:15px;line-height:1.35}
 .onboarding-settings{display:grid;gap:14px;margin:16px 0 0}
 .onboarding-settings > label{font-size:16px}
+@media (max-width:360px){
+ #welcome.first-run .dlg:not(.welcome-hero){padding:14px 16px}
+ .onboarding-choices label{padding-block:8px}
+}
 .starter{border:1px solid var(--line);border-radius:18px;background:var(--card);margin:12px 0 16px;overflow:hidden}
 .starter-intro,.starter-links,.rhythm-milestone{padding:12px 16px}
 .starter-intro{padding-top:16px}
@@ -426,7 +435,6 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .starter-list .done h4{color:var(--mute);text-decoration:line-through}
 .starter-list .mlink,.starter-links .mlink{min-height:44px}
 .starter-list .mlink:not(.care .mlink),.starter-links .mlink{font-size:14px;font-weight:600}
-.starter-list .tick{width:44px;height:44px}
 .starter-links{border-top:1px solid var(--line);padding-block:4px;gap:4px 14px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .rhythm-shortcut .mlink,.mlink.rhythm-shortcut{font-size:14px;font-weight:600;min-height:44px}
@@ -452,6 +460,8 @@ body.first-run > :is(header,main,nav){visibility:hidden}
 .inline-recipe ul,.inline-recipe ol{padding-inline-start:20px;margin:4px 0 10px}
 .preview-label,.on-today,.unlock-badge{flex:none;white-space:nowrap}
 .preview-label{color:var(--mute)}
+.meal-unlock-label{display:inline-flex;align-items:center;gap:4px}
+.meal-unlock-label svg{width:14px;height:14px}
 .on-today,.unlock-badge{background:var(--turbg);color:var(--tur)}
 .unlock-badge{margin:3px 0 8px}
 .practice-card-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -628,6 +638,7 @@ body.gentle-mode{--bg:#fbf5ea;--card:#f3e8d6;--line:#e6d6bd}
 .gready{background:var(--card);border-radius:12px;padding:10px 12px;margin:12px auto 0;max-width:34ch;font-size:16px!important}
 
 /* The day's meal and its cooking guide use Prana's existing theme colors. */
+.today-greeting{font-weight:700;color:var(--tur);margin:0 0 4px;overflow-wrap:anywhere}
 .today-date{color:var(--mute);margin:0 0 10px}
 .featured-meal{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:14px 0}
 .meal-photo{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:270px;object-fit:cover}

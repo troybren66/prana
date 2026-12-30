@@ -351,11 +351,11 @@ function windDown() { return ['sit', 'bhramari', 'bhramari', 'sit', 'legsup', 'b
 const energy = () => S.get('energy-' + dayKey(), '');
 const gentleDayActive = () => S.get('gentle-day-' + dayKey(), energy() === 'low');
 const STARTER_GOALS = {
-  calm: {label:'A calmer mind', description:'Start with a short breathing practice and work toward a quiet pause you can add to your day.',
+  calm: {label:'A calmer mind', description:'Ease mental clutter with short daily breaths and quiet pauses.',
     dayOne:'Make a little space for a calmer mind.', focus:'calm'},
-  energy: {label:'More energy', description:'Build a simple morning rhythm and add a few minutes of daylight when you’re ready.',
+  energy: {label:'More energy', description:'Wake up naturally with morning light and steady daily anchors.',
     dayOne:'Build steadier morning energy with three small habits.', focus:'morning'},
-  meals: {label:'Help with a better diet and meal planning', description:'Start with a lunch you can swap, then add breakfast and dinner from the weekly menu.',
+  meals: {label:'Help with a better diet and meal planning', description:'Nourish your body with simple, balanced Sattvic meals.',
     dayOne:'Make meal planning easier, starting with lunch.', focus:'meals'},
   digestion: {dayOne:'Build a regular mealtime, starting with lunch.', focus:'meals'},
   sleep: {dayOne:'Start with a daytime rhythm you can repeat.', focus:'calm'}
@@ -649,7 +649,13 @@ function renderProgression(rhythm, plan, pickerOpen, openRecipes) {
       ${[['b', 'Breakfast'], ['d', 'Light dinner']].map(([slot, label]) => `<li>
         <details class="inline-recipe-preview" data-recipe-slot="${slot}"${openRecipes.has(slot) ? ' open' : ''}>
           <summary class="rhythm-preview">
-            <span><b>${label}</b><small>${esc(mealTitle(M[plan[slot]]))}</small></span><span class="badge preview-label">Recipe preview</span>
+            <span><b>${label}</b><small>${esc(mealTitle(M[plan[slot]]))}</small><span class="sr-only">Recipe preview</span></span>
+            <span class="badge preview-label meal-unlock-label">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
+                <rect x="3.25" y="7" width="9.5" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>
+              </svg>
+              Unlocks soon
+            </span>
           </summary>
           <div class="inline-recipe">
             <div class="inline-recipe-top">${unlockBadge()}<button type="button" class="mlink" data-close-recipe-preview>Close preview</button></div>
@@ -872,14 +878,15 @@ function renderEnergy() {
   const picking = recheck || editCheckInDay === day || (!mood && value !== 'skipped');
   const name = pranaName(), hour = new Date().getHours();
   const greeting = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
+  $('today-greeting').textContent = name ? `Good ${greeting}, ${name}.` : '';
+  $('today-greeting').hidden = !name;
   const center = mood && chakraById[mood.center];
   const title = recheck ? 'How do you feel after your sit?' : picking ? 'How are you feeling today?' : 'Your check-in';
   const gentleAction = !gentleDayActive()
     ? `<div class="check-in-gentle"><button type="button" class="mlink" data-gentle-day="on" aria-describedby="gentle-day-hint">${GENTLE_DAY_LABEL}</button>
       <p class="small" id="gentle-day-hint">Simpler meals and a shorter breath practice.</p></div>` : '';
   const content = `<div class="check-in-top">
-    <div>${name ? `<p class="check-in-greeting">Good ${greeting}, ${esc(name)}.</p>` : ''}
-    <h3 class="eh programmatic-focus" id="check-in-title" tabindex="-1">${title}</h3></div>
+    <h3 class="eh programmatic-focus" id="check-in-title" tabindex="-1">${title}</h3>
     <button type="button" class="mlink" data-prana-name>${name ? 'Edit name' : 'Add a name'}</button>
     </div>
     ${gentleAction}
@@ -2494,7 +2501,7 @@ function openOnboarding(step = 0) {
   } else {
     const input = question.choices
       ? `<fieldset class="onboarding-choices" aria-labelledby="wtitle">${question.choices.map(([key, label, description]) =>
-          `<label><input type="radio" name="answer" value="${key}" aria-labelledby="welcome-answer-${key}"
+          `<label><input class="sr-only" type="radio" name="answer" value="${key}" aria-labelledby="welcome-answer-${key}"
             aria-describedby="welcome-answer-note-${key}"${onboarding[question.key] === key ? ' checked' : ''}>
             <span><strong id="welcome-answer-${key}">${esc(label)}</strong>
               <small id="welcome-answer-note-${key}">${esc(description)}</small></span></label>`).join('')}</fieldset>`
